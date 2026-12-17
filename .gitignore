@@ -1,0 +1,8 @@
+build/
+Generated/
+*.xcodeproj
+*.ipa
+samples/
+shots/
+venv/
+__pycache__/

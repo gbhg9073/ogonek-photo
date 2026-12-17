@@ -1,0 +1,70 @@
+name: Сборка для iPhone
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Сборка без подписи
+        run: |
+          set -o pipefail
+          xcodebuild -project PhotoSweep.xcodeproj -scheme PhotoSweep -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tee build.log
+      - name: Упаковка ipa
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/PhotoSweep.app Payload/
+          zip -qry PhotoSweep.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PhotoSweep-ipa
+          path: PhotoSweep.ipa
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-log
+          path: build.log
+
+  screenshots:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Проверка в симуляторе
+        run: |
+          set -eo pipefail
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k,v in d.items() if 'iOS' in k for x in v if 'Pro Max' in x['name']][-1])")
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcodebuild -project PhotoSweep.xcodeproj -scheme PhotoSweep -configuration Debug \
+            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+          python3 -m venv venv
+          venv/bin/pip -q install pillow
+          venv/bin/python tools/make_samples.py samples
+          xcrun simctl addmedia "$UDID" samples/*
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/PhotoSweep.app
+          xcrun simctl privacy "$UDID" grant photos com.photosweep.app
+          mkdir shots
+          for s in home videos similar copies screenshots months trash; do
+            xcrun simctl launch --terminate-running-process "$UDID" com.photosweep.app -screen $s -warm 0.6
+            sleep 8
+            xcrun simctl io "$UDID" screenshot shots/$s.png
+            xcrun simctl spawn "$UDID" launchctl list | grep -q com.photosweep.app || { echo "Программа упала на экране $s"; exit 1; }
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots
