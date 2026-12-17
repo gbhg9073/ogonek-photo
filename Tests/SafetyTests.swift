@@ -221,6 +221,21 @@ final class CopySearchTests: XCTestCase {
         XCTAssertEqual(Grouper.copyGroups([a, b]).count, 1)
     }
 
+    /// Каждый снимок похож только на соседа: в одну группу вся цепочка попасть не должна.
+    func testSeriesIsNotAChain() {
+        let chain = (0..<12).map { i in
+            Dictionary(uniqueKeysWithValues: (max(0, i - 5)..<max(i, 0)).map { ($0, Float(i - $0) * 0.3) })
+        }
+        let groups = Grouper.seriesGroups(chain, limit: 0.4)
+        XCTAssertEqual(groups, [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9], [10, 11]])
+        // Настоящая серия остаётся целой, даже если она длиннее пяти кадров.
+        let series = (0..<12).map { i in
+            Dictionary(uniqueKeysWithValues: (max(0, i - 5)..<max(i, 0)).map { ($0, Float(0.2)) })
+        }
+        XCTAssertEqual(Grouper.seriesGroups(series, limit: 0.4), [Array(0..<12)])
+        XCTAssertTrue(Grouper.seriesGroups(series, limit: 0.1).isEmpty)
+    }
+
     /// Два кадра серии похожи на одну и ту же сжатую копию, но вместе попасть не должны.
     func testBurstIsNotJoinedThroughCopy() {
         let now = Date(), hash = random()

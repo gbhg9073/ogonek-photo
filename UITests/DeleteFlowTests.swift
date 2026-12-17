@@ -169,7 +169,7 @@ final class DeleteFlowTests: XCTestCase {
 
     func testCopiesKeepTheBestOne() {
         launch("copies", reset: true)
-        let best = app.buttons["Оставить лучший"].firstMatch
+        let best = app.buttons["keepBest"].firstMatch
         XCTAssertTrue(best.waitForExistence(timeout: 300), "Копии не нашлись")
         shot("копии")
         best.tap()

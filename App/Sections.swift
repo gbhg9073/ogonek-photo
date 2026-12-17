@@ -131,7 +131,7 @@ struct GroupsView: View {
             if kind == .similar && scanner.done > 0 {
                 VStack(alignment: .leading) {
                     Text("Насколько похожие искать").font(.subheadline)
-                    Slider(value: $scanner.limit, in: 0.2...0.75) {
+                    Slider(value: $scanner.limit, in: 0.2...0.5) {
                         Text("Насколько похожие искать")
                     } minimumValueLabel: {
                         Text("почти одно").font(.caption)
@@ -180,12 +180,14 @@ struct GroupCard: View {
             }
             .frame(height: 150)
             HStack {
-                Button("Оставить лучший") {
+                // Число на кнопке честно говорит, сколько уйдёт в корзину.
+                Button("Лучший, \(group.assets.count - 1) в корзину") {
                     guard let best else { return }
                     withAnimation {
                         model.keepBest(best.localIdentifier, of: group.ids)
                     }
                 }
+                .accessibilityIdentifier("keepBest")
                 .buttonStyle(.borderedProminent)
                 Button(anyMarked ? "Готово" : "Оставить все") {
                     withAnimation { model.keepUnmarked(of: group.ids) }
