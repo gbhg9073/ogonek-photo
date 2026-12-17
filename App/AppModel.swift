@@ -1,5 +1,6 @@
 import Photos
 import SwiftUI
+import UniformTypeIdentifiers
 
 // MARK: - Хранение на диске
 
@@ -50,6 +51,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var settled: Set<String> = []
     @Published private(set) var sizes: [String: Int64] = [:]
     @Published private(set) var screenRecordings: Set<String> = []
+    /// Снимки RAW: на некоторых из них системное удаление зависает, поэтому они идут отдельно.
+    @Published private(set) var raw: Set<String> = []
     @Published private(set) var videoProgress: Double?
     /// Сколько всего освобождено за всё время: это тепло для мира Огонька.
     @Published private(set) var freed: Int64 = 0
@@ -64,9 +67,16 @@ final class AppModel: ObservableObject {
     static let trialLimit = 10
 
     /// Единственное место, где что-то удаляется из галереи. В тестах подменяется.
-    var remover: ([PHAsset]) async throws -> Void = { list in
-        try await PHPhotoLibrary.shared().performChanges {
-            PHAssetChangeRequest.deleteAssets(list as NSArray)
+    var remover: ([PHAsset]) async throws -> Void = { try await AppModel.remove($0) }
+
+    /// Вне главного потока: системное окно не должно ждать программу, а программа - окно.
+    nonisolated private static func remove(_ list: [PHAsset]) async throws {
+        try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
+            PHPhotoLibrary.shared().performChanges({
+                PHAssetChangeRequest.deleteAssets(list as NSArray)
+            }, completionHandler: { ok, error in
+                if ok { done.resume() } else { done.resume(throwing: error ?? PHPhotosError(.userCancelled)) }
+            })
         }
     }
 
@@ -246,6 +256,7 @@ final class AppModel: ObservableObject {
     struct FileInfo {
         var bytes: Int64 = 0
         var isScreenRecording = false
+        var isRaw = false
     }
 
     nonisolated static func fileInfo(_ asset: PHAsset) -> FileInfo {
@@ -254,6 +265,7 @@ final class AppModel: ObservableObject {
             if let number = resource.value(forKey: "fileSize") as? NSNumber {
                 info.bytes += number.int64Value
             }
+            if UTType(resource.uniformTypeIdentifier)?.conforms(to: .rawImage) == true { info.isRaw = true }
             let name = resource.originalFilename.lowercased()
             if name.hasPrefix("rpreplay") || name.hasPrefix("screenrecording") {
                 info.isScreenRecording = true
@@ -267,11 +279,12 @@ final class AppModel: ObservableObject {
         guard !need.isEmpty else { return }
         Task {
             let found = await Task.detached(priority: .utility) {
-                var out: [String: Int64] = [:]
-                for asset in need { out[asset.localIdentifier] = Self.fileInfo(asset).bytes }
+                var out: [String: FileInfo] = [:]
+                for asset in need { out[asset.localIdentifier] = Self.fileInfo(asset) }
                 return out
             }.value
-            sizes.merge(found) { _, new in new }
+            sizes.merge(found.mapValues(\.bytes)) { _, new in new }
+            raw.formUnion(found.filter(\.value.isRaw).keys)
         }
     }
 
@@ -310,8 +323,18 @@ final class AppModel: ObservableObject {
     }
 
     /// Что удалится следующим нажатием.
-    var nextBatch: [PHAsset] {
-        trial ? Array(markedAssets.prefix(Self.trialLimit)) : markedAssets
+    var nextBatch: [PHAsset] { Self.batch(markedAssets, raw: raw, limit: trial ? Self.trialLimit : .max) }
+
+    /// Сначала обычные файлы, RAW - отдельно и в последнюю очередь.
+    nonisolated static func batch(_ list: [PHAsset], raw: Set<String>, limit: Int) -> [PHAsset] {
+        let plain = list.filter { !raw.contains($0.localIdentifier) }
+        return Array((plain.isEmpty ? list : plain).prefix(limit))
+    }
+
+    /// В корзине есть и обычные файлы, и RAW: RAW останутся на следующий раз.
+    var rawWaits: Bool {
+        let count = marked.intersection(raw).count
+        return count > 0 && count < marked.count
     }
 
     var nextBatchBytes: Int64 { nextBatch.reduce(0) { $0 + (sizes[$1.localIdentifier] ?? 0) } }
@@ -326,6 +349,8 @@ final class AppModel: ObservableObject {
     func deleteMarked() async throws -> Deletion {
         let list = nextBatch
         guard !list.isEmpty else { return Deletion() }
+        // Если системное окно зависнет и программу закроют, отметки уже на диске.
+        saveNow()
         let ids = Set(list.map(\.localIdentifier))
         let (before, bytes) = await Task.detached {
             (Self.libraryIDs(), list.reduce(Int64(0)) { $0 + Self.fileInfo($1).bytes })

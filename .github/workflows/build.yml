@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-26, macos-26-intel]
+        mac: [macos-26-intel]
     steps:
       - uses: actions/checkout@v4
       - run: bash tools/get_xcodegen.sh

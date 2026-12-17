@@ -139,6 +139,16 @@ final class SafetyTests: XCTestCase {
         }
     }
 
+    /// RAW никогда не попадает в один запрос с обычными файлами.
+    func testRawIsDeletedSeparately() {
+        let list = Array(model.assets.prefix(6))
+        let raw = Set([list[1], list[4]].map(\.localIdentifier))
+        let first = AppModel.batch(list, raw: raw, limit: .max)
+        XCTAssertEqual(first, [list[0], list[2], list[3], list[5]])
+        XCTAssertEqual(AppModel.batch(list, raw: raw, limit: 3), [list[0], list[2], list[3]])
+        XCTAssertEqual(AppModel.batch([list[1], list[4]], raw: raw, limit: .max), [list[1], list[4]])
+    }
+
     func testJourney() {
         XCTAssertEqual(Journey(freed: 0).warmth, 0)
         XCTAssertEqual(Journey(freed: Place.step / 2).warmth, 0.5, accuracy: 0.001)
