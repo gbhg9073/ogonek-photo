@@ -66,7 +66,10 @@ struct SwipeView: View {
         .toolbar {
             if !model.marked.isEmpty {
                 NavigationLink(value: Screen.trash) {
-                    Label("\(model.marked.count)", systemImage: "trash").labelStyle(.titleAndIcon)
+                    HStack(spacing: 4) {
+                        Image(systemName: "trash")
+                        Text(model.marked.count, format: .number)
+                    }
                 }
                 .accessibilityIdentifier("openTrash")
             }
@@ -126,6 +129,9 @@ struct SwipeView: View {
         .frame(width: size.width, height: size.height)
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .onTapGesture { preview = asset }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(asset.mediaType == .video ? "Видео" : "Фото")
+        .accessibilityIdentifier(top ? "topCard" : "nextCard")
     }
 
     private var buttons: some View {

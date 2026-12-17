@@ -6,7 +6,7 @@ import SwiftUI
 
 struct AssetImage: View {
     let asset: PHAsset
-    var size = CGSize(width: 300, height: 300)
+    var size = CGSize(width: 400, height: 400)
     var fill = true
 
     @State private var image: UIImage?

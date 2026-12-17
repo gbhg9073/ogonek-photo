@@ -18,7 +18,7 @@ struct PhotoSweepApp: App {
                 .environment(\.locale, Locale(identifier: "ru_RU"))
         }
         .onChange(of: phase) { _, new in
-            if new == .background { model.saveNow() }
+            if new == .background { model.saveNow(); scanner.saveNow() }
             if new == .active { Task { await model.reload() } }
         }
     }

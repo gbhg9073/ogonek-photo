@@ -37,8 +37,12 @@ jobs:
 
   tests:
     needs: ipa
-    runs-on: macos-26-intel
-    timeout-minutes: 75
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, macos-26-intel]
     steps:
       - uses: actions/checkout@v4
       - run: bash tools/get_xcodegen.sh
@@ -59,7 +63,7 @@ jobs:
           python3 -m venv venv
           venv/bin/pip -q install pillow
           venv/bin/python tools/make_samples.py samples
-          xcrun simctl addmedia "$UDID" samples/*
+          xcrun simctl addmedia "$UDID" samples/* tools/media/*
           xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/PhotoSweep.app
           xcrun simctl privacy "$UDID" grant photos com.photosweep.app
       - name: Тесты нажатий
@@ -68,14 +72,14 @@ jobs:
           set -o pipefail
           xcodebuild test-without-building -project PhotoSweep.xcodeproj -scheme PhotoSweep \
             -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO \
-            -only-testing:PhotoSweepUITests -resultBundlePath ui.xcresult | tee ui.log | grep -E "Test Case|error:|Executed|SUCCEEDED|FAILED"
+            -only-testing:PhotoSweepUITests -resultBundlePath ui.xcresult | tee ui.log | grep -E "Test Case|error:|Executed|SUCCEEDED|FAILED|СКОРОСТЬ|КОПИИ"
       - name: Тесты безопасности
         if: always()
         run: |
           set -o pipefail
           xcodebuild test-without-building -project PhotoSweep.xcodeproj -scheme PhotoSweep \
             -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO \
-            -only-testing:PhotoSweepTests -resultBundlePath unit.xcresult | tee unit.log | grep -E "Test Case|error:|Executed|SUCCEEDED|FAILED"
+            -only-testing:PhotoSweepTests/SafetyTests -only-testing:PhotoSweepTests/CopySearchTests -resultBundlePath unit.xcresult | tee unit.log | grep -E "Test Case|error:|Executed|SUCCEEDED|FAILED|СКОРОСТЬ|КОПИИ"
       - name: Снимки экранов
         if: always()
         run: |
@@ -86,15 +90,23 @@ jobs:
             xcrun simctl io "$UDID" screenshot shots/$s.png
             xcrun simctl spawn "$UDID" launchctl list > running.txt; grep -q com.photosweep.app running.txt || { echo "Программа упала на экране $s"; exit 1; }
           done
+      - name: Большая галерея
+        if: always()
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project PhotoSweep.xcodeproj -scheme PhotoSweep \
+            -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO \
+            -only-testing:PhotoSweepTests/LargeLibraryTests -resultBundlePath big.xcresult | tee big.log | grep -E "Test Case|error:|СКОРОСТЬ|SUCCEEDED|FAILED"
       - name: Снимки из тестов
         if: always()
         run: xcrun xcresulttool export attachments --path ui.xcresult --output-path shots/tests || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: check
+          name: check-${{ matrix.mac }}
           path: |
             shots
             build.log
             ui.log
             unit.log
+            big.log

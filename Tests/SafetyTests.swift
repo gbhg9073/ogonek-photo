@@ -10,7 +10,7 @@ final class SafetyTests: XCTestCase {
     private var requested: [[String]] = []
 
     override func setUp() async throws {
-        for name in ["marked", "kept", "freed"] { Disk.save([String](), "test-" + name) }
+        for name in ["marked", "kept", "freed", "settled"] { Disk.save([String](), "test-" + name) }
         model = AppModel(store: "test-")
         model.trial = true
         requested = []
@@ -129,6 +129,7 @@ final class SafetyTests: XCTestCase {
         let found = Analyzer.process(0..<list.count, of: list)
         XCTAssertGreaterThanOrEqual(found.count, 12)
         let groups = Grouper.copies(list, found)
+        for group in groups { print("КОПИИ:", group.assets.map { "\($0.pixelWidth)x\($0.pixelHeight)" }) }
         let pairs = groups.filter { group in group.assets.contains { $0.pixelWidth == 800 } }
         XCTAssertEqual(pairs.count, 3)
         for group in pairs {
@@ -144,5 +145,108 @@ final class SafetyTests: XCTestCase {
         XCTAssertEqual(Journey(freed: Place.step).index, 1)
         XCTAssertTrue(Journey(freed: Place.step * 8).finished)
         XCTAssertEqual(Journey(freed: Place.step * 100).index, 7)
+    }
+
+    func testSettledGroupsAreRemembered() {
+        let group = Array(ids.prefix(3))
+        model.mark([group[0]])
+        model.keepUnmarked(of: group)
+        XCTAssertEqual(model.marked, [group[0]])
+        XCTAssertEqual(model.kept, [group[1], group[2]])
+        model.saveNow()
+        XCTAssertEqual(AppModel(store: "test-").settled, Set(group))
+    }
+
+    func testScreenshotsAndVideosAreSorted() async {
+        XCTAssertGreaterThanOrEqual(model.videos.count, 3)
+        XCTAssertTrue(model.videos.allSatisfy { $0.mediaType == .video })
+        XCTAssertEqual(model.screenshotMonths.reduce(0) { $0 + $1.assets.count }, model.screenshots.count)
+        XCTAssertEqual(model.months.reduce(0) { $0 + $1.assets.count }, model.assets.count)
+        await model.scanVideos()
+        for video in model.videos { XCTAssertGreaterThan(model.sizes[video.localIdentifier] ?? 0, 0) }
+    }
+}
+
+/// Поиск копий без галереи: точность и скорость на большом числе снимков.
+final class CopySearchTests: XCTestCase {
+    private func random() -> [UInt64] { (0..<4).map { _ in .random(in: .min ... .max) } }
+
+    private func flip(_ hash: [UInt64], _ count: Int) -> [UInt64] {
+        var out = hash
+        for bit in Array(0..<256).shuffled().prefix(count) { out[bit / 64] ^= 1 << UInt64(bit % 64) }
+        return out
+    }
+
+    func testFindsEveryCopyWithinLimit() {
+        for _ in 0..<2000 {
+            let hash = random()
+            let a = CopyInfo(hash: hash, width: 4000, height: 3000, date: nil)
+            let near = CopyInfo(hash: flip(hash, .random(in: 0...Grouper.allowed)), width: 800, height: 600, date: nil)
+            let far = CopyInfo(hash: flip(hash, .random(in: (Grouper.allowed + 1)...60)), width: 800, height: 600, date: nil)
+            XCTAssertEqual(Grouper.copyGroups([a, near]).count, 1)
+            XCTAssertTrue(Grouper.copyGroups([a, far]).isEmpty)
+        }
+    }
+
+    func testBurstIsNotACopy() {
+        let now = Date()
+        let a = CopyInfo(hash: random(), width: 4000, height: 3000, date: now)
+        var b = a
+        b.date = now.addingTimeInterval(2)
+        XCTAssertTrue(Grouper.copyGroups([a, b]).isEmpty, "Кадры серии нельзя считать копиями")
+        b.date = now
+        XCTAssertEqual(Grouper.copyGroups([a, b]).count, 1)
+        b.date = now.addingTimeInterval(86400)
+        XCTAssertEqual(Grouper.copyGroups([a, b]).count, 1)
+    }
+
+    func testSixtyThousandPhotosAreFast() {
+        var infos = (0..<60_000).map { _ in CopyInfo(hash: random(), width: 4032, height: 3024, date: nil) }
+        for i in 0..<3000 { infos.append(CopyInfo(hash: flip(infos[i * 7].hash, 3), width: 1600, height: 1200, date: nil)) }
+        // Неудобный случай: у тысяч снимков одинаковый верх кадра.
+        for i in 0..<5000 { infos[30_000 + i].hash[0] = 0x0F0F_1234_5678_F0F0 }
+        let start = Date()
+        let groups = Grouper.copyGroups(infos)
+        let time = Date().timeIntervalSince(start)
+        print("СКОРОСТЬ: 63000 снимков за \(time) с")
+        XCTAssertEqual(groups.count, 3000)
+        XCTAssertLessThan(time, 60)
+    }
+}
+
+/// Запускается последним: добавляет в галерею симулятора тысячи картинок.
+@MainActor
+final class LargeLibraryTests: XCTestCase {
+    func testThousandsOfPhotos() async throws {
+        var data: [Data] = []
+        for i in 0..<40 {
+            let size = CGSize(width: 320, height: 240)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
+                for k in 0..<30 {
+                    UIColor(hue: CGFloat((i * 31 + k * 17) % 100) / 100, saturation: 0.7, brightness: 0.9, alpha: 1).setFill()
+                    context.fill(CGRect(x: (k * 53 + i * 29) % 320, y: (k * 37 + i * 41) % 240, width: 70, height: 50))
+                }
+            }
+            data.append(image.jpegData(compressionQuality: 0.8)!)
+        }
+        let pictures = data
+        for part in 0..<15 {
+            try await PHPhotoLibrary.shared().performChanges {
+                for i in 0..<200 {
+                    let request = PHAssetCreationRequest.forAsset()
+                    request.addResource(with: .photo, data: pictures[i % pictures.count], options: nil)
+                    request.creationDate = Date().addingTimeInterval(-Double(part * 200 + i) * 20_000)
+                }
+            }
+        }
+        let model = AppModel(store: "test-")
+        let start = Date()
+        await model.reload()
+        let time = Date().timeIntervalSince(start)
+        print("СКОРОСТЬ: галерея из \(model.assets.count) файлов прочитана за \(time) с")
+        XCTAssertGreaterThanOrEqual(model.assets.count, 3000)
+        XCTAssertLessThan(time, 20)
     }
 }

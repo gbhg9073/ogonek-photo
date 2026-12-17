@@ -47,7 +47,7 @@ final class DeleteFlowTests: XCTestCase {
     /// Кнопка системного окна iOS.
     private func systemButton(_ names: [String]) -> XCUIElement? {
         let wanted = NSPredicate(format: "label IN %@", names)
-        for _ in 0..<20 {
+        for _ in 0..<150 {
             for place in [springboard, app] {
                 let button = place.buttons.matching(wanted).firstMatch
                 if button.exists { return button }
@@ -90,14 +90,15 @@ final class DeleteFlowTests: XCTestCase {
         let refuse = systemButton(["Don’t Allow", "Don't Allow", "Не разрешать", "Cancel", "Отменить"])
         shot("3-окно-iOS")
         try XCTUnwrap(refuse, "Нет системного окна").tap()
-        Thread.sleep(forTimeInterval: 2)
+        let enabled = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: delete)
+        wait(for: [enabled], timeout: 60)
         XCTAssertTrue(delete.label.contains("2 файла"), "После отказа корзина изменилась")
 
         // Теперь соглашаемся.
         delete.tap()
         try XCTUnwrap(systemButton(["Delete", "Удалить"]), "Нет кнопки удаления").tap()
         let exact = app.descendants(matching: .any)["exact"].firstMatch
-        XCTAssertTrue(exact.waitForExistence(timeout: 20), "Самопроверка не прошла")
+        XCTAssertTrue(exact.waitForExistence(timeout: 90), "Самопроверка не прошла")
         Thread.sleep(forTimeInterval: 3)
         shot("4-готово")
 
@@ -115,5 +116,104 @@ final class DeleteFlowTests: XCTestCase {
         let delete = app.buttons["deleteButton"]
         XCTAssertTrue(delete.waitForExistence(timeout: 30))
         XCTAssertTrue(delete.label.contains("1 файл"), delete.label)
+    }
+
+    private func trashBar(_ text: String) {
+        let bar = app.buttons["trashBar"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 20), "Нет нижней кнопки корзины")
+        XCTAssertTrue(bar.label.contains(text), bar.label)
+    }
+
+    func testEverySectionOpensFromHome() {
+        launch("home", reset: true)
+        for title in ["Тяжёлые видео", "Похожие кадры", "Копии", "Скриншоты", "По месяцам"] {
+            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 30), "Нет строки \(title)")
+            if !row.isHittable { app.swipeUp() }
+            row.tap()
+            XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 20), "Не открылся раздел \(title)")
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+        XCTAssertTrue(app.staticTexts["summary"].waitForExistence(timeout: 20))
+    }
+
+    func testVideosAreMarkedOneByOne() {
+        launch("videos", reset: true)
+        let row = app.buttons["videoRow"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 40), "Нет видео")
+        Thread.sleep(forTimeInterval: 3)
+        row.tap()
+        trashBar("1 файл")
+        shot("видео")
+        row.tap()
+        XCTAssertTrue(app.buttons["trashBar"].waitForNonExistence(timeout: 10))
+        app.switches.firstMatch.switches.firstMatch.tap()
+        Thread.sleep(forTimeInterval: 2)
+        shot("видео-записи-экрана")
+    }
+
+    func testScreenshotsAreMarkedByMonth() {
+        launch("screenshots", reset: true)
+        let all = app.buttons["Отметить все"].firstMatch
+        XCTAssertTrue(all.waitForExistence(timeout: 40), "Скриншоты не распознаны")
+        all.tap()
+        XCTAssertTrue(app.buttons["Снять"].firstMatch.waitForExistence(timeout: 10))
+        trashBar("2 файла")
+        shot("скриншоты")
+        app.buttons["Снять"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["trashBar"].waitForNonExistence(timeout: 10))
+    }
+
+    func testCopiesKeepTheBestOne() {
+        launch("copies", reset: true)
+        let best = app.buttons["Оставить лучший"].firstMatch
+        XCTAssertTrue(best.waitForExistence(timeout: 300), "Копии не нашлись")
+        shot("копии")
+        best.tap()
+        trashBar("1 файл")
+        shot("копии-после")
+    }
+
+    func testPhotoOpensFullScreen() {
+        launch("months", reset: true)
+        let month = app.cells.firstMatch
+        XCTAssertTrue(month.waitForExistence(timeout: 30))
+        month.tap()
+        let card = app.descendants(matching: .any)["topCard"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 20))
+        card.tap()
+        let done = app.buttons["Готово"]
+        XCTAssertTrue(done.waitForExistence(timeout: 20))
+        Thread.sleep(forTimeInterval: 2)
+        shot("крупно")
+        done.tap()
+        XCTAssertTrue(app.buttons["Удалить"].waitForExistence(timeout: 20))
+        // Свайп пальцем влево кладёт в корзину, вправо - нет.
+        card.swipeLeft(velocity: .fast)
+        XCTAssertTrue(app.buttons["openTrash"].firstMatch.waitForExistence(timeout: 10), "Свайп влево не сработал")
+        Thread.sleep(forTimeInterval: 1)
+        app.descendants(matching: .any)["topCard"].firstMatch.swipeRight(velocity: .fast)
+        Thread.sleep(forTimeInterval: 1)
+        shot("после-свайпов")
+        app.buttons["openTrash"].firstMatch.tap()
+        let delete = app.buttons["deleteButton"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 20))
+        XCTAssertTrue(delete.label.contains("1 файл"), delete.label)
+    }
+
+    func testDarkThemeAndLargeText() {
+        XCUIDevice.shared.appearance = .dark
+        defer { XCUIDevice.shared.appearance = .light }
+        for screen in ["home", "videos", "months"] {
+            launch(screen, reset: true)
+            Thread.sleep(forTimeInterval: 3)
+            shot("тёмная-\(screen)")
+        }
+        XCUIDevice.shared.appearance = .light
+        app.terminate()
+        app.launchArguments = ["-screen", "home", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["summary"].waitForExistence(timeout: 30))
+        shot("крупный-шрифт")
     }
 }

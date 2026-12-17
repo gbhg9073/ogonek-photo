@@ -13,6 +13,7 @@ struct PhotoPrint: Codable {
 struct PhotoGroup: Identifiable {
     let id: String
     let assets: [PHAsset]
+    let ids: [String]
 }
 
 // MARK: - Анализ одного снимка (вне главного потока)
@@ -147,61 +148,91 @@ private struct UnionFind {
     }
 }
 
+/// Всё, что нужно для поиска копий, без обращений к галерее.
+struct CopyInfo {
+    var hash: [UInt64]
+    var width: Int
+    var height: Int
+    var date: Date?
+}
+
 enum Grouper {
+    /// Сколько точек из 256 может отличаться у копии. Подобрано на 260 картинках:
+    /// находит 96-98 % сжатых копий и не путает разные снимки.
+    static let allowed = 7
+
     static func similar(_ list: [PHAsset], _ cache: [String: PhotoPrint], limit: Float) -> [PhotoGroup] {
+        let ids = list.map(\.localIdentifier)
         var index: [String: Int] = [:]
-        for (i, asset) in list.enumerated() { index[asset.localIdentifier] = i }
+        for (i, id) in ids.enumerated() { index[id] = i }
         var sets = UnionFind(list.count)
-        for (i, asset) in list.enumerated() {
-            guard let p = cache[asset.localIdentifier], let link = p.link,
+        for (i, id) in ids.enumerated() {
+            guard let p = cache[id], let link = p.link,
                   let d = p.distance, d <= limit, let j = index[link] else { continue }
             sets.join(i, j)
         }
-        return build(sets.groups(), list)
+        return build(sets.groups(), list, ids)
     }
 
     static func copies(_ list: [PHAsset], _ cache: [String: PhotoPrint]) -> [PhotoGroup] {
-        struct Key: Hashable { let part: Int; let value: UInt64 }
-        let allowed = 3  // отличий из 256
-        var hashes: [Int: [UInt64]] = [:]
-        var buckets: [Key: [Int]] = [:]
-        for (i, asset) in list.enumerated() {
-            guard let h = cache[asset.localIdentifier]?.hash, h.count == 4 else { continue }
+        let ids = list.map(\.localIdentifier)
+        let infos = list.indices.map { i in
+            CopyInfo(hash: cache[ids[i]]?.hash ?? [], width: list[i].pixelWidth,
+                     height: list[i].pixelHeight, date: list[i].creationDate)
+        }
+        return build(copyGroups(infos), list, ids)
+    }
+
+    static func copyGroups(_ infos: [CopyInfo]) -> [[Int]] {
+        var sets = UnionFind(infos.count)
+        // 256 точек делятся на 8 частей. Если отличий не больше 7,
+        // хотя бы одна часть совпадёт полностью: сравниваем только такие пары.
+        var buckets: [UInt64: [Int]] = [:]
+        for (i, info) in infos.enumerated() where info.hash.count == 4 {
             // Почти однотонные снимки похожи на что угодно - пропускаем.
-            let ones = h.reduce(0) { $0 + $1.nonzeroBitCount }
+            let ones = info.hash.reduce(0) { $0 + $1.nonzeroBitCount }
             guard ones > 20, ones < 236 else { continue }
-            hashes[i] = h
-            for (part, value) in h.enumerated() where value != 0 && value != .max {
-                buckets[Key(part: part, value: value), default: []].append(i)
+            for part in 0..<8 {
+                let value = (info.hash[part / 2] >> UInt64(part % 2 * 32)) & 0xFFFF_FFFF
+                guard value != 0, value != 0xFFFF_FFFF else { continue }
+                buckets[UInt64(part) << 32 | value, default: []].append(i)
             }
         }
-        var sets = UnionFind(list.count)
-        for bucket in buckets.values where bucket.count > 1 && bucket.count < 500 {
+        for bucket in buckets.values where bucket.count > 1 {
+            // В огромной корзине хватит ближайших соседей, иначе поиск затянется.
+            let reach = bucket.count < 400 ? bucket.count : 100
             for a in 0..<(bucket.count - 1) {
-                for b in (a + 1)..<bucket.count {
+                for b in (a + 1)..<min(bucket.count, a + reach) {
                     let i = bucket[a], j = bucket[b]
-                    guard let x = hashes[i], let y = hashes[j], sameShape(list[i], list[j]) else { continue }
-                    var diff = 0
-                    for k in 0..<4 { diff += (x[k] ^ y[k]).nonzeroBitCount }
-                    if diff <= allowed { sets.join(i, j) }
+                    if isCopy(infos[i], infos[j]) { sets.join(i, j) }
                 }
             }
         }
-        return build(sets.groups(), list)
+        return sets.groups()
     }
 
-    private static func sameShape(_ a: PHAsset, _ b: PHAsset) -> Bool {
-        let x = Double(a.pixelWidth) / Double(max(a.pixelHeight, 1))
-        let y = Double(b.pixelWidth) / Double(max(b.pixelHeight, 1))
-        return abs(x - y) < 0.02
+    static func isCopy(_ a: CopyInfo, _ b: CopyInfo) -> Bool {
+        var diff = 0
+        for k in 0..<4 { diff += (a.hash[k] ^ b.hash[k]).nonzeroBitCount }
+        guard diff <= allowed else { return false }
+        let x = Double(a.width) / Double(max(a.height, 1))
+        let y = Double(b.width) / Double(max(b.height, 1))
+        guard abs(x - y) < 0.02 else { return false }
+        // Одинаковый размер и съёмка с разницей до 10 минут - это серия, а не копия:
+        // на кадрах могли измениться взгляд или улыбка. Такие пары ищет раздел «Похожие кадры».
+        if a.width == b.width, a.height == b.height, let p = a.date, let q = b.date {
+            let gap = abs(p.timeIntervalSince(q))
+            if gap > 0.01, gap < 600 { return false }
+        }
+        return true
     }
 
     /// Новые группы сверху.
-    private static func build(_ groups: [[Int]], _ list: [PHAsset]) -> [PhotoGroup] {
+    private static func build(_ groups: [[Int]], _ list: [PHAsset], _ ids: [String]) -> [PhotoGroup] {
         groups.map { $0.sorted() }
             .sorted { ($0.last ?? 0) > ($1.last ?? 0) }
             .map { members in
-                PhotoGroup(id: list[members[0]].localIdentifier, assets: members.map { list[$0] })
+                PhotoGroup(id: ids[members[0]], assets: members.map { list[$0] }, ids: members.map { ids[$0] })
             }
     }
 }
@@ -311,6 +342,12 @@ final class Scanner: ObservableObject {
             if abs(x - y) > 0.02 { return x < y }
             return a.pixelWidth * a.pixelHeight < b.pixelWidth * b.pixelHeight
         }
+    }
+
+    /// Программу сворачивают: не теряем проверенное.
+    func saveNow() {
+        guard running else { return }
+        Task { await saveCache() }
     }
 
     private func saveCache() async {

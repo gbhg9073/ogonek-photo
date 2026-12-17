@@ -8,20 +8,28 @@ struct VideosView: View {
     @State private var preview: PHAsset?
     @State private var onlyRecordings = false
 
-    private var list: [PHAsset] {
+    private struct Row: Identifiable {
+        let id: String
+        let asset: PHAsset
+        let bytes: Int64
+    }
+
+    private var rows: [Row] {
         model.videos
-            .filter { !onlyRecordings || model.screenRecordings.contains($0.localIdentifier) }
-            .sorted { (model.sizes[$0.localIdentifier] ?? 0) > (model.sizes[$1.localIdentifier] ?? 0) }
+            .map { Row(id: $0.localIdentifier, asset: $0, bytes: model.sizes[$0.localIdentifier] ?? 0) }
+            .filter { !onlyRecordings || model.screenRecordings.contains($0.id) }
+            .sorted { $0.bytes > $1.bytes }
     }
 
     var body: some View {
+        let rows = self.rows
         List {
             if let progress = model.videoProgress {
                 ProgressView("Считаю размеры…", value: progress)
             }
             Toggle("Только записи экрана", isOn: $onlyRecordings)
-            ForEach(list, id: \.localIdentifier) { asset in
-                let id = asset.localIdentifier
+            ForEach(rows) { row in
+                let id = row.id, asset = row.asset
                 HStack(spacing: 12) {
                     Button { preview = asset } label: {
                         Tile(asset: asset).frame(width: 84, height: 84)
@@ -40,12 +48,13 @@ struct VideosView: View {
                         }
                         .contentShape(Rectangle())
                     }
+                    .accessibilityIdentifier("videoRow")
                 }
                 .buttonStyle(.plain)
             }
         }
         .overlay {
-            if list.isEmpty { OgonekNote(title: "Здесь пусто", mood: .sleepy) }
+            if rows.isEmpty { OgonekNote(title: "Здесь пусто", mood: .sleepy) }
         }
         .navigationTitle("Тяжёлые видео")
         .paper()
@@ -64,14 +73,14 @@ struct GroupsView: View {
     @EnvironmentObject private var scanner: Scanner
     @State private var preview: PHAsset?
 
-    /// Разобранные группы прячем: хотя бы один кадр оставлен, остальные решены.
+    /// Группы, по которым решение уже принято, прячем.
     private var groups: [PhotoGroup] {
         (kind == .similar ? scanner.similar : scanner.copies).compactMap { group in
-            let alive = group.assets.filter { model.byID[$0.localIdentifier] != nil }
+            if group.ids.allSatisfy({ model.settled.contains($0) }) { return nil }
+            let alive = group.ids.indices.filter { model.byID[group.ids[$0]] != nil }
             guard alive.count > 1 else { return nil }
-            let resolved = alive.contains { model.kept.contains($0.localIdentifier) }
-                && !alive.contains { model.isNew($0) }
-            return resolved ? nil : PhotoGroup(id: group.id, assets: alive)
+            if alive.count == group.ids.count { return group }
+            return PhotoGroup(id: group.id, assets: alive.map { group.assets[$0] }, ids: alive.map { group.ids[$0] })
         }
     }
 
@@ -173,12 +182,12 @@ struct GroupCard: View {
                 Button("Оставить лучший") {
                     guard let best else { return }
                     withAnimation {
-                        model.keepBest(best.localIdentifier, of: group.assets.map(\.localIdentifier))
+                        model.keepBest(best.localIdentifier, of: group.ids)
                     }
                 }
                 .buttonStyle(.borderedProminent)
                 Button(anyMarked ? "Готово" : "Оставить все") {
-                    withAnimation { model.keep(free.map(\.localIdentifier)) }
+                    withAnimation { model.keepUnmarked(of: group.ids) }
                 }
                 .buttonStyle(.bordered)
                 .disabled(free.isEmpty)
@@ -196,17 +205,10 @@ struct ScreenshotsView: View {
     @EnvironmentObject private var model: AppModel
     @State private var preview: PHAsset?
 
-    private var sections: [Month] {
-        model.months.compactMap { month in
-            let shots = month.assets.filter { $0.mediaSubtypes.contains(.photoScreenshot) }
-            return shots.isEmpty ? nil : Month(id: month.id, title: month.title, assets: shots)
-        }
-    }
-
     var body: some View {
         ScrollView {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 4), spacing: 2) {
-                ForEach(sections) { month in
+                ForEach(model.screenshotMonths) { month in
                     Section {
                         ForEach(month.assets, id: \.localIdentifier) { asset in
                             Tile(asset: asset, marked: model.marked.contains(asset.localIdentifier))
@@ -258,8 +260,20 @@ struct TrashBar: ViewModifier {
                     .tint(.clay)
                     .controlSize(.large)
                     .padding()
+                    .background(BarShade())
+                    .accessibilityIdentifier("trashBar")
             }
         }
+    }
+}
+
+/// Мягкий переход под нижней кнопкой, чтобы список не просвечивал вплотную к ней.
+struct BarShade: View {
+    var body: some View {
+        LinearGradient(stops: [.init(color: .paper.opacity(0), location: 0), .init(color: .paper, location: 0.45)],
+                       startPoint: .top, endPoint: .bottom)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
     }
 }
 
@@ -295,6 +309,10 @@ struct TrashView: View {
         .navigationTitle("Корзина")
         .safeAreaInset(edge: .bottom) {
             if !list.isEmpty {
+                VStack(spacing: 10) {
+                if working {
+                    ProgressView("Подтвердите удаление в окне iOS…").font(.footnote)
+                }
                 Button(role: .destructive, action: delete) {
                     Label("Удалить \(files(model.nextBatch.count)) · \(model.nextBatchBytes.fileSize)", systemImage: "trash")
                         .frame(maxWidth: .infinity)
@@ -302,7 +320,9 @@ struct TrashView: View {
                 .buttonStyle(.borderedProminent).tint(.red).controlSize(.large)
                 .disabled(working)
                 .accessibilityIdentifier("deleteButton")
+                }
                 .padding()
+                .background(BarShade())
             }
         }
         .sheet(item: $preview) { PreviewScreen(asset: $0) }

@@ -41,10 +41,13 @@ final class AppModel: ObservableObject {
     @Published private(set) var months: [Month] = []
     @Published private(set) var videos: [PHAsset] = []
     @Published private(set) var screenshots: [PHAsset] = []
+    @Published private(set) var screenshotMonths: [Month] = []
     /// Внутренняя корзина: отмечено, но ещё не удалено.
     @Published private(set) var marked: Set<String> = []
     /// Просмотрено и оставлено.
     @Published private(set) var kept: Set<String> = []
+    /// Группы похожих, по которым решение уже принято.
+    @Published private(set) var settled: Set<String> = []
     @Published private(set) var sizes: [String: Int64] = [:]
     @Published private(set) var screenRecordings: Set<String> = []
     @Published private(set) var videoProgress: Double?
@@ -79,6 +82,7 @@ final class AppModel: ObservableObject {
         }
         marked = Disk.load(store + "marked", as: Set<String>.self) ?? []
         kept = Disk.load(store + "kept", as: Set<String>.self) ?? []
+        settled = Disk.load(store + "settled", as: Set<String>.self) ?? []
         freed = Disk.load(store + "freed", as: [Int64].self)?.first ?? 0
     }
 
@@ -96,6 +100,7 @@ final class AppModel: ObservableObject {
         var months: [Month] = []
         var videos: [PHAsset] = []
         var screenshots: [PHAsset] = []
+        var screenshotMonths: [Month] = []
         var byID: [String: PHAsset] = [:]
     }
 
@@ -108,6 +113,7 @@ final class AppModel: ObservableObject {
         months = result.months
         videos = result.videos
         screenshots = result.screenshots
+        screenshotMonths = result.screenshotMonths
         byID = result.byID
         // Отметки чистим только при полном доступе: при частичном
         // список неполный, и можно потерять всё отмеченное.
@@ -157,6 +163,10 @@ final class AppModel: ObservableObject {
             }
             return Month(id: String(key), title: title, assets: list)
         }
+        out.screenshotMonths = out.months.compactMap { month in
+            let shots = month.assets.filter { $0.mediaSubtypes.contains(.photoScreenshot) }
+            return shots.isEmpty ? nil : Month(id: month.id, title: month.title, assets: shots)
+        }
         return out
     }
 
@@ -188,6 +198,13 @@ final class AppModel: ObservableObject {
     func keepBest(_ best: String, of ids: [String]) {
         mark(ids.filter { $0 != best })
         keep([best])
+        settled.formUnion(ids)
+    }
+
+    /// Всё, что в группе не отмечено, остаётся.
+    func keepUnmarked(of ids: [String]) {
+        keep(ids.filter { !marked.contains($0) })
+        settled.formUnion(ids)
     }
 
     /// Вернуть в состояние «ещё не просмотрено».
@@ -220,6 +237,7 @@ final class AppModel: ObservableObject {
     func saveNow() {
         Disk.save(marked, store + "marked")
         Disk.save(kept, store + "kept")
+        Disk.save(settled, store + "settled")
         Disk.save([freed], store + "freed")
     }
 
@@ -334,7 +352,7 @@ extension String {
 }
 
 extension Int64 {
-    var fileSize: String { ByteCountFormatter.string(fromByteCount: self, countStyle: .file) }
+    var fileSize: String { formatted(.byteCount(style: .file).locale(Locale(identifier: "ru_RU"))) }
 }
 
 /// 1 файл, 2 файла, 5 файлов
