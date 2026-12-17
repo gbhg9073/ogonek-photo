@@ -34,6 +34,5 @@ for n in range(4):
         x = rnd.choice((60, 420))
         draw.rounded_rectangle((x, y, x + rnd.randrange(400, 840), y + 130), 40, fill=(90, 150, 250) if x > 60 else (220, 220, 226))
     exif = Image.Exif()
-    exif.get_ifd(0x8769)[0x9286] = b"ASCII\0\0\0Screenshot"
-    exif.get_ifd(0x8769)[0x9003] = f"2026:{10 + n // 2}:1{n} 12:00:00"
+    exif[0x8769] = {0x9003: f"2026:{10 + n // 2}:1{n} 12:00:00", 0x9286: b"ASCII\0\0\0Screenshot"}
     img.save(out / f"screen{n}.png", exif=exif)

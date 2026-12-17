@@ -281,6 +281,7 @@ struct TrashView: View {
     @EnvironmentObject private var model: AppModel
     @State private var preview: PHAsset?
     @State private var working = false
+    @State private var slow = false
     @State private var message: String?
     @State private var result: AppModel.Deletion?
 
@@ -299,7 +300,11 @@ struct TrashView: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 4), spacing: 2) {
                 ForEach(list, id: \.localIdentifier) { asset in
                     Tile(asset: asset)
-                        .onTapGesture { withAnimation { model.unmark([asset.localIdentifier]) } }
+                        .onTapGesture {
+                            // Пока открыт запрос к iOS, список менять нельзя: запрос уже отправлен.
+                            guard !working else { return }
+                            withAnimation { model.unmark([asset.localIdentifier]) }
+                        }
                         .onLongPressGesture { preview = asset }
                 }
             }
@@ -312,6 +317,14 @@ struct TrashView: View {
                 VStack(spacing: 10) {
                 if working {
                     ProgressView("Подтвердите удаление в окне iOS…").font(.footnote)
+                    if slow {
+                        Text("Окно не появилось? Так бывает из-за ошибки iOS. Закройте «Огонёк» совсем и откройте снова: отметки сохранены. Если после этого появится окно удаления, оно про эти же файлы.")
+                            .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                            .accessibilityIdentifier("slowHelp")
+                    }
+                } else if model.rawWaits {
+                    Text("Снимки RAW удаляются отдельно, следующим нажатием.")
+                        .font(.footnote).foregroundStyle(.secondary)
                 }
                 Button(role: .destructive, action: delete) {
                     Label("Удалить \(files(model.nextBatch.count)) · \(model.nextBatchBytes.fileSize)", systemImage: "trash")
@@ -338,6 +351,11 @@ struct TrashView: View {
 
     private func delete() {
         working = true
+        slow = false
+        let hint = Task {
+            try? await Task.sleep(for: .seconds(25))
+            if !Task.isCancelled { withAnimation { slow = true } }
+        }
         Task {
             do {
                 result = try await model.deleteMarked()
@@ -346,6 +364,7 @@ struct TrashView: View {
             } catch {
                 message = "Не получилось удалить: \(error.localizedDescription)"
             }
+            hint.cancel()
             working = false
         }
     }
