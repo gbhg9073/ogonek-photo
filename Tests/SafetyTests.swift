@@ -149,6 +149,17 @@ final class SafetyTests: XCTestCase {
         XCTAssertEqual(AppModel.batch([list[1], list[4]], raw: raw, limit: .max), [list[1], list[4]])
     }
 
+    /// Из копий остаётся оригинал, а не сжатая версия.
+    func testBestCopyIsTheLargest() {
+        let scanner = Scanner()
+        let pictures = model.assets.filter { $0.mediaType == .image && !$0.isFavorite }
+        let biggest = pictures.map { $0.pixelWidth * $0.pixelHeight }.max()!
+        for _ in 0..<50 {
+            let best = scanner.best(pictures.shuffled(), copies: true)!
+            XCTAssertEqual(best.pixelWidth * best.pixelHeight, biggest)
+        }
+    }
+
     func testJourney() {
         XCTAssertEqual(Journey(freed: 0).warmth, 0)
         XCTAssertEqual(Journey(freed: Place.step / 2).warmth, 0.5, accuracy: 0.001)
@@ -208,6 +219,18 @@ final class CopySearchTests: XCTestCase {
         XCTAssertEqual(Grouper.copyGroups([a, b]).count, 1)
         b.date = now.addingTimeInterval(86400)
         XCTAssertEqual(Grouper.copyGroups([a, b]).count, 1)
+    }
+
+    /// Два кадра серии похожи на одну и ту же сжатую копию, но вместе попасть не должны.
+    func testBurstIsNotJoinedThroughCopy() {
+        let now = Date(), hash = random()
+        let a = CopyInfo(hash: hash, width: 4000, height: 3000, date: now)
+        let b = CopyInfo(hash: flip(hash, 3), width: 4000, height: 3000, date: now.addingTimeInterval(2))
+        let small = CopyInfo(hash: hash, width: 1600, height: 1200, date: nil)
+        let groups = Grouper.copyGroups([a, b, small])
+        XCTAssertEqual(groups.count, 1)
+        XCTAssertEqual(groups.first?.count, 2)
+        XCTAssertEqual(groups.first?.contains(2), true)
     }
 
     func testSixtyThousandPhotosAreFast() {

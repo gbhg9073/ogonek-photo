@@ -208,7 +208,14 @@ enum Grouper {
                 }
             }
         }
-        return sets.groups()
+        // Копии сверяются с самым крупным снимком группы напрямую: цепочка «похож на похожего» не годится,
+        // иначе через общую сжатую копию в одну группу попали бы разные кадры серии.
+        return sets.groups().compactMap { members in
+            let size = { (i: Int) in infos[i].width * infos[i].height }
+            guard let main = members.max(by: { (size($0), $1) < (size($1), $0) }) else { return nil }
+            let same = members.filter { $0 == main || isCopy(infos[main], infos[$0]) }
+            return same.count > 1 ? same : nil
+        }
     }
 
     static func isCopy(_ a: CopyInfo, _ b: CopyInfo) -> Bool {
@@ -335,9 +342,18 @@ final class Scanner: ObservableObject {
     func score(_ asset: PHAsset) -> Float { cache[asset.localIdentifier]?.score ?? 0 }
 
     /// Лучший кадр: сначала «Избранное», затем оценка iOS, затем размер в пикселях.
-    func best(_ assets: [PHAsset]) -> PHAsset? {
+    /// У копий картинка одна и та же, поэтому решает размер: оригинал важнее сжатой копии.
+    func best(_ assets: [PHAsset], copies: Bool = false) -> PHAsset? {
         assets.max { a, b in
             if a.isFavorite != b.isFavorite { return b.isFavorite }
+            if copies {
+                let p = a.pixelWidth * a.pixelHeight, q = b.pixelWidth * b.pixelHeight
+                if p != q { return p < q }
+                let live = a.mediaSubtypes.contains(.photoLive)
+                if live != b.mediaSubtypes.contains(.photoLive) { return !live }
+                // При равенстве остаётся более ранний.
+                return (a.creationDate ?? .distantFuture) > (b.creationDate ?? .distantFuture)
+            }
             let x = score(a), y = score(b)
             if abs(x - y) > 0.02 { return x < y }
             return a.pixelWidth * a.pixelHeight < b.pixelWidth * b.pixelHeight

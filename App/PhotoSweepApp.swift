@@ -122,7 +122,13 @@ struct HomeView: View {
                 }
             }
             .navigationDestination(for: String.self) { id in
-                if let month = model.months.first(where: { $0.id == id }) { SwipeView(month: month) }
+                if let month = model.months.first(where: { $0.id == id }) {
+                    SwipeView(month: month)
+                } else {
+                    OgonekNote(title: "Месяц разобран", text: "Здесь больше ничего нет.", mood: .cheer)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Color.paper.ignoresSafeArea())
+                }
             }
             .modifier(TrashBar())
         }

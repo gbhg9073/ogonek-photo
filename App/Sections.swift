@@ -93,7 +93,7 @@ struct GroupsView: View {
                     OgonekNote(title: "Всё разобрано", text: "Здесь тепло и порядок.", mood: .cheer)
                 }
                 ForEach(groups) { group in
-                    GroupCard(group: group, preview: $preview)
+                    GroupCard(group: group, copies: kind == .copies, preview: $preview)
                 }
             }
             .padding(.vertical)
@@ -120,7 +120,7 @@ struct GroupsView: View {
                      ? "Программа один раз просмотрит все фото прямо на телефоне. На большой галерее это займёт время, лучше поставить телефон на зарядку."
                      : "Проверено \(scanner.done) из \(scanner.total).")
                 if scanner.skipped > 0 {
-                    Text("Пропущено \(files(scanner.skipped)): их уменьшенных копий нет на телефоне, только в iCloud.")
+                    Text("Пропущено \(files(scanner.skipped)): их не удалось прочитать. Они остаются на месте.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 Button(scanner.done == 0 ? "Начать проверку" : "Продолжить проверку") {
@@ -149,6 +149,7 @@ struct GroupsView: View {
 
 struct GroupCard: View {
     let group: PhotoGroup
+    let copies: Bool
     @Binding var preview: PHAsset?
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var scanner: Scanner
@@ -156,7 +157,7 @@ struct GroupCard: View {
     var body: some View {
         // Лучший выбираем среди тех, что ещё не в корзине.
         let free = group.assets.filter { !model.marked.contains($0.localIdentifier) }
-        let best = scanner.best(free.isEmpty ? group.assets : free)
+        let best = scanner.best(free.isEmpty ? group.assets : free, copies: copies)
         let anyMarked = free.count < group.assets.count
 
         VStack(alignment: .leading, spacing: 10) {
