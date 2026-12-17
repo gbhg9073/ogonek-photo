@@ -5,36 +5,43 @@ final class ProbeTests: XCTestCase {
     private let app = XCUIApplication()
     private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
 
+    private var shown: [String] {
+        springboard.alerts.allElementsBoundByIndex.map { $0.label }
+    }
+
     private func probe(_ mode: String) {
+        print("ОПЫТ \(mode): до запуска окна: \(shown)")
         app.terminate()
         app.launchArguments = ["-probe", mode]
         app.launch()
         let ask = app.buttons["Разрешить доступ"]
-        if ask.waitForExistence(timeout: 4) {
+        if ask.waitForExistence(timeout: 6) {
+            let start = Date()
             ask.tap()
             let allow = springboard.buttons["Allow Full Access"]
-            XCTAssertTrue(allow.waitForExistence(timeout: 60))
+            XCTAssertTrue(allow.waitForExistence(timeout: 400))
+            print("ОПЫТ \(mode): запрос доступа через \(Int(Date().timeIntervalSince(start))) с")
             allow.tap()
-            app.terminate(); app.launch()
+            Thread.sleep(forTimeInterval: 5)
         }
         let start = Date()
         let alert = springboard.alerts.firstMatch
-        let shown = alert.waitForExistence(timeout: 75)
+        let found = alert.waitForExistence(timeout: 400)
         let time = Int(Date().timeIntervalSince(start))
-        let state = app.staticTexts["probeState"].exists ? app.staticTexts["probeState"].label : "?"
-        print("ОПЫТ \(mode): окно \(shown ? "появилось через \(time) с" : "НЕ появилось"), состояние: \(state)")
-        if shown {
-            alert.buttons.allElementsBoundByIndex.last?.tap()
-            Thread.sleep(forTimeInterval: 4)
-            print("ОПЫТ \(mode): после ответа: \(app.staticTexts["probeState"].exists ? app.staticTexts["probeState"].label : "?")")
-        }
+        print("ОПЫТ \(mode): окно \(found ? "через \(time) с \(shown)" : "НЕ появилось"), состояние: \(state)")
+        guard found else { return }
+        alert.buttons.allElementsBoundByIndex.forEach { print("ОПЫТ кнопка \($0.label)") }
+        alert.buttons["Delete"].tap()
+        Thread.sleep(forTimeInterval: 20)
+        print("ОПЫТ \(mode): после ответа: \(state)")
+    }
+
+    private var state: String {
+        let text = app.staticTexts["probeState"]
+        return text.exists ? text.label : "нет надписи: \(app.staticTexts.allElementsBoundByIndex.prefix(3).map { $0.label })"
     }
 
     func test1Plain() { probe("plain-new") }
-    func test2Old() { probe("plain-old") }
-    func test3Thumb() { probe("plain-new-thumb") }
-    func test4Anim() { probe("plain-new-anim") }
-    func test5Main() { probe("main-new") }
-    func test6Video() { probe("plain-new-video") }
-    func test7All() { probe("main-new-thumb-anim") }
+    func test2All() { probe("main-new-thumb-anim") }
+    func test3Video() { probe("plain-new-video") }
 }

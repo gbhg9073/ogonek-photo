@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-26-intel, macos-15-intel]
+        mac: [macos-26-intel, macos-15, macos-14]
     steps:
       - uses: actions/checkout@v4
       - run: bash tools/get_xcodegen.sh
@@ -19,7 +19,7 @@ jobs:
       - name: Сборка с тестами
         run: |
           set -eo pipefail
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k,v in d.items() if 'iOS' in k and ('26' if '${{ matrix.mac }}'=='macos-26-intel' else '18-5') in k for x in v if 'Pro Max' in x['name']][-1])")
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k,v in d.items() if 'iOS' in k  for x in v if 'Pro Max' in x['name']][-1])")
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
           xcodebuild build-for-testing -project PhotoSweep.xcodeproj -scheme PhotoSweep \
@@ -40,7 +40,11 @@ jobs:
           xcodebuild test-without-building -project PhotoSweep.xcodeproj -scheme PhotoSweep \
             -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO \
             -only-testing:PhotoSweepUITests/ProbeTests | tee probe.log | grep -E "ОПЫТ|error:" || true
-          xcrun simctl spawn "$UDID" log show --last 20m --style compact --predicate 'process == "assetsd" OR process == "PhotoSweep" OR (process == "SpringBoard" AND eventMessage CONTAINS[c] "alert")' > system.log || true
+          mkdir -p shots
+          xcrun simctl terminate "$UDID" com.photosweep.app || true
+          xcrun simctl launch "$UDID" com.photosweep.app -probe plain-new
+          for t in 10 20 30 60 60 120; do sleep $t; xcrun simctl io "$UDID" screenshot "shots/$(date +%H%M%S).png"; done
+          xcrun simctl spawn "$UDID" log show --last 40m --style compact --predicate 'process == "assetsd" OR process == "PhotoSweep" OR (process == "SpringBoard" AND eventMessage CONTAINS[c] "alert")' > system.log || true
           grep -iE "delete|confirm|alert|prompt|hang|timeout" system.log | tail -3000 > system_short.log || true
       - uses: actions/upload-artifact@v4
         if: always()
@@ -50,3 +54,4 @@ jobs:
             build.log
             probe.log
             system_short.log
+            shots
