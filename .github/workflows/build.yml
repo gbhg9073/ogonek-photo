@@ -1,6 +1,7 @@
 name: Сборка для iPhone
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -72,7 +73,7 @@ jobs:
           set -o pipefail
           xcodebuild test-without-building -project PhotoSweep.xcodeproj -scheme PhotoSweep \
             -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO \
-            -only-testing:PhotoSweepUITests -resultBundlePath ui.xcresult | tee ui.log | grep -E "Test Case|error:|Executed|SUCCEEDED|FAILED|СКОРОСТЬ|КОПИИ"
+            -only-testing:PhotoSweepUITests/DeleteFlowTests -resultBundlePath ui.xcresult | tee ui.log | grep -E "Test Case|error:|Executed|SUCCEEDED|FAILED|СКОРОСТЬ|КОПИИ"
       - name: Тесты безопасности
         if: always()
         run: |

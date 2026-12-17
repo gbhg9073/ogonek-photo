@@ -33,7 +33,11 @@ struct RootView: View {
 
     var body: some View {
         if model.hasAccess {
+            #if DEBUG
+            if let mode = UserDefaults.standard.string(forKey: "probe") { ProbeView(mode: mode) } else { HomeView() }
+            #else
             HomeView()
+            #endif
         } else {
             AccessView()
         }
