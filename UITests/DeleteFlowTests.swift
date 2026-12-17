@@ -12,6 +12,20 @@ final class DeleteFlowTests: XCTestCase {
         app.terminate()
         app.launchArguments = ["-screen", screen] + (reset ? ["-reset", "YES"] : [])
         app.launch()
+        allowPhotos()
+    }
+
+    /// При первом запуске даём доступ к фото так же, как это сделает человек.
+    private func allowPhotos() {
+        let ask = app.buttons["Разрешить доступ"]
+        guard ask.waitForExistence(timeout: 4) else { return }
+        shot("0-первый-экран")
+        ask.tap()
+        let allow = systemButton(["Allow Full Access", "Allow Access to All Photos", "Разрешить полный доступ",
+                                  "Полный доступ", "Разрешить доступ ко всем фото"])
+        shot("0-запрос-доступа")
+        XCTAssertNotNil(allow, "Нет системного запроса доступа")
+        allow?.tap()
     }
 
     private func shot(_ name: String) {
