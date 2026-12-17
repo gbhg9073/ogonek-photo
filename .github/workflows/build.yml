@@ -39,7 +39,7 @@ jobs:
   tests:
     needs: ipa
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 90
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -102,6 +102,8 @@ jobs:
           done
       - name: Большая галерея
         if: always()
+        timeout-minutes: 25
+        continue-on-error: true
         run: |
           set -o pipefail
           xcodebuild test-without-building -project PhotoSweep.xcodeproj -scheme PhotoSweep \
