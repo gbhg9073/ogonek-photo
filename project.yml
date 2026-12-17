@@ -29,8 +29,29 @@ targets:
         PHPhotoLibraryPreventAutomaticLimitedAccessAlert: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+  PhotoSweepTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{target: PhotoSweep}]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.photosweep.tests
+  PhotoSweepUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{target: PhotoSweep}]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.photosweep.uitests
 schemes:
   PhotoSweep:
     build:
       targets:
         PhotoSweep: all
+    test:
+      config: Debug
+      targets: [PhotoSweepTests, PhotoSweepUITests]

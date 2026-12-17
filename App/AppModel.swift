@@ -54,10 +54,32 @@ final class AppModel: ObservableObject {
     private(set) var byID: [String: PHAsset] = [:]
     private var saveTask: Task<Void, Never>?
 
-    init() {
-        marked = Disk.load("marked", as: Set<String>.self) ?? []
-        kept = Disk.load("kept", as: Set<String>.self) ?? []
-        freed = Disk.load("freed", as: [Int64].self)?.first ?? 0
+    /// Пробный режим: за один раз удаляется не больше 10 файлов.
+    @Published var trial = UserDefaults.standard.object(forKey: "trial") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(trial, forKey: "trial") }
+    }
+    static let trialLimit = 10
+
+    /// Единственное место, где что-то удаляется из галереи. В тестах подменяется.
+    var remover: ([PHAsset]) async throws -> Void = { list in
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetChangeRequest.deleteAssets(list as NSArray)
+        }
+    }
+
+    /// Приставка к именам файлов: у тестов свои отметки.
+    private let store: String
+
+    init(store: String = "") {
+        self.store = store
+        // Запуск с -reset YES нужен тестам: начать без прежних отметок.
+        if store.isEmpty, UserDefaults.standard.bool(forKey: "reset") {
+            saveNow()
+            return
+        }
+        marked = Disk.load(store + "marked", as: Set<String>.self) ?? []
+        kept = Disk.load(store + "kept", as: Set<String>.self) ?? []
+        freed = Disk.load(store + "freed", as: [Int64].self)?.first ?? 0
     }
 
     var hasAccess: Bool { status == .authorized || status == .limited }
@@ -162,6 +184,12 @@ final class AppModel: ObservableObject {
         scheduleSave()
     }
 
+    /// Один снимок группы остаётся всегда, остальные - в корзину.
+    func keepBest(_ best: String, of ids: [String]) {
+        mark(ids.filter { $0 != best })
+        keep([best])
+    }
+
     /// Вернуть в состояние «ещё не просмотрено».
     func reset(_ ids: [String]) {
         kept.subtract(ids)
@@ -190,9 +218,9 @@ final class AppModel: ObservableObject {
     }
 
     func saveNow() {
-        Disk.save(marked, "marked")
-        Disk.save(kept, "kept")
-        Disk.save([freed], "freed")
+        Disk.save(marked, store + "marked")
+        Disk.save(kept, store + "kept")
+        Disk.save([freed], store + "freed")
     }
 
     // MARK: Размеры файлов
@@ -256,19 +284,46 @@ final class AppModel: ObservableObject {
 
     // MARK: Удаление
 
+    struct Deletion {
+        var count = 0
+        var bytes: Int64 = 0
+        /// Галерея сверена до и после: исчезли отмеченные файлы и только они.
+        var exact = true
+    }
+
+    /// Что удалится следующим нажатием.
+    var nextBatch: [PHAsset] {
+        trial ? Array(markedAssets.prefix(Self.trialLimit)) : markedAssets
+    }
+
+    var nextBatchBytes: Int64 { nextBatch.reduce(0) { $0 + (sizes[$1.localIdentifier] ?? 0) } }
+
+    nonisolated static func libraryIDs() -> Set<String> {
+        var ids: Set<String> = []
+        PHAsset.fetchAssets(with: nil).enumerateObjects { asset, _, _ in ids.insert(asset.localIdentifier) }
+        return ids
+    }
+
     /// iOS сама покажет окно подтверждения.
-    func deleteMarked() async throws -> (count: Int, bytes: Int64) {
-        let list = markedAssets
-        let bytes = markedBytes
-        guard !list.isEmpty else { return (0, 0) }
-        try await PHPhotoLibrary.shared().performChanges {
-            PHAssetChangeRequest.deleteAssets(list as NSArray)
-        }
-        marked.subtract(list.map(\.localIdentifier))
+    func deleteMarked() async throws -> Deletion {
+        let list = nextBatch
+        guard !list.isEmpty else { return Deletion() }
+        let ids = Set(list.map(\.localIdentifier))
+        let (before, bytes) = await Task.detached {
+            (Self.libraryIDs(), list.reduce(Int64(0)) { $0 + Self.fileInfo($1).bytes })
+        }.value
+
+        try await remover(list)
+
+        let after = await Task.detached { Self.libraryIDs() }.value
+        marked.subtract(ids)
         freed += bytes
         saveNow()
+        // Обновление могло начаться, пока было открыто системное окно: ждём его и читаем заново.
+        while loading { try? await Task.sleep(for: .milliseconds(50)) }
         await reload()
-        return (list.count, bytes)
+        let exact = before.subtracting(ids).isSubset(of: after) && after.isDisjoint(with: ids)
+        return Deletion(count: list.count, bytes: bytes, exact: exact)
     }
 }
 

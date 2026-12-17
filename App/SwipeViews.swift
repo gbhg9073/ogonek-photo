@@ -68,6 +68,7 @@ struct SwipeView: View {
                 NavigationLink(value: Screen.trash) {
                     Label("\(model.marked.count)", systemImage: "trash").labelStyle(.titleAndIcon)
                 }
+                .accessibilityIdentifier("openTrash")
             }
         }
         .sheet(item: $preview) { PreviewScreen(asset: $0) }

@@ -253,6 +253,7 @@ extension OgonekNote where Actions == EmptyView {
 struct DeletedSheet: View {
     let count: Int
     let bytes: Int64
+    let exact: Bool
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var shown: Int64 = 0
@@ -275,6 +276,11 @@ struct DeletedSheet: View {
                 Text(moved ? before.place.thawed : "Стало теплее")
                     .font(.system(.title, design: .serif).weight(.semibold))
                 Text("Освобождено \(bytes.fileSize) · \(files(count))").font(.headline)
+                Label(exact ? "Проверено: удалено только отмеченное"
+                            : "Галерея изменилась не только из-за удаления. Загляните в «Недавно удалённые».",
+                      systemImage: exact ? "checkmark.shield" : "exclamationmark.triangle")
+                    .font(.subheadline)
+                    .accessibilityIdentifier(exact ? "exact" : "notExact")
                 Text("Чтобы место освободилось сразу, откройте «Фото» → «Недавно удалённые» и очистите альбом. Иначе файлы хранятся там до 30 дней.")
                     .foregroundStyle(.secondary)
                 Button("Спасибо, Огонёк") { dismiss() }

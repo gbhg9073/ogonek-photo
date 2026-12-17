@@ -172,10 +172,8 @@ struct GroupCard: View {
             HStack {
                 Button("Оставить лучший") {
                     guard let best else { return }
-                    let others = group.assets.map(\.localIdentifier).filter { $0 != best.localIdentifier }
                     withAnimation {
-                        model.mark(others)
-                        model.keep([best.localIdentifier])
+                        model.keepBest(best.localIdentifier, of: group.assets.map(\.localIdentifier))
                     }
                 }
                 .buttonStyle(.borderedProminent)
@@ -270,13 +268,20 @@ struct TrashView: View {
     @State private var preview: PHAsset?
     @State private var working = false
     @State private var message: String?
-    @State private var result: (count: Int, bytes: Int64)?
+    @State private var result: AppModel.Deletion?
 
     var body: some View {
         let list = model.markedAssets
         ScrollView {
             Text("Пока ничего не удалено. Касание возвращает файл, долгое нажатие открывает крупно.")
                 .font(.footnote).foregroundStyle(.secondary).padding(.horizontal)
+            Toggle(isOn: $model.trial) {
+                Text("Пробный режим")
+                Text("За один раз удаляется не больше \(AppModel.trialLimit) файлов")
+            }
+            .padding(16)
+            .background(Color.card, in: RoundedRectangle(cornerRadius: 22))
+            .padding(.horizontal, 20).padding(.vertical, 8)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 4), spacing: 2) {
                 ForEach(list, id: \.localIdentifier) { asset in
                     Tile(asset: asset)
@@ -291,17 +296,18 @@ struct TrashView: View {
         .safeAreaInset(edge: .bottom) {
             if !list.isEmpty {
                 Button(role: .destructive, action: delete) {
-                    Label("Удалить \(files(list.count)) · \(model.markedBytes.fileSize)", systemImage: "trash")
+                    Label("Удалить \(files(model.nextBatch.count)) · \(model.nextBatchBytes.fileSize)", systemImage: "trash")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent).tint(.red).controlSize(.large)
                 .disabled(working)
+                .accessibilityIdentifier("deleteButton")
                 .padding()
             }
         }
         .sheet(item: $preview) { PreviewScreen(asset: $0) }
         .sheet(isPresented: Binding(get: { result != nil }, set: { if !$0 { result = nil } })) {
-            if let result { DeletedSheet(count: result.count, bytes: result.bytes) }
+            if let result { DeletedSheet(count: result.count, bytes: result.bytes, exact: result.exact) }
         }
         .alert("Корзина", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("Понятно") {}

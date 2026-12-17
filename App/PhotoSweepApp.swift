@@ -216,6 +216,7 @@ struct WorldHero: View {
                      ? "Читаю галерею…"
                      : "\(files(model.assets.count)) · свободно \(free.fileSize) из \(total.fileSize)")
                     .font(.footnote).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("summary")
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal, 24)
