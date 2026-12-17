@@ -377,6 +377,8 @@ extension String {
 }
 
 extension Int64 {
+    /// Пока размер не посчитан, лучше промолчать, чем показать 0 кБ.
+    var sizeSuffix: String { self > 0 ? " · " + fileSize : "" }
     var fileSize: String { formatted(.byteCount(style: .file).locale(Locale(identifier: "ru_RU"))) }
 }
 

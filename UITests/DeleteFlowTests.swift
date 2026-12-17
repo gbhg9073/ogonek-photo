@@ -64,6 +64,9 @@ final class DeleteFlowTests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
     }
 
+    /// Отдельный первый шаг: на сборочном сервере системный запрос иногда появляется через несколько минут.
+    func testAccess() { XCTAssertGreaterThan(photoCount(), 5) }
+
     func testDeletesExactlyWhatWasMarked() throws {
         let before = photoCount()
         XCTAssertGreaterThan(before, 5)

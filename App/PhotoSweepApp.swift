@@ -184,7 +184,7 @@ struct TrashLabel: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        Label("В корзине \(files(model.marked.count)) · \(model.markedBytes.fileSize)", systemImage: "trash")
+        Label("В корзине \(files(model.marked.count))\(model.markedBytes.sizeSuffix)", systemImage: "trash")
             .frame(maxWidth: .infinity)
     }
 }

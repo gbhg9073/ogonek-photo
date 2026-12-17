@@ -328,7 +328,7 @@ struct TrashView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 Button(role: .destructive, action: delete) {
-                    Label("Удалить \(files(model.nextBatch.count)) · \(model.nextBatchBytes.fileSize)", systemImage: "trash")
+                    Label("Удалить \(files(model.nextBatch.count))\(model.nextBatchBytes.sizeSuffix)", systemImage: "trash")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent).tint(.red).controlSize(.large)

@@ -67,6 +67,15 @@ jobs:
           xcrun simctl addmedia "$UDID" samples/* tools/media/*
           xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/PhotoSweep.app
           xcrun simctl privacy "$UDID" grant photos com.photosweep.app
+      - name: Доступ к фото
+        run: |
+          for i in 1 2 3; do
+            xcodebuild test-without-building -project PhotoSweep.xcodeproj -scheme PhotoSweep \
+              -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO \
+              -only-testing:PhotoSweepUITests/DeleteFlowTests/testAccess > access.log 2>&1 && exit 0
+            grep -E "error:" access.log || true
+          done
+          exit 1
       - name: Тесты нажатий
         if: always()
         run: |
