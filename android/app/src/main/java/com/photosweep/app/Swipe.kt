@@ -33,6 +33,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -143,53 +145,66 @@ fun SwipeScreen(model: AppModel, month: Month) {
         ) {
             if (current != null) {
                 Text("${position + 1} из ${queue.size} · ${current.dateText}", fontSize = 14.sp, color = P.secondary)
+                val decideNow by rememberUpdatedState<(Boolean) -> Unit>({ decide(it) })
+                val flyingNow by rememberUpdatedState(flying)
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                     val limit = constraints.maxWidth * 0.3f
-                    val tracker = remember { VelocityTracker() }
-                    // Следующие карточки уже загружаются под верхней.
-                    val visible = queue.subList(position, min(position + 3, queue.size)).reversed()
-                    for (m in visible) {
-                        val top = m.id == current.id
-                        Box(
-                            Modifier.fillMaxSize()
-                                .graphicsLayer {
-                                    if (top) {
-                                        translationX = offsetX.value
-                                        translationY = offsetY.value
-                                        rotationZ = offsetX.value / density.density / 25f
+                    // Жест висит на самом поле, а не на карточке: обработчик создаётся один раз
+                    // и не теряет первый свайп, пока карточка перестраивается.
+                    Box(
+                        Modifier.fillMaxSize().pointerInput(Unit) {
+                            val tracker = VelocityTracker()
+                            var total = 0f
+                            detectDragGestures(
+                                onDragStart = { tracker.resetTracking(); total = 0f },
+                                onDragCancel = {
+                                    scope.launch {
+                                        launch { offsetX.animateTo(0f, spring()) }
+                                        offsetY.animateTo(0f, spring())
                                     }
-                                    alpha = if (top || offsetX.value != 0f) 1f else 0f
-                                }
-                                .then(
-                                    if (!top) Modifier else Modifier.pointerInput(m.id) {
-                                        detectDragGestures(
-                                            onDragStart = { tracker.resetTracking() },
-                                            onDragEnd = {
-                                                if (flying) return@detectDragGestures
-                                                val speed = tracker.calculateVelocity().x
-                                                val x = offsetX.value + speed * 0.15f
-                                                when {
-                                                    x < -limit -> decide(true)
-                                                    x > limit -> decide(false)
-                                                    else -> scope.launch {
-                                                        launch { offsetX.animateTo(0f, spring()) }
-                                                        offsetY.animateTo(0f, spring())
-                                                    }
-                                                }
-                                            },
-                                        ) { change, drag ->
-                                            if (flying) return@detectDragGestures
-                                            tracker.addPosition(change.uptimeMillis, change.position)
-                                            change.consume()
-                                            scope.launch {
-                                                offsetX.snapTo(offsetX.value + drag.x)
-                                                offsetY.snapTo(offsetY.value + drag.y)
-                                            }
+                                },
+                                onDragEnd = {
+                                    if (flyingNow) return@detectDragGestures
+                                    val x = total + tracker.calculateVelocity().x * 0.15f
+                                    when {
+                                        x < -limit -> decideNow(true)
+                                        x > limit -> decideNow(false)
+                                        else -> scope.launch {
+                                            launch { offsetX.animateTo(0f, spring()) }
+                                            offsetY.animateTo(0f, spring())
                                         }
+                                    }
+                                },
+                            ) { change, drag ->
+                                if (flyingNow) return@detectDragGestures
+                                tracker.addPosition(change.uptimeMillis, change.position)
+                                change.consume()
+                                total += drag.x
+                                scope.launch {
+                                    offsetX.snapTo(offsetX.value + drag.x)
+                                    offsetY.snapTo(offsetY.value + drag.y)
+                                }
+                            }
+                        },
+                    ) {
+                        // Следующие карточки уже загружаются под верхней.
+                        val visible = queue.subList(position, min(position + 3, queue.size)).reversed()
+                        for (m in visible) {
+                            key(m.id) {
+                                val top = m.id == current.id
+                                Box(
+                                    Modifier.fillMaxSize().graphicsLayer {
+                                        if (top) {
+                                            translationX = offsetX.value
+                                            translationY = offsetY.value
+                                            rotationZ = offsetX.value / density.density / 25f
+                                        }
+                                        alpha = if (top || offsetX.value != 0f) 1f else 0f
                                     },
-                                ),
-                        ) {
-                            SwipeCard(m, if (top) offsetX.value / density.density else 0f, top) { model.preview = m }
+                                ) {
+                                    SwipeCard(m, if (top) offsetX.value / density.density else 0f, top) { model.preview = m }
+                                }
+                            }
                         }
                     }
                 }
@@ -215,7 +230,7 @@ fun SwipeScreen(model: AppModel, month: Month) {
 @Composable
 private fun SwipeCard(m: Media, shift: Float, top: Boolean, onTap: () -> Unit) {
     Box(
-        Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)).background(P.card).clickable(onClick = onTap)
+        Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)).background(P.card).then(if (top) Modifier.clickable(onClick = onTap) else Modifier)
             .testTag(if (top) "topCard" else "nextCard")
             .semantics { contentDescription = if (m.video) "Видео" else "Фото" },
         contentAlignment = Alignment.Center,
