@@ -42,13 +42,21 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.filled.AcUnit
+import androidx.compose.material.icons.filled.Whatshot
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.FilterNone
-import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.Warning
@@ -60,6 +68,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -98,6 +108,8 @@ object Launch {
     /** Отметить все файлы, чьё имя начинается так (только для проверок). */
     var mark: String? = null
     var warm = 0f
+    /** Позвать Огонька сразу и держать на экране (только для проверок). */
+    var buddy = false
 }
 
 class MainActivity : ComponentActivity() {
@@ -114,12 +126,14 @@ class MainActivity : ComponentActivity() {
             Launch.screen = intent.getStringExtra("screen")
             Launch.mark = intent.getStringExtra("mark")
             Launch.warm = intent.getFloatExtra("warm", 0f)
+            Launch.buddy = intent.getBooleanExtra("buddy", false)
+            if (Launch.buddy) { model.buddy.testHold = 60_000; model.buddy.changeEnabled(true) }
         }
         model.keepAwake = { on ->
             if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
-        setContent { OgonekTheme { Root(model) } }
+        setContent { OgonekTheme(model.theme) { Root(model) } }
     }
 
     override fun onStop() {
@@ -178,8 +192,16 @@ fun Root(model: AppModel) {
         model.access = currentAccess(activity)
         model.refreshAfterResume()
     }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { model.buddy.foreground = false }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.buddy.foreground = true }
     Box(Modifier.fillMaxSize().background(P.paper).semantics { testTagsAsResourceId = true }) {
         if (model.access == Access.None) AccessScreen(model) else Navigation(model)
+        // Огонёк гуляет поверх экранов, но не поверх крупного просмотра и итога удаления.
+        if (model.access != Access.None && model.preview == null && model.deleted == null) {
+            val top = model.stack.lastOrNull()
+            val swiping = top is Route.OneMonth || top == Route.AllPhotos || (top == Route.Screenshots && !model.shotsGrid)
+            BuddyLayer(model, onSwipeScreen = swiping)
+        }
         model.deleted?.let { DeletedDialog(model, it) { model.deleted = null } }
         model.preview?.let { PreviewDialog(model, it) { model.preview = null } }
     }
@@ -205,7 +227,7 @@ fun AccessScreen(model: AppModel) {
         verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
     ) {
         Ogonek(Modifier.size(190.dp))
-        Text("Привет! Я Огонёк", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 32.sp)
+        Text("Привет! Я Огонёк", fontFamily = Display, fontWeight = FontWeight.SemiBold, fontSize = 26.sp)
         Text("Наведём порядок и станет теплее", fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
         Text(
             "Выберите «Разрешить все». Все снимки обрабатываются на телефоне и никуда не отправляются. " +
@@ -237,6 +259,7 @@ fun Navigation(model: AppModel) {
         model.scanner.refresh(model.items)
         Launch.mark?.let { prefix -> model.mark(model.items.filter { it.name.startsWith(prefix) }.map { it.id }) }
         Launch.mark = null
+        if (Launch.buddy) { Launch.buddy = false; model.buddy.moment(Moment.Idle, force = true) }
         // Для проверок: запуск сразу на нужном экране.
         val name = Launch.screen ?: return@LaunchedEffect
         Launch.screen = null
@@ -248,6 +271,8 @@ fun Navigation(model: AppModel) {
             "months" -> Route.Months
             "trash" -> Route.Trash
             "phonetrash" -> Route.PhoneTrash
+            "all" -> Route.AllPhotos
+            "settings" -> Route.Settings
             else -> null
         } ?: return@LaunchedEffect
         model.open(route)
@@ -262,6 +287,8 @@ fun Navigation(model: AppModel) {
         Route.Months -> MonthsScreen(model)
         Route.Trash -> TrashScreen(model)
         Route.PhoneTrash -> PhoneTrashScreen(model)
+        Route.AllPhotos -> AllPhotosScreen(model)
+        Route.Settings -> SettingsScreen(model)
         is Route.OneMonth -> {
             val month = model.months.firstOrNull { it.id == top.id }
             if (month != null) SwipeScreen(model, month)
@@ -293,7 +320,7 @@ fun Page(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, "Назад", tint = P.clay)
             }
             Text(
-                title, fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 26.sp,
+                title, fontFamily = Display, fontWeight = FontWeight.Medium, fontSize = 21.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
             actions()
@@ -370,7 +397,14 @@ fun HomeScreen(model: AppModel) {
     LaunchedEffect(model.loadedOnce) { if (model.loadedOnce) model.loadPhoneTrash() }
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            WorldHero(model)
+            Box {
+                WorldHero(model)
+                IconButton(
+                    onClick = { model.open(Route.Settings) },
+                    modifier = Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.statusBars)
+                        .padding(8.dp).background(P.paper.copy(alpha = 0.75f), CircleShape).testTag("settings"),
+                ) { Icon(Icons.Filled.Settings, "Настройки", tint = P.text) }
+            }
             Column(Modifier.padding(horizontal = 20.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
                 if (model.access == Access.Partial) {
                     // Android снова покажет окно доступа: там можно выбрать «Разрешить все».
@@ -383,6 +417,23 @@ fun HomeScreen(model: AppModel) {
                                 fontSize = 15.sp,
                             )
                         }
+                    }
+                }
+                Section("Разобрать по одному") {
+                    MenuRow(
+                        "Все фото подряд", "← в корзину · оставить →", Icons.Filled.PhotoLibrary, P.clay,
+                        model.items.count { model.isNew(it) }.takeIf { model.loadedOnce }, "all",
+                    ) { model.open(Route.AllPhotos) }
+                    Line()
+                    MenuRow("По месяцам", "Сначала выбрать месяц", Icons.Filled.CalendarMonth, P.sky, null, "months") {
+                        model.open(Route.Months)
+                    }
+                    if (model.phoneTrash.isNotEmpty()) {
+                        Line()
+                        MenuRow(
+                            "Корзина телефона", "Вернуть или удалить навсегда", Icons.Filled.DeleteSweep, P.secondary,
+                            model.phoneTrash.size, "phonetrash",
+                        ) { model.open(Route.PhoneTrash) }
                     }
                 }
                 Section("Освободить место") {
@@ -400,20 +451,8 @@ fun HomeScreen(model: AppModel) {
                         if (scanner.ready && scanner.done > 0) scanner.copies.size else null, "copies",
                     ) { model.open(Route.Copies) }
                     Line()
-                    MenuRow("Скриншоты", "Целыми месяцами", Icons.Filled.PhoneAndroid, P.sage, model.screenshots.size, "screenshots") {
+                    MenuRow("Скриншоты", "Смотреть крупно по одному", Icons.Filled.PhoneAndroid, P.sage, model.screenshots.size, "screenshots") {
                         model.open(Route.Screenshots)
-                    }
-                }
-                Section("Разобрать не спеша") {
-                    MenuRow("По месяцам", "Влево удалить, вправо оставить", Icons.Filled.PanTool, P.clay, null, "months") {
-                        model.open(Route.Months)
-                    }
-                    if (model.phoneTrash.isNotEmpty()) {
-                        Line()
-                        MenuRow(
-                            "Корзина телефона", "Вернуть или удалить навсегда", Icons.Filled.DeleteSweep, P.secondary,
-                            model.phoneTrash.size, "phonetrash",
-                        ) { model.open(Route.PhoneTrash) }
                     }
                 }
             }
@@ -425,7 +464,7 @@ fun HomeScreen(model: AppModel) {
 @Composable
 private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(title, fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 21.sp, modifier = Modifier.padding(start = 4.dp))
+        Overline(title, Modifier.padding(start = 6.dp))
         Card(content = content)
     }
 }
@@ -445,7 +484,7 @@ private fun MenuRow(
             Icon(icon, null, tint = color, modifier = Modifier.size(20.dp))
         }
         Column(Modifier.weight(1f).padding(start = 14.dp)) {
-            Text(title, fontSize = 17.sp)
+            Text(title, fontSize = 17.sp, fontWeight = FontWeight.Medium)
             Text(hint, fontSize = 13.sp, color = P.secondary)
         }
         if (count != null) Text(number(count.toLong()), color = P.secondary)
@@ -453,12 +492,16 @@ private fun MenuRow(
     }
 }
 
-/** Мир Огонька: чем больше места освобождено, тем теплее пейзаж. */
+/** Мир Огонька: чем больше места освобождено, тем теплее пейзаж. Касание объясняет, что это. */
 @Composable
 fun WorldHero(model: AppModel) {
     val journey = Journey(if (Launch.warm > 0) (Launch.warm * Place.STEP).toLong() else model.freed)
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().height(380.dp), contentAlignment = Alignment.BottomCenter) {
+    var explain by remember { mutableStateOf(false) }
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.fillMaxWidth().height(290.dp), contentAlignment = Alignment.BottomCenter) {
             Scenery(
                 journey.place, journey.warmth.toFloat(),
                 Modifier.fillMaxSize()
@@ -471,24 +514,41 @@ fun WorldHero(model: AppModel) {
                         )
                     },
             )
-            Ogonek(Modifier.size(150.dp), glow = 0.45f + 0.4f * journey.warmth.toFloat())
+            // Пока Огонёк гуляет по краям экрана, в картинке его нет: он один, а не два.
+            val away by animateFloatAsState(if (model.buddy.visit != null) 0f else 1f, tween(400), label = "away")
+            PlayfulOgonek(
+                model, glow = 0.45f + 0.4f * journey.warmth.toFloat(),
+                modifier = Modifier.size(130.dp).graphicsLayer { alpha = away; scaleX = 0.6f + 0.4f * away; scaleY = 0.6f + 0.4f * away },
+                enabled = away > 0.5f,
+            )
         }
         Column(
-            Modifier.padding(horizontal = 24.dp, vertical = 14.dp),
+            Modifier.padding(horizontal = 24.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
+                if (journey.finished) "Весь мир Огонька согрет!"
+                else "Огонёк отогревает свой мир: место ${journey.index + 1} из ${Place.COUNT}",
+                color = P.secondary, fontSize = 14.sp, textAlign = TextAlign.Center,
+            )
+            Text(
                 if (journey.finished) journey.place.thawed else journey.place.name,
-                fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 32.sp, textAlign = TextAlign.Center,
+                fontFamily = Display, fontWeight = FontWeight.Medium, fontSize = 24.sp, textAlign = TextAlign.Center,
             )
             if (!journey.finished) {
                 LinearProgressIndicator(
                     progress = { journey.warmth.toFloat() }, color = Coral, trackColor = P.line,
-                    modifier = Modifier.width(190.dp), drawStopIndicator = {},
+                    modifier = Modifier.width(200.dp), drawStopIndicator = {},
                 )
-                Text("Освободите ${fileSize(journey.left)}, и здесь станет тепло", color = P.secondary, fontSize = 15.sp,
-                    textAlign = TextAlign.Center)
+                Text(
+                    "Освободите ещё ${fileSize(journey.left)} на телефоне, и это место оттает",
+                    fontSize = 15.sp, textAlign = TextAlign.Center,
+                )
+            }
+            TextButton(onClick = { explain = true }, modifier = Modifier.testTag("whatIsIt")) {
+                Icon(Icons.Filled.Info, null, tint = P.clay, modifier = Modifier.size(18.dp).padding(end = 4.dp))
+                Text("Что это?", color = P.clay, fontSize = 15.sp)
             }
             Text(
                 if (model.loading && !model.loadedOnce) "Читаю галерею…"
@@ -497,4 +557,36 @@ fun WorldHero(model: AppModel) {
             )
         }
     }
+    if (explain) WorldExplain(model, journey) { explain = false }
+}
+
+@Composable
+private fun WorldExplain(model: AppModel, journey: Journey, onClose: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        confirmButton = { TextButton(onClick = onClose) { Text("Понятно", color = P.clay, fontSize = 16.sp) } },
+        title = { Text("Мир Огонька", fontFamily = Display) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "Это просто игра для настроения. Мир Огонька замёрз. Когда вы удаляете ненужное " +
+                        "и на телефоне освобождается место, становится теплее: каждые ${fileSize(Place.STEP)} оттаивает одно место.",
+                    fontSize = 16.sp,
+                )
+                Text("Всего освобождено: ${fileSize(model.freed)}", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                for ((i, place) in Place.all.withIndex()) {
+                    val warm = i < journey.index || journey.finished
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            if (warm) Icons.Filled.CheckCircle else if (i == journey.index) Icons.Filled.Whatshot else Icons.Filled.AcUnit,
+                            null, tint = if (warm) P.sage else if (i == journey.index) Coral else P.sky,
+                            modifier = Modifier.padding(end = 10.dp).size(20.dp),
+                        )
+                        Text(if (warm) place.thawed else place.name, fontSize = 15.sp,
+                            color = if (warm || i == journey.index) P.text else P.secondary)
+                    }
+                }
+            }
+        },
+    )
 }

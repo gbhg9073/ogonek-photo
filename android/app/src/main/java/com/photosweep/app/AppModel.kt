@@ -18,6 +18,12 @@ import kotlinx.coroutines.withContext
 
 enum class Access { None, Partial, Full }
 
+/** Оформление: как в системе, всегда светлое или всегда тёмное. */
+enum class ThemeMode { System, Light, Dark }
+
+/** Порядок в «Все фото подряд». */
+enum class Order(val title: String) { Newest("Сначала новые"), Oldest("Сначала старые"), Biggest("Сначала тяжёлые") }
+
 sealed interface Route {
     data object Videos : Route
     data object Similar : Route
@@ -26,6 +32,8 @@ sealed interface Route {
     data object Months : Route
     data object Trash : Route
     data object PhoneTrash : Route
+    data object AllPhotos : Route
+    data object Settings : Route
     data class OneMonth(val id: String) : Route
 }
 
@@ -69,6 +77,60 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun changeTrial(on: Boolean) {
         trial = on
         prefs.edit().putBoolean("trial", on).apply()
+    }
+
+    var theme by mutableStateOf(ThemeMode.entries.getOrElse(prefs.getInt("theme", 0)) { ThemeMode.System })
+        private set
+
+    fun changeTheme(mode: ThemeMode) {
+        theme = mode
+        prefs.edit().putInt("theme", mode.ordinal).apply()
+    }
+
+    var order by mutableStateOf(Order.entries.getOrElse(prefs.getInt("order", 0)) { Order.Newest })
+        private set
+
+    fun changeOrder(value: Order) {
+        order = value
+        prefs.edit().putInt("order", value.ordinal).apply()
+    }
+
+    /** Скриншоты: крупно по одному (по умолчанию) или сеткой. */
+    var shotsGrid by mutableStateOf(prefs.getBoolean("shotsGrid", false))
+        private set
+
+    fun changeShotsGrid(on: Boolean) {
+        shotsGrid = on
+        prefs.edit().putBoolean("shotsGrid", on).apply()
+    }
+
+    /** Подсказка со стрелками показывается, пока человек ни разу не разобрал фото свайпом. */
+    var swipeHint by mutableStateOf(prefs.getBoolean("swipeHint", true))
+        private set
+
+    fun changeSwipeHint(on: Boolean) {
+        swipeHint = on
+        prefs.edit().putBoolean("swipeHint", on).apply()
+    }
+
+    /** Сколько раз Огонька на главном экране погладили касанием (за всё время). */
+    var heroTaps by mutableStateOf(prefs.getLong("heroTaps", 0L))
+        private set
+
+    fun addHeroTap(): Long {
+        heroTaps += 1
+        prefs.edit().putLong("heroTaps", heroTaps).apply()
+        return heroTaps
+    }
+
+    /** Огонёк, который иногда выглядывает и говорит что-нибудь доброе. */
+    val buddy = Buddy(prefs, viewModelScope)
+
+    /** Все фото в выбранном порядке. */
+    fun ordered(order: Order): List<Media> = when (order) {
+        Order.Newest -> items
+        Order.Oldest -> items.asReversed()
+        Order.Biggest -> items.sortedByDescending { it.size }
     }
 
     val stack = mutableStateListOf<Route>()

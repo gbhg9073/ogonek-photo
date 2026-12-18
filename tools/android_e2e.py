@@ -61,6 +61,15 @@ def count(where=None, trashed=False):
     return 0 if "No result" in out else out.count("Row:")
 
 
+def count_all():
+    """Фото и видео вместе."""
+    n = 0
+    for kind in ("images", "video"):
+        out = adb("shell", "content", "query", "--uri", f"content://media/external/{kind}/media", "--projection", "_id")
+        n += 0 if "No result" in out else out.count("Row:")
+    return n
+
+
 def check(name, ok, detail=""):
     print(("ПРОЙДЕНО  " if ok else "ОШИБКА    ") + name + (f" ({detail})" if detail else ""))
     if not ok:
@@ -87,7 +96,16 @@ tap("allow")
 tap(*ALLOW_ALL)
 check("главный экран после доступа", find("summary") is not None)
 
+# Настройки: Огонёк-компаньон выключается, чтобы не попадать под нажатия теста
+tap("settings")
+tap("buddySwitch")
+adb("shell", "input", "keyevent", "BACK")
+time.sleep(1)
+check("Огонёк выключен в настройках", find("summary") is not None)
+
 # Копии: оставить лучший в каждой из трёх групп
+adb("shell", "input", "swipe", "540", "1800", "540", "600", "400")
+time.sleep(1)
 tap("row_copies")
 time.sleep(2)
 if find("startScan", wait=3):
@@ -122,18 +140,28 @@ check("файлы стёрты с диска", after_erase.count("-WA") == 1, af
 while find("summary", wait=1) is None:
     adb("shell", "input", "keyevent", "BACK")
     time.sleep(1)
-adb("shell", "input", "swipe", "540", "1800", "540", "600", "400")
+before = count_all()
+# Все фото подряд: одно влево
+tap("row_all")
+time.sleep(2)
+swipe(True)
+check("все фото: отмечено свайпом", find("openTrash", wait=5) is not None)
+adb("shell", "input", "keyevent", "BACK")
 time.sleep(1)
 tap("row_months")
-before = count()
 tap("month")
 time.sleep(3)
 for left in (True, False, True):
     swipe(left)
 tap("openTrash")
+# В корзине касание открывает крупно; «Не удалять» возвращает одно фото
+tap("trashTile")
+tap("previewRestore")
+time.sleep(1)
+check("из корзины вернулось одно", any(a.get("text", "").startswith("Удалить 2 файла") for a, _, _ in screen()))
 tap("deleteButton")
 tap(*ALLOW)
-check("после свайпов удалено два", find("exact", wait=20) is not None and count() == before - 2, f"было {before}, стало {count()}")
+check("после свайпов удалено два", find("exact", wait=20) is not None and count_all() == before - 2, f"было {before}, стало {count_all()}")
 
 print("ИТОГ:", "всё прошло" if not failed else f"ошибок {len(failed)}: {failed}")
 sys.exit(1 if failed else 0)

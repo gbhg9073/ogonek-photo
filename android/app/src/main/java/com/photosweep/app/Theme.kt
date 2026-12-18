@@ -29,6 +29,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,6 +54,9 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -85,12 +93,59 @@ val Danger = Color(0xFFD64535)
 lateinit var P: Palette
     private set
 
-val Serif = FontFamily.Serif
+// Шрифты: Unbounded для заголовков (широкий, с характером), Onest для текста и цифр. Оба OFL, лицензии в assets/licenses.
+/** Заголовки. Unbounded широкий, поэтому заголовки чуть мельче обычного; 400 и 500 рисуются одним начертанием. */
+val Display = FontFamily(
+    Font(R.font.unbounded_500, FontWeight.Normal),
+    Font(R.font.unbounded_500, FontWeight.Medium),
+    Font(R.font.unbounded_600, FontWeight.SemiBold),
+    Font(R.font.unbounded_600, FontWeight.Bold),
+)
+
+/** Основной текст, кнопки, цифры. */
+val Body = FontFamily(
+    Font(R.font.onest_400, FontWeight.Normal),
+    Font(R.font.onest_500, FontWeight.Medium),
+    Font(R.font.onest_600, FontWeight.SemiBold),
+    Font(R.font.onest_700, FontWeight.Bold),
+)
+
+private val typography = Typography().let { t ->
+    fun TextStyle.body() = copy(fontFamily = Body)
+    t.copy(
+        displayLarge = t.displayLarge.copy(fontFamily = Display), displayMedium = t.displayMedium.copy(fontFamily = Display),
+        displaySmall = t.displaySmall.copy(fontFamily = Display), headlineLarge = t.headlineLarge.copy(fontFamily = Display),
+        headlineMedium = t.headlineMedium.copy(fontFamily = Display), headlineSmall = t.headlineSmall.copy(fontFamily = Display, fontSize = 20.sp),
+        titleLarge = t.titleLarge.body(), titleMedium = t.titleMedium.body(), titleSmall = t.titleSmall.body(),
+        bodyLarge = t.bodyLarge.body(), bodyMedium = t.bodyMedium.body(), bodySmall = t.bodySmall.body(),
+        labelLarge = t.labelLarge.body(), labelMedium = t.labelMedium.body(), labelSmall = t.labelSmall.body(),
+    )
+}
+
+/** Подпись раздела в деловом стиле: мелкие прописные с разрядкой. */
+@Composable
+fun Overline(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text.uppercase(), modifier = modifier, fontFamily = Body, fontWeight = FontWeight.SemiBold,
+        fontSize = 13.sp, letterSpacing = 1.6.sp, color = P.secondary,
+    )
+}
 
 @Composable
-fun OgonekTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun OgonekTheme(mode: ThemeMode = ThemeMode.System, content: @Composable () -> Unit) {
+    val dark = when (mode) {
+        ThemeMode.System -> isSystemInDarkTheme()
+        ThemeMode.Light -> false
+        ThemeMode.Dark -> true
+    }
     P = if (dark) DarkPalette else LightPalette
+    // Значки строки состояния и навигации - под цвет выбранной темы, а не системной.
+    val activity = LocalContext.current as? ComponentActivity
+    LaunchedEffect(dark) {
+        val style = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+        activity?.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+    }
     val scheme: ColorScheme = if (dark) darkColorScheme(
         primary = P.clay, onPrimary = Color.White, background = P.paper, surface = P.paper,
         onBackground = P.text, onSurface = P.text, surfaceVariant = P.card, onSurfaceVariant = P.secondary,
@@ -102,8 +157,9 @@ fun OgonekTheme(content: @Composable () -> Unit) {
         secondaryContainer = Color(0xFFF1E6DC), surfaceContainer = P.card, surfaceContainerHigh = P.card,
         outline = P.secondary, outlineVariant = P.line,
     )
-    MaterialTheme(colorScheme = scheme) {
-        CompositionLocalProvider(LocalContentColor provides P.text, content = content)
+    MaterialTheme(colorScheme = scheme, typography = typography) {
+        // P - не состояние Compose: при смене темы экраны строятся заново.
+        key(dark) { CompositionLocalProvider(LocalContentColor provides P.text, content = content) }
     }
 }
 
@@ -124,14 +180,14 @@ enum class Mood { Happy, Busy, Sleepy, Cheer }
 
 /** Герой нашей игры: коралловая звёздочка с кремовым лицом. Рисуется в квадрате 200×200. */
 @Composable
-fun Ogonek(modifier: Modifier = Modifier, mood: Mood = Mood.Happy, glow: Float = 0.6f) {
+fun Ogonek(modifier: Modifier = Modifier, mood: Mood = Mood.Happy, glow: Float = 0.6f, turn: Float = 0f, boost: Float = 0f) {
     val time = clock()
     Canvas(modifier.aspectRatio(1f)) {
         val k = minOf(size.width, size.height) / 200f
         translate(size.width / 2, size.height / 2) {
             scale(k, k, pivot = Offset.Zero) {
                 drawGlow(time, mood, glow)
-                drawRays(time, mood)
+                drawRays(time, mood, turn, boost)
                 drawFace(time, mood)
             }
         }
@@ -150,8 +206,8 @@ private fun DrawScope.drawGlow(time: Float, mood: Mood, glow: Float) {
     )
 }
 
-private fun DrawScope.drawRays(time: Float, mood: Mood) {
-    val turn = when (mood) {
+private fun DrawScope.drawRays(time: Float, mood: Mood, extra: Float = 0f, boost: Float = 0f) {
+    val turn = extra + when (mood) {
         Mood.Busy -> (time * 45f) % 360f
         Mood.Sleepy -> 17f
         else -> 17f + sin(time * 0.9f) * 5f
@@ -159,7 +215,7 @@ private fun DrawScope.drawRays(time: Float, mood: Mood) {
     for (i in 0 until 8) {
         rotate(i * 45f + turn, pivot = Offset.Zero) {
             val wave = if (mood == Mood.Sleepy) -4f else sin(time * 2.2f + i) * 1.8f
-            val long = (if (i % 2 == 0) 66f else 57f) + wave + (if (mood == Mood.Cheer) 5f else 0f)
+            val long = (if (i % 2 == 0) 66f else 57f) + wave + (if (mood == Mood.Cheer) 5f else 0f) + boost
             val shape = Path().apply {
                 moveTo(-19f, -20f); lineTo(-10.5f, -long); lineTo(10.5f, -long); lineTo(19f, -20f); close()
             }
@@ -255,7 +311,7 @@ fun OgonekNote(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Ogonek(Modifier.size(150.dp), mood = mood)
-        Text(title, fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, textAlign = TextAlign.Center)
+        Text(title, fontFamily = Display, fontWeight = FontWeight.Medium, fontSize = 20.sp, textAlign = TextAlign.Center)
         if (text != null) Text(text, color = P.secondary, textAlign = TextAlign.Center)
         actions()
     }

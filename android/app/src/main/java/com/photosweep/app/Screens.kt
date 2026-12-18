@@ -34,6 +34,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.filled.Crop169
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
@@ -246,7 +251,33 @@ private fun GroupCard(model: AppModel, group: PhotoGroup, copies: Boolean, onPre
 
 @Composable
 fun ScreenshotsScreen(model: AppModel) {
-    Page(model, "Скриншоты") {
+    val grid = model.shotsGrid
+    Page(
+        model, "Скриншоты", trashBar = grid,
+        actions = {
+            if (!grid) TrashButton(model)
+            if (model.screenshots.isNotEmpty()) {
+                TextButton(onClick = { model.changeShotsGrid(!grid) }, modifier = Modifier.testTag("shotsMode")) {
+                    Icon(if (grid) Icons.Filled.Crop169 else Icons.Filled.GridView, null, tint = P.clay, modifier = Modifier.padding(end = 4.dp))
+                    Text(if (grid) "Крупно" else "Сеткой", color = P.clay, fontSize = 15.sp)
+                }
+            }
+        },
+    ) {
+        if (model.screenshots.isEmpty()) {
+            OgonekNote("Скриншотов нет", Modifier.padding(top = 100.dp))
+        } else if (!grid) {
+            SwipeDeck(
+                model, model.screenshots, reset = "shots",
+                doneTitle = "Все скриншоты просмотрены", doneText = "Отмеченное ждёт в корзине. Сеткой можно выбрать сразу много.",
+            )
+        } else ScreenshotsGrid(model)
+    }
+}
+
+@Composable
+private fun ScreenshotsGrid(model: AppModel) {
+    run {
         LazyVerticalGrid(
             GridCells.Fixed(4), Modifier.fillMaxSize(),
             horizontalArrangement = Arrangement.spacedBy(2.dp), verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -268,7 +299,6 @@ fun ScreenshotsScreen(model: AppModel) {
                 }
             }
         }
-        if (model.screenshots.isEmpty()) OgonekNote("Скриншотов нет", Modifier.padding(top = 100.dp))
     }
 }
 
@@ -323,8 +353,13 @@ fun TrashScreen(model: AppModel) {
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column(Modifier.padding(bottom = 8.dp)) {
-                    Text("Пока ничего не удалено. Касание возвращает файл, долгое нажатие открывает крупно.",
-                        fontSize = 13.sp, color = P.secondary, modifier = Modifier.padding(horizontal = 16.dp))
+                    Text("Это ещё не удаление: фото лежат здесь, пока вы не нажмёте «Удалить» внизу.",
+                        fontSize = 15.sp, modifier = Modifier.padding(horizontal = 16.dp))
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        RestoreBadge(Modifier.padding(end = 8.dp))
+                        Text("— не удалять, вернуть на место. Нажмите на фото, чтобы рассмотреть крупно.",
+                            fontSize = 13.sp, color = P.secondary)
+                    }
                     Card(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
                         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
@@ -338,7 +373,14 @@ fun TrashScreen(model: AppModel) {
             }
             items(list, key = { it.id }) { m ->
                 // Пока открыто окно Android, список менять нельзя: запрос уже отправлен.
-                Tile(m, Modifier.tapOrHold({ if (!working) model.unmark(listOf(m.id)) }, { model.preview = m }))
+                Box(Modifier.clickable { model.preview = m }.testTag("trashTile")) {
+                    Tile(m)
+                    RestoreBadge(
+                        Modifier.align(Alignment.BottomEnd).padding(4.dp)
+                            .clickable(enabled = !working) { model.unmark(listOf(m.id)) }
+                            .testTag("restoreOne"),
+                    )
+                }
             }
         }
         if (list.isEmpty()) OgonekNote("Корзина пуста", Modifier.padding(top = 160.dp), mood = Mood.Sleepy)
@@ -430,6 +472,15 @@ fun PhoneTrashScreen(model: AppModel) {
     }
 }
 
+/** Значок «вернуть»: круглая стрелка назад. */
+@Composable
+fun RestoreBadge(modifier: Modifier = Modifier) {
+    Box(
+        modifier.size(34.dp).background(P.sage, CircleShape).semantics { contentDescription = "Не удалять" },
+        contentAlignment = Alignment.Center,
+    ) { Icon(Icons.AutoMirrored.Filled.Undo, null, tint = Color.White, modifier = Modifier.size(20.dp)) }
+}
+
 private fun Modifier.matchParentSize() = this.then(Modifier.fillMaxSize())
 
 // MARK: Итог удаления
@@ -455,8 +506,8 @@ fun DeletedDialog(model: AppModel, result: Deletion, onClose: () -> Unit) {
                 Modifier.fillMaxWidth().padding(24.dp).windowInsetsPadding(WindowInsets.navigationBars),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(if (moved) before.place.thawed else "Стало теплее", fontFamily = Serif, fontWeight = FontWeight.SemiBold,
-                    fontSize = 28.sp, textAlign = TextAlign.Center)
+                Text(if (moved) before.place.thawed else "Стало теплее", fontFamily = Display, fontWeight = FontWeight.Medium,
+                    fontSize = 22.sp, textAlign = TextAlign.Center)
                 Text("Освобождено ${fileSize(result.bytes)} · ${files(result.count)}", fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag(if (result.exact) "exact" else "notExact")) {
                     Icon(if (result.exact) Icons.Filled.Shield else Icons.Filled.Warning, null, tint = P.clay,
@@ -472,7 +523,10 @@ fun DeletedDialog(model: AppModel, result: Deletion, onClose: () -> Unit) {
                         "откройте на главном экране «Корзина телефона» и удалите их навсегда.",
                     color = P.secondary, textAlign = TextAlign.Center,
                 )
-                BigButton("Спасибо, Огонёк", Modifier.padding(top = 8.dp).testTag("thanks"), onClick = onClose)
+                BigButton("Спасибо, Огонёк", Modifier.padding(top = 8.dp).testTag("thanks")) {
+                    onClose()
+                    model.buddy.later(Moment.Freed, 1_500)
+                }
                 TextButton(onClick = { onClose(); model.open(Route.PhoneTrash) }) {
                     Text("Открыть корзину телефона", color = P.clay)
                 }
@@ -511,13 +565,26 @@ fun PreviewDialog(model: AppModel, m: Media, onClose: () -> Unit) {
                 if (m.video) VideoPlayer(m, Modifier.fillMaxSize()) else ZoomImage(m, Modifier.fillMaxSize())
             }
             val on = m.id in model.marked
-            Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(16.dp)) {
-                BigButton(
-                    if (on) "Убрать из корзины" else "В корзину", Modifier.fillMaxWidth(),
-                    color = if (on) P.sky else Danger, icon = if (on) Icons.AutoMirrored.Filled.Undo else Icons.Filled.Delete,
-                ) {
-                    model.toggle(m.id)
-                    onClose()
+            Column(
+                Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (on) {
+                    Text("Это фото в корзине и будет удалено, когда вы нажмёте «Удалить».",
+                        color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    BigButton("Не удалять", Modifier.fillMaxWidth().testTag("previewRestore"), color = P.sage,
+                        icon = Icons.AutoMirrored.Filled.Undo) {
+                        model.unmark(listOf(m.id))
+                        onClose()
+                    }
+                    OutlinedButton(
+                        onClick = onClose, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(16.dp),
+                    ) { Text("Оставить в корзине", color = Color.White, fontSize = 16.sp) }
+                } else {
+                    BigButton("В корзину", Modifier.fillMaxWidth().testTag("previewMark"), color = Danger, icon = Icons.Filled.Delete) {
+                        model.mark(listOf(m.id))
+                        onClose()
+                    }
                 }
             }
         }
