@@ -5,7 +5,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -59,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.math.min
 
 // MARK: Список месяцев
@@ -153,19 +155,32 @@ fun SwipeScreen(model: AppModel, month: Month) {
                     // и не теряет первый свайп, пока карточка перестраивается.
                     Box(
                         Modifier.fillMaxSize().pointerInput(Unit) {
+                            // Сдвиг считаем от точки касания до точки отпускания: если кадры
+                            // запаздывают и движения склеиваются, решение всё равно верное.
                             val tracker = VelocityTracker()
-                            var total = 0f
-                            detectDragGestures(
-                                onDragStart = { tracker.resetTracking(); total = 0f },
-                                onDragCancel = {
-                                    scope.launch {
-                                        launch { offsetX.animateTo(0f, spring()) }
-                                        offsetY.animateTo(0f, spring())
+                            val slop = viewConfiguration.touchSlop
+                            awaitEachGesture {
+                                val down = awaitFirstDown(requireUnconsumed = false)
+                                tracker.resetTracking()
+                                tracker.addPosition(down.uptimeMillis, down.position)
+                                var dragging = false
+                                var dx = 0f
+                                var dy = 0f
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                    tracker.addPosition(change.uptimeMillis, change.position)
+                                    dx = change.position.x - down.position.x
+                                    dy = change.position.y - down.position.y
+                                    if (!dragging && hypot(dx, dy) > slop && !flyingNow) dragging = true
+                                    if (dragging) {
+                                        change.consume()
+                                        if (!flyingNow) scope.launch { offsetX.snapTo(dx); offsetY.snapTo(dy) }
                                     }
-                                },
-                                onDragEnd = {
-                                    if (flyingNow) return@detectDragGestures
-                                    val x = total + tracker.calculateVelocity().x * 0.15f
+                                    if (!change.pressed) break
+                                }
+                                if (dragging && !flyingNow) {
+                                    val x = dx + tracker.calculateVelocity().x * 0.15f
                                     when {
                                         x < -limit -> decideNow(true)
                                         x > limit -> decideNow(false)
@@ -174,15 +189,6 @@ fun SwipeScreen(model: AppModel, month: Month) {
                                             offsetY.animateTo(0f, spring())
                                         }
                                     }
-                                },
-                            ) { change, drag ->
-                                if (flyingNow) return@detectDragGestures
-                                tracker.addPosition(change.uptimeMillis, change.position)
-                                change.consume()
-                                total += drag.x
-                                scope.launch {
-                                    offsetX.snapTo(offsetX.value + drag.x)
-                                    offsetY.snapTo(offsetY.value + drag.y)
                                 }
                             }
                         },
