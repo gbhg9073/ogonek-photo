@@ -100,6 +100,14 @@ jobs:
             xcrun simctl io "$UDID" screenshot shots/$s.png
             xcrun simctl spawn "$UDID" launchctl list > running.txt; grep -q com.photosweep.app running.txt || { echo "Программа упала на экране $s"; exit 1; }
           done
+          # Другие языки: главный экран и свайпы (арабский — справа налево)
+          for spec in en:home ar:home ja:home de:all ar:all hi:settings; do
+            l=${spec%%:*}; s=${spec##*:}
+            xcrun simctl launch --terminate-running-process "$UDID" com.photosweep.app -screen $s -lang $l -warm 0.6
+            sleep 12
+            xcrun simctl io "$UDID" screenshot shots/${l}_$s.png
+            xcrun simctl spawn "$UDID" launchctl list > running.txt; grep -q com.photosweep.app running.txt || { echo "Программа упала: $l $s"; exit 1; }
+          done
       - name: Большая галерея
         if: always()
         timeout-minutes: 25
