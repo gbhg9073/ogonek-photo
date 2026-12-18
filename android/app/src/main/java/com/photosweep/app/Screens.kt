@@ -101,11 +101,11 @@ fun Modifier.tapOrHold(onTap: () -> Unit, onHold: () -> Unit) = combinedClickabl
 fun VideosScreen(model: AppModel) {
     var onlyRecordings by remember { mutableStateOf(false) }
     val rows = model.videos.filter { !onlyRecordings || it.recording }.sortedByDescending { it.size }
-    Page(model, "Тяжёлые видео") {
+    Page(model, t("Тяжёлые видео")) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
             item {
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Только записи экрана", Modifier.weight(1f), fontSize = 17.sp)
+                    Text(t("Только записи экрана"), Modifier.weight(1f), fontSize = 17.sp)
                     Switch(onlyRecordings, { onlyRecordings = it }, colors = switchColors())
                 }
             }
@@ -129,7 +129,7 @@ fun VideosScreen(model: AppModel) {
                 }
             }
         }
-        if (rows.isEmpty()) OgonekNote("Здесь пусто", Modifier.padding(top = 100.dp), mood = Mood.Sleepy)
+        if (rows.isEmpty()) OgonekNote(t("Здесь пусто"), Modifier.padding(top = 100.dp), mood = Mood.Sleepy)
     }
 }
 
@@ -149,7 +149,7 @@ fun GroupsScreen(model: AppModel, copies: Boolean) {
         val alive = g.items.mapNotNull { model.byId[it.id] }
         if (alive.size < 2) null else if (alive.size == g.items.size) g else PhotoGroup(g.id, alive)
     }
-    Page(model, if (copies) "Копии" else "Похожие кадры") {
+    Page(model, if (copies) t("Копии") else t("Похожие кадры")) {
         LazyColumn(
             Modifier.fillMaxSize().testTag("groups"),
             contentPadding = PaddingValues(vertical = 12.dp),
@@ -159,7 +159,7 @@ fun GroupsScreen(model: AppModel, copies: Boolean) {
                 ScanPanel(model, copies) { scope.launch { scanner.refresh(model.items) } }
             }
             if (groups.isEmpty() && scanner.ready && !scanner.running && scanner.done > 0) {
-                item { OgonekNote("Всё разобрано", text = "Здесь тепло и порядок.", mood = Mood.Cheer) }
+                item { OgonekNote(t("Всё разобрано"), text = t("Здесь тепло и порядок."), mood = Mood.Cheer) }
             }
             items(groups, key = { it.id }) { g ->
                 GroupCard(model, g, copies) { model.preview = it }
@@ -174,40 +174,39 @@ private fun ScanPanel(model: AppModel, copies: Boolean, onLimit: () -> Unit) {
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (scanner.running) {
             Ogonek(Modifier.size(130.dp).align(Alignment.CenterHorizontally), mood = Mood.Busy)
-            Text("Проверено ${number(scanner.done.toLong())} из ${number(scanner.total.toLong())}")
+            Text(t("Проверено {0} из {1}", number(scanner.done.toLong()), number(scanner.total.toLong())))
             LinearProgressIndicator(
                 progress = { scanner.done.toFloat() / maxOf(scanner.total, 1) }, color = P.clay, trackColor = P.line,
                 modifier = Modifier.fillMaxWidth(), drawStopIndicator = {},
             )
-            Text("Держите программу открытой. Можно остановить и продолжить позже.", fontSize = 13.sp, color = P.secondary)
-            OutlinedButton(onClick = { scanner.stop() }) { Text("Остановить", color = P.clay) }
+            Text(t("Держите программу открытой. Можно остановить и продолжить позже."), fontSize = 13.sp, color = P.secondary)
+            OutlinedButton(onClick = { scanner.stop() }) { Text(t("Остановить"), color = P.clay) }
         } else if (scanner.done < scanner.total) {
             Text(
-                if (scanner.done == 0) "Программа один раз просмотрит все фото прямо на телефоне. На большой галерее это займёт время, " +
-                    "лучше поставить телефон на зарядку."
-                else "Проверено ${number(scanner.done.toLong())} из ${number(scanner.total.toLong())}.",
+                if (scanner.done == 0) t("Программа один раз просмотрит все фото прямо на телефоне. На большой галерее это займёт время, лучше поставить телефон на зарядку.")
+                else t("Проверено {0} из {1}.", number(scanner.done.toLong()), number(scanner.total.toLong())),
             )
             if (scanner.skipped > 0) {
-                Text("Пропущено ${files(scanner.skipped)}: их не удалось прочитать. Они остаются на месте.",
+                Text(t("Пропущено {0}: их не удалось прочитать. Они остаются на месте.", files(scanner.skipped)),
                     fontSize = 13.sp, color = P.secondary)
             }
-            scanner.failed?.let { Text("Проверка прервалась: $it", fontSize = 13.sp, color = Danger) }
-            BigButton(if (scanner.done == 0) "Начать проверку" else "Продолжить проверку", Modifier.testTag("startScan")) {
+            scanner.failed?.let { Text(t("Проверка прервалась: {0}", it), fontSize = 13.sp, color = Danger) }
+            BigButton(if (scanner.done == 0) t("Начать проверку") else t("Продолжить проверку"), Modifier.testTag("startScan")) {
                 model.startScan()
             }
         }
         if (!copies && scanner.done > 0) {
-            Text("Насколько похожие искать", fontSize = 15.sp)
+            Text(t("Насколько похожие искать"), fontSize = 15.sp)
             var value by remember { mutableStateOf(scanner.limit) }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("почти одно", fontSize = 12.sp, color = P.secondary)
+                Text(t("почти одно"), fontSize = 12.sp, color = P.secondary)
                 Slider(
                     value, { value = it }, Modifier.weight(1f).padding(horizontal = 8.dp),
                     valueRange = Scanner.MIN_LIMIT..Scanner.MAX_LIMIT,
                     onValueChangeFinished = { scanner.changeLimit(value); onLimit() },
                     colors = SliderDefaults.colors(thumbColor = P.clay, activeTrackColor = P.clay),
                 )
-                Text("свободнее", fontSize = 12.sp, color = P.secondary)
+                Text(t("свободнее"), fontSize = 12.sp, color = P.secondary)
             }
         }
     }
@@ -221,7 +220,7 @@ private fun GroupCard(model: AppModel, group: PhotoGroup, copies: Boolean, onPre
     val best = scanner.best(free.ifEmpty { group.items }, copies)
     val anyMarked = free.size < group.items.size
     Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("${group.items.first().dateText} · ${group.items.size} шт.", fontSize = 14.sp, color = P.secondary,
+        Text(t("{0} · {1} шт.", group.items.first().dateText, group.items.size), fontSize = 14.sp, color = P.secondary,
             modifier = Modifier.padding(horizontal = 16.dp))
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(group.items, key = { it.id }) { m ->
@@ -234,15 +233,15 @@ private fun GroupCard(model: AppModel, group: PhotoGroup, copies: Boolean, onPre
         }
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // Число на кнопке честно говорит, сколько уйдёт в корзину.
-            BigButton("Лучший, ${group.items.size - 1} в корзину", Modifier.testTag("keepBest")) {
+            BigButton(t("Лучший, {0} в корзину", group.items.size - 1), Modifier.testTag("keepBest")) {
                 best?.let { model.keepBest(it.id, group.ids) }
             }
             OutlinedButton(
                 onClick = { model.keepUnmarked(group.ids) }, enabled = free.isNotEmpty(),
                 modifier = Modifier.height(54.dp), shape = RoundedCornerShape(16.dp),
-            ) { Text(if (anyMarked) "Готово" else "Оставить все", color = P.clay, fontSize = 16.sp) }
+            ) { Text(if (anyMarked) t("Готово") else t("Оставить все"), color = P.clay, fontSize = 16.sp) }
         }
-        Text("Касание отмечает на удаление, долгое нажатие открывает крупно.", fontSize = 11.sp, color = P.secondary,
+        Text(t("Касание отмечает на удаление, долгое нажатие открывает крупно."), fontSize = 11.sp, color = P.secondary,
             modifier = Modifier.padding(horizontal = 16.dp))
     }
 }
@@ -253,23 +252,23 @@ private fun GroupCard(model: AppModel, group: PhotoGroup, copies: Boolean, onPre
 fun ScreenshotsScreen(model: AppModel) {
     val grid = model.shotsGrid
     Page(
-        model, "Скриншоты", trashBar = grid,
+        model, t("Скриншоты"), trashBar = grid,
         actions = {
             if (!grid) TrashButton(model)
             if (model.screenshots.isNotEmpty()) {
                 TextButton(onClick = { model.changeShotsGrid(!grid) }, modifier = Modifier.testTag("shotsMode")) {
                     Icon(if (grid) Icons.Filled.Crop169 else Icons.Filled.GridView, null, tint = P.clay, modifier = Modifier.padding(end = 4.dp))
-                    Text(if (grid) "Крупно" else "Сеткой", color = P.clay, fontSize = 15.sp)
+                    Text(if (grid) t("Крупно") else t("Сеткой"), color = P.clay, fontSize = 15.sp)
                 }
             }
         },
     ) {
         if (model.screenshots.isEmpty()) {
-            OgonekNote("Скриншотов нет", Modifier.padding(top = 100.dp))
+            OgonekNote(t("Скриншотов нет"), Modifier.padding(top = 100.dp))
         } else if (!grid) {
             SwipeDeck(
                 model, model.screenshots, reset = "shots",
-                doneTitle = "Все скриншоты просмотрены", doneText = "Отмеченное ждёт в корзине. Сеткой можно выбрать сразу много.",
+                doneTitle = t("Все скриншоты просмотрены"), doneText = t("Отмеченное ждёт в корзине. Сеткой можно выбрать сразу много."),
             )
         } else ScreenshotsGrid(model)
     }
@@ -290,7 +289,7 @@ private fun ScreenshotsGrid(model: AppModel) {
                     Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(month.title, Modifier.weight(1f), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                         TextButton(onClick = { if (all) model.unmark(ids) else model.mark(ids) }, enabled = ids.isNotEmpty()) {
-                            Text(if (all) "Снять" else "Отметить все", color = P.clay)
+                            Text(if (all) t("Снять") else t("Отметить все"), color = P.clay)
                         }
                     }
                 }
@@ -314,19 +313,19 @@ fun TrashScreen(model: AppModel) {
     val resolver = LocalContext.current.contentResolver
 
     Page(
-        model, "Корзина",
+        model, t("Корзина"),
         bottom = {
             if (list.isEmpty()) {
                 Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars))
             } else {
                 BottomPanel {
                     if (working) {
-                        Text("Подтвердите в окне Android…", fontSize = 13.sp, color = P.secondary)
+                        Text(t("Подтвердите в окне Android…"), fontSize = 13.sp, color = P.secondary)
                     } else if (model.rawWaits) {
-                        Text("Снимки RAW удаляются отдельно, следующим нажатием.", fontSize = 13.sp, color = P.secondary)
+                        Text(t("Снимки RAW удаляются отдельно, следующим нажатием."), fontSize = 13.sp, color = P.secondary)
                     }
                     BigButton(
-                        "Удалить ${files(model.nextBatch.size)}${sizeSuffix(model.nextBatchBytes)}",
+                        t("Удалить {0}{1}", files(model.nextBatch.size), sizeSuffix(model.nextBatchBytes)),
                         Modifier.fillMaxWidth().testTag("deleteButton"), color = Danger, icon = Icons.Filled.Delete,
                         enabled = !working,
                     ) {
@@ -338,7 +337,7 @@ fun TrashScreen(model: AppModel) {
                                     request(MediaStore.createTrashRequest(resolver, batch.map { it.uri }, true))
                                 }
                             } catch (e: Throwable) {
-                                message = "Не получилось удалить: ${e.message ?: e}"
+                                message = t("Не получилось удалить: {0}", e.message ?: e)
                             }
                             working = false
                         }
@@ -353,18 +352,18 @@ fun TrashScreen(model: AppModel) {
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column(Modifier.padding(bottom = 8.dp)) {
-                    Text("Это ещё не удаление: фото лежат здесь, пока вы не нажмёте «Удалить» внизу.",
+                    Text(t("Это ещё не удаление: фото лежат здесь, пока вы не нажмёте «Удалить» внизу."),
                         fontSize = 15.sp, modifier = Modifier.padding(horizontal = 16.dp))
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         RestoreBadge(Modifier.padding(end = 8.dp))
-                        Text("— не удалять, вернуть на место. Нажмите на фото, чтобы рассмотреть крупно.",
+                        Text(t("— не удалять, вернуть на место. Нажмите на фото, чтобы рассмотреть крупно."),
                             fontSize = 13.sp, color = P.secondary)
                     }
                     Card(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
                         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("Пробный режим", fontSize = 17.sp)
-                                Text("За один раз удаляется не больше ${AppModel.TRIAL_LIMIT} файлов", fontSize = 13.sp, color = P.secondary)
+                                Text(t("Пробный режим"), fontSize = 17.sp)
+                                Text(t("За один раз удаляется не больше {0} файлов", AppModel.TRIAL_LIMIT), fontSize = 13.sp, color = P.secondary)
                             }
                             Switch(model.trial, { model.changeTrial(it) }, Modifier.testTag("trial"), colors = switchColors())
                         }
@@ -383,13 +382,13 @@ fun TrashScreen(model: AppModel) {
                 }
             }
         }
-        if (list.isEmpty()) OgonekNote("Корзина пуста", Modifier.padding(top = 160.dp), mood = Mood.Sleepy)
+        if (list.isEmpty()) OgonekNote(t("Корзина пуста"), Modifier.padding(top = 160.dp), mood = Mood.Sleepy)
     }
         message?.let {
         AlertDialog(
             onDismissRequest = { message = null },
-            confirmButton = { TextButton(onClick = { message = null }) { Text("Понятно", color = P.clay) } },
-            title = { Text("Корзина") }, text = { Text(it) },
+            confirmButton = { TextButton(onClick = { message = null }) { Text(t("Понятно"), color = P.clay) } },
+            title = { Text(t("Корзина")) }, text = { Text(it) },
         )
     }
 }
@@ -427,12 +426,12 @@ fun PhoneTrashScreen(model: AppModel) {
     }
 
     Page(
-        model, "Корзина телефона", trashBar = false,
+        model, t("Корзина телефона"), trashBar = false,
         bottom = {
             if (list.isEmpty()) Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars))
             else BottomPanel {
                 BigButton(
-                    (if (chosen.isEmpty()) "Удалить всё навсегда" else "Удалить навсегда ${chosen.size}") + sizeSuffix(bytes),
+                    (if (chosen.isEmpty()) t("Удалить всё навсегда") else t("Удалить навсегда {0}", chosen.size)) + sizeSuffix(bytes),
                     Modifier.fillMaxWidth().testTag("eraseButton"), color = Danger, icon = Icons.Filled.DeleteForever,
                     enabled = !working,
                 ) { run(forever = true) }
@@ -441,7 +440,7 @@ fun PhoneTrashScreen(model: AppModel) {
                     modifier = Modifier.fillMaxWidth().height(50.dp).testTag("restoreButton"), shape = RoundedCornerShape(16.dp),
                 ) {
                     Icon(Icons.Filled.RestoreFromTrash, null, tint = P.clay, modifier = Modifier.padding(end = 8.dp))
-                    Text(if (chosen.isEmpty()) "Вернуть всё в галерею" else "Вернуть ${chosen.size} в галерею", color = P.clay)
+                    Text(if (chosen.isEmpty()) t("Вернуть всё в галерею") else t("Вернуть {0} в галерею", chosen.size), color = P.clay)
                 }
             }
         },
@@ -452,8 +451,7 @@ fun PhoneTrashScreen(model: AppModel) {
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                    "Удалённое хранится здесь до 30 дней, потом Android сотрёт его сам. Место освободится сразу, " +
-                        "если удалить навсегда. Касание выбирает отдельные файлы.",
+                    t("Удалённое хранится здесь до 30 дней, потом Android сотрёт его сам. Место освободится сразу, если удалить навсегда. Касание выбирает отдельные файлы."),
                     fontSize = 13.sp, color = P.secondary, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
                 )
             }
@@ -468,7 +466,7 @@ fun PhoneTrashScreen(model: AppModel) {
                 }
             }
         }
-        if (list.isEmpty()) OgonekNote("Корзина телефона пуста", Modifier.padding(top = 160.dp), mood = Mood.Sleepy)
+        if (list.isEmpty()) OgonekNote(t("Корзина телефона пуста"), Modifier.padding(top = 160.dp), mood = Mood.Sleepy)
     }
 }
 
@@ -476,7 +474,7 @@ fun PhoneTrashScreen(model: AppModel) {
 @Composable
 fun RestoreBadge(modifier: Modifier = Modifier) {
     Box(
-        modifier.size(34.dp).background(P.sage, CircleShape).semantics { contentDescription = "Не удалять" },
+        modifier.size(34.dp).background(P.sage, CircleShape).semantics { contentDescription = t("Не удалять") },
         contentAlignment = Alignment.Center,
     ) { Icon(Icons.AutoMirrored.Filled.Undo, null, tint = Color.White, modifier = Modifier.size(20.dp)) }
 }
@@ -506,29 +504,28 @@ fun DeletedDialog(model: AppModel, result: Deletion, onClose: () -> Unit) {
                 Modifier.fillMaxWidth().padding(24.dp).windowInsetsPadding(WindowInsets.navigationBars),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(if (moved) before.place.thawed else "Стало теплее", fontFamily = Display, fontWeight = FontWeight.Medium,
+                Text(if (moved) before.place.thawed else t("Стало теплее"), fontFamily = Display, fontWeight = FontWeight.Medium,
                     fontSize = 22.sp, textAlign = TextAlign.Center)
-                Text("Освобождено ${fileSize(result.bytes)} · ${files(result.count)}", fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                Text(t("Освобождено {0} · {1}", fileSize(result.bytes), files(result.count)), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag(if (result.exact) "exact" else "notExact")) {
                     Icon(if (result.exact) Icons.Filled.Shield else Icons.Filled.Warning, null, tint = P.clay,
                         modifier = Modifier.padding(end = 8.dp).size(20.dp))
                     Text(
-                        if (result.exact) "Проверено: удалено только отмеченное"
-                        else "Галерея изменилась не только из-за удаления. Загляните в «Корзину телефона».",
+                        if (result.exact) t("Проверено: удалено только отмеченное")
+                        else t("Галерея изменилась не только из-за удаления. Загляните в «Корзину телефона»."),
                         fontSize = 15.sp,
                     )
                 }
                 Text(
-                    "Файлы 30 дней лежат в корзине телефона, их можно вернуть. Чтобы место освободилось сразу, " +
-                        "откройте на главном экране «Корзина телефона» и удалите их навсегда.",
+                    t("Файлы 30 дней лежат в корзине телефона, их можно вернуть. Чтобы место освободилось сразу, откройте на главном экране «Корзина телефона» и удалите их навсегда."),
                     color = P.secondary, textAlign = TextAlign.Center,
                 )
-                BigButton("Спасибо, Огонёк", Modifier.padding(top = 8.dp).testTag("thanks")) {
+                BigButton(t("Спасибо, Огонёк"), Modifier.padding(top = 8.dp).testTag("thanks")) {
                     onClose()
                     model.buddy.later(Moment.Freed, 1_500)
                 }
                 TextButton(onClick = { onClose(); model.open(Route.PhoneTrash) }) {
-                    Text("Открыть корзину телефона", color = P.clay)
+                    Text(t("Открыть корзину телефона"), color = P.clay)
                 }
             }
         }
@@ -559,7 +556,7 @@ fun PreviewDialog(model: AppModel, m: Media, onClose: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(m.dateText, color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f))
-                TextButton(onClick = onClose) { Text("Готово", color = Color.White, fontWeight = FontWeight.SemiBold) }
+                TextButton(onClick = onClose) { Text(t("Готово"), color = Color.White, fontWeight = FontWeight.SemiBold) }
             }
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 if (m.video) VideoPlayer(m, Modifier.fillMaxSize()) else ZoomImage(m, Modifier.fillMaxSize())
@@ -570,18 +567,18 @@ fun PreviewDialog(model: AppModel, m: Media, onClose: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (on) {
-                    Text("Это фото в корзине и будет удалено, когда вы нажмёте «Удалить».",
+                    Text(t("Это фото в корзине и будет удалено, когда вы нажмёте «Удалить»."),
                         color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                    BigButton("Не удалять", Modifier.fillMaxWidth().testTag("previewRestore"), color = P.sage,
+                    BigButton(t("Не удалять"), Modifier.fillMaxWidth().testTag("previewRestore"), color = P.sage,
                         icon = Icons.AutoMirrored.Filled.Undo) {
                         model.unmark(listOf(m.id))
                         onClose()
                     }
                     OutlinedButton(
                         onClick = onClose, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(16.dp),
-                    ) { Text("Оставить в корзине", color = Color.White, fontSize = 16.sp) }
+                    ) { Text(t("Оставить в корзине"), color = Color.White, fontSize = 16.sp) }
                 } else {
-                    BigButton("В корзину", Modifier.fillMaxWidth().testTag("previewMark"), color = Danger, icon = Icons.Filled.Delete) {
+                    BigButton(t("В корзину"), Modifier.fillMaxWidth().testTag("previewMark"), color = Danger, icon = Icons.Filled.Delete) {
                         model.mark(listOf(m.id))
                         onClose()
                     }

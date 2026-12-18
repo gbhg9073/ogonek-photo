@@ -125,7 +125,10 @@ class UnionFind(n: Int) {
 
 // MARK: Мир, который отогревает Огонёк
 
-data class Place(val image: Int, val name: String, val thawed: String) {
+data class Place(val image: Int, private val nameRu: String, private val thawedRu: String) {
+    val name: String get() = t(nameRu)
+    val thawed: String get() = t(thawedRu)
+
     companion object {
         val all = listOf(
             Place(R.drawable.place1, "Замёрзший лес", "Лес проснулся"),
@@ -165,33 +168,23 @@ class Journey(freed: Long) {
 
 // MARK: Мелочи
 
-/** 1 файл, 2 файла, 5 файлов */
-fun plural(n: Int, one: String, few: String, many: String): String {
-    val a = n % 10
-    val b = n % 100
-    val word = when {
-        a == 1 && b != 11 -> one
-        a in 2..4 && b !in 12..14 -> few
-        else -> many
-    }
-    return "${number(n.toLong())} $word"
-}
-
 fun files(n: Int) = plural(n, "файл", "файла", "файлов")
 
 /** 24 318 - с тонким пробелом между разрядами. */
-fun number(n: Long): String = String.format(Locale.forLanguageTag("ru"), "%,d", n).replace('\u00A0', ' ').replace(',', ' ')
+fun number(n: Long): String =
+    if (I18n.lang == "ru") String.format(Locale.forLanguageTag("ru"), "%,d", n).replace('\u00A0', ' ').replace(',', ' ')
+    else java.text.NumberFormat.getIntegerInstance(I18n.locale).format(n)
 
 /** Как в «Файлах»: 1 000 байт в килобайте. */
 fun fileSize(bytes: Long): String {
     fun f(v: Double, unit: String): String {
         val digits = if (v >= 100) 0 else 1
-        val text = String.format(Locale.forLanguageTag("ru"), "%.${digits}f", v).removeSuffix(",0")
-        return "$text $unit"
+        val text = String.format(I18n.locale, "%.${digits}f", v).removeSuffix(",0").removeSuffix(".0")
+        return "$text ${t(unit)}"
     }
     return when {
-        bytes < 1000 -> "$bytes байт"
-        bytes < 1_000_000 -> "${bytes / 1000} КБ"
+        bytes < 1000 -> t("{0} байт", bytes)
+        bytes < 1_000_000 -> t("{0} КБ", bytes / 1000)
         bytes < 1_000_000_000 -> f(bytes / 1e6, "МБ")
         else -> f(bytes / 1e9, "ГБ")
     }

@@ -105,9 +105,9 @@ enum ThemeMode: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .system: "Как в телефоне"
-        case .light: "Светлое"
-        case .dark: "Тёмное"
+        case .system: t("Как в телефоне")
+        case .light: t("Светлое")
+        case .dark: t("Тёмное")
         }
     }
 
@@ -228,19 +228,22 @@ struct Ogonek: View {
 
 struct Place {
     let image: String
-    let name: String
+    let ruName: String
     /// Что случилось, когда место оттаяло.
-    let thawed: String
+    let ruThawed: String
+
+    var name: String { t(ruName) }
+    var thawed: String { t(ruThawed) }
 
     static let all = [
-        Place(image: "place1", name: "Замёрзший лес", thawed: "Лес проснулся"),
-        Place(image: "place2", name: "Старая мельница", thawed: "Мельница снова крутится"),
-        Place(image: "place3", name: "Ледяное море", thawed: "На море вернулась весна"),
-        Place(image: "place4", name: "Спящий городок", thawed: "В городке зажглись окна"),
-        Place(image: "place5", name: "Маяк", thawed: "Маяк снова светит"),
-        Place(image: "place6", name: "Долина звездопада", thawed: "Над долиной рассвет"),
-        Place(image: "place7", name: "Город над облаками", thawed: "В небе снова фонарики"),
-        Place(image: "place8", name: "Небесная лестница", thawed: "Весь мир согрет"),
+        Place(image: "place1", ruName: "Замёрзший лес", ruThawed: "Лес проснулся"),
+        Place(image: "place2", ruName: "Старая мельница", ruThawed: "Мельница снова крутится"),
+        Place(image: "place3", ruName: "Ледяное море", ruThawed: "На море вернулась весна"),
+        Place(image: "place4", ruName: "Спящий городок", ruThawed: "В городке зажглись окна"),
+        Place(image: "place5", ruName: "Маяк", ruThawed: "Маяк снова светит"),
+        Place(image: "place6", ruName: "Долина звездопада", ruThawed: "Над долиной рассвет"),
+        Place(image: "place7", ruName: "Город над облаками", ruThawed: "В небе снова фонарики"),
+        Place(image: "place8", ruName: "Небесная лестница", ruThawed: "Весь мир согрет"),
     ]
 
     /// Каждые 5 ГБ освобождённого места отогревают одно место.
@@ -358,17 +361,17 @@ struct DeletedSheet: View {
             .frame(height: 330)
 
             VStack(spacing: 12) {
-                Text(moved ? before.place.thawed : "Стало теплее")
+                Text(moved ? before.place.thawed : t("Стало теплее"))
                     .font(.display(.title))
-                Text("Освобождено \(bytes.fileSize) · \(files(count))").font(.og(.headline))
-                Label(exact ? "Проверено: удалено только отмеченное"
-                            : "Галерея изменилась не только из-за удаления. Загляните в «Недавно удалённые».",
+                Text(t("Освобождено {0} · {1}", bytes.fileSize, files(count))).font(.og(.headline))
+                Label(exact ? t("Проверено: удалено только отмеченное")
+                            : t("Галерея изменилась не только из-за удаления. Загляните в «Недавно удалённые»."),
                       systemImage: exact ? "checkmark.shield" : "exclamationmark.triangle")
                     .font(.og(.subheadline))
                     .accessibilityIdentifier(exact ? "exact" : "notExact")
-                Text("Чтобы место освободилось сразу, откройте «Фото» → «Недавно удалённые» и очистите альбом. Иначе файлы хранятся там до 30 дней.")
+                Text(t("Чтобы место освободилось сразу, откройте «Фото» → «Недавно удалённые» и очистите альбом. Иначе файлы хранятся там до 30 дней."))
                     .foregroundStyle(.secondary)
-                Button("Спасибо, Огонёк") {
+                Button(t("Спасибо, Огонёк")) {
                     dismiss()
                     buddy.later(.freed, after: 1.5)
                 }

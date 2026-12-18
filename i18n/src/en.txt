@@ -1,0 +1,423 @@
+0	 Only on your phone
+1	{0} · {1} pcs.
+2	{0} · {1} free of {2}
+3	{0} KB
+4	{0} bytes
+5	{0} of {1}
+6	{0} of {1} · {2}
+7	Here I am!
+8	Ah-ah-achoo!
+9	Ooh, sparkles!
+10	Achoo!
+11	I never delete anything without your “yes”. Promise.
+12	No date
+13	Brrr!
+14	Boom! Beautiful!
+15	The town's windows are lit
+16	In the bin: {0}{1}
+17	In the bin: can be restored
+18	To bin
+19	Lanterns are back in the sky
+20	A good mood suits you.
+21	Your gallery is like an album full of stories.
+22	Restore {0} to the gallery
+23	Restore everything to the gallery
+24	Restore or delete forever
+25	Spring! Everything is thawing, and so are we.
+26	In spring you want lightness. On your phone too.
+27	Ogonek's whole world is warm!
+28	The whole world is warm
+29	Evening is the time for blankets and quiet things.
+30	Whoosh!
+31	Wheee!
+32	Swoosh! All tidy.
+33	Weighing photos and videos…
+34	Video
+35	Videos can be very heavy. Take a look at “Heavy videos”.
+36	I can see these moments matter to you.
+37	Left — to the bin, right — keep. If swiping is awkward, there are labelled buttons below. This is how “All photos in a row”, “By month” and “Screenshots” work.
+38	Left — to the bin, right — keep. Easy!
+39	I could do with a cup of cocoa…
+40	Wow!
+41	Now that's tidy! I feel warmer already.
+42	All screenshots reviewed
+43	All photos
+44	All photos in a row
+45	Total taps: {0}. I count them all!
+46	Freed in total: {0}
+47	Everything will be fine.
+48	All reviewed
+49	All sorted
+50	There, I'm back in shape!
+51	Are you a wizard?
+52	You swipe, and I get warmer.
+53	You're doing great.
+54	Choose “Allow Full Access”. All photos are processed on your phone and never sent anywhere. Nothing is deleted without your confirmation.
+55	Choose “Allow all”. All photos are processed on your phone and never sent anywhere. Nothing is deleted without your confirmation.
+56	Choose a language
+57	Up, up and away!
+58	The weekend! No need to rush.
+59	GB
+60	The gallery changed not only because of the deletion. Check the “Phone bin”.
+61	The gallery changed not only because of the deletion. Check “Recently Deleted”.
+62	Where am I? Find me!
+63	Somewhere another place is thawing. Can you feel it?
+64	Your eyes need rest too. Good night!
+65	Tired eyes? Look out of the window for a minute.
+66	I'm dizzy… but it's fun!
+67	City above the clouds
+68	Hot-hot-hot!
+69	Ready for new sparkles!
+70	Done
+71	Done! Well done you.
+72	Yes, yes? I'm listening.
+73	Let's do a little more and then rest.
+74	Next
+75	Sharing my warmth!
+76	Keep the app open. You can stop and continue later.
+77	To the clouds!
+78	Good morning! The sun is up, and so am I.
+79	Good morning! Having your tea yet?
+80	Good evening! Have a cosy evening.
+81	Good evening! I lit up just for you.
+82	Good afternoon!
+83	Valley of falling stars
+84	Trembling with joy!
+85	You can change it later in settings.
+86	If you get tired, just close the app. Everything will be remembered.
+87	A little more and everything will be sorted.
+88	A little more and the next place will thaw.
+89	Once more!
+90	More-more-more!
+91	At most {0} files are deleted at a time
+92	It's winter outside, but warm in here.
+93	Make a wish!
+94	Loading video…
+95	Close
+96	Frozen forest
+97	Used {0}%
+98	There's nothing else here.
+99	Nothing here
+100	Warm and tidy here.
+101	It's cosy here. Thank you.
+102	Great! Shall we go on?
+103	In winter you especially want warmth. I'll help.
+104	You know what I love? When it's warm and cosy.
+105	A golden sparkle! That's very rare.
+106	A golden sparkle! That's number {0}.
+107	Now and then he peeks out from the edge of the screen and says something kind. Tap him to let him rest.
+108	Sometimes one good photo is enough.
+109	Every extra photo is like a little snowflake. Shall we melt it?
+110	Every photo in its place.
+111	Every 5 GB of freed space thaws one of eight places. And you can pet Ogonek himself on the home screen: tap and see what happens.
+112	Every step counts.
+113	Same as phone
+114	How great that we're together.
+115	So many good memories!
+116	How to use
+117	It's so warm with you!
+118	So nice of you to drop by!
+119	Such warm memories!
+120	Tap to mark for deletion, long press to open large.
+121	Copies
+122	Bin
+123	The bin is not deletion yet. You can change your mind.
+124	The bin is filling up. Delete when you're ready.
+125	The bin will wait as long as needed.
+126	The bin is empty
+127	Phone bin
+128	The phone bin is empty
+129	The bin is not deletion yet
+130	Bin, {0}
+131	A short guide with pictures
+132	Lovely! Let's keep going.
+133	Spinning!
+134	Large
+135	Peekaboo!
+136	All right, I won't disturb you. You can turn me back on in settings.
+137	Icy sea
+138	The forest woke up
+139	Summer! The perfect time for new photos.
+140	So much sun in summer! Almost like me.
+141	Go through photos one by one
+142	Extras to the bin, keepers in their place.
+143	Catch the comet!
+144	Catch, catch!
+145	You're so quick at this!
+146	Best
+147	Best, {0} to bin
+148	La-la-la!
+149	MB
+150	Lighthouse
+151	The lighthouse shines again
+152	The mill is turning again
+153	I'm not here…
+154	Space freed! Can you feel it getting warmer?
+155	Month
+156	Month sorted
+157	Ogonek's world
+158	I love sorting photos with you.
+159	I like it!
+160	I feel warm when you're around.
+161	You can be proud!
+162	No need to do it all at once. Bit by bit.
+163	May I sit here for a little while?
+164	The music of warmth!
+165	We've been sorting photos for a while. Maybe a break?
+166	Spring came back to the sea
+167	Let's tidy up and it'll get warmer
+168	Dawn over the valley
+169	Tap me!
+170	Tap a photo and I'll show it large.
+171	Tap to open large
+172	Back
+173	How similar to look for
+174	Settings
+175	Start
+176	Start the check
+177	Found me!
+178	Don't worry, everything you marked is in the bin.
+179	Don't let go!
+180	Don't show up again
+181	Couldn't delete: {0}
+182	No rush. Order loves calm.
+183	Take your time, I'll wait.
+184	Keep it
+185	Stairway to the sky
+186	Nothing gets deleted without your “yes”.
+187	Got New Year photos yet? Keep the very best!
+188	New year, new photos. Shall we make room for them?
+189	No new photos yet. What you marked is waiting in the bin.
+190	It's night outside… Maybe time for bed?
+191	At night I glow quietly.
+192	Hugs!
+193	Ooh, a tap! Shall we play?
+194	Ogonek
+195	Ogonek drops by
+196	Ogonek finds extra photos and videos: copies, similar shots, screenshots, heavy clips. Everything is checked right on your phone; photos are never sent anywhere.
+197	Ogonek is warming his world: place {0} of {1}
+198	Ogonek. Tap to make him shine
+199	Ogonek. Tap to talk
+200	Once, on your phone: after that it's quick.
+201	Identical shots
+202	Oh! You found me! Keep tapping — I can sparkle.
+203	Oh! That tickles!
+204	Oh, you noticed me!
+205	Oh, more!
+206	Oh, what a shot! I'd keep it too.
+207	Oops, I dozed off. And you're working hard!
+208	Oh dear, I've overheated! Let me cool down…
+209	The window didn't appear? That happens because of an iOS bug. Close Ogonek completely and open it again: your marks are saved. If a delete window appears after that, it's about these same files.
+210	Hop-la!
+211	Let's free up space on your phone
+212	Free up {0} more on your phone and this place will thaw
+213	Free up space
+214	Making room for something new!
+215	Freed {0} · {1}
+216	Autumn. Wrap up warm, and I'll glow for you.
+217	Autumn is so cosy with a cup of tea.
+218	Keep
+219	Leave in the bin
+220	Keep all
+221	Keep the best of a series
+222	Keep →
+223	{0} of {1} left
+224	Stop
+225	Cooled down. Shall we go on?
+226	Take an hour off
+227	Rest is part of the work too.
+228	Resting until {0}
+229	Here's a secret: snow melts from kind deeds.
+230	Only some photos are available. Tap here and choose “Allow all”. If no window appears: Settings → Apps → Ogonek → Permissions → “Photos and videos”.
+231	Only some photos are available. Settings → Apps → Ogonek → Photos → “Full Access”.
+232	Open the bin
+233	Open the phone bin
+234	Open settings
+235	Great job! Time for a rest.
+236	Undo
+237	Undo last
+238	Mark all
+239	What you marked is waiting in the bin.
+240	What you marked is waiting in the bin. In the grid you can pick many at once.
+241	Marked for deletion
+242	Appearance
+243	Oh, it's night already… Yaaawn.
+244	Made a mistake? There's an “Undo” button.
+245	Isn't your finger tired?
+246	Changed your mind? Tap the green arrow and the photo comes back. Nothing is deleted until you tap “Delete” and say “yes” in the iPhone window. For 30 more days deleted items can be restored from “Recently Deleted”.
+247	Changed your mind? Tap the green arrow and the photo comes back. Nothing is deleted until you tap “Delete” and say “yes” in the phone window. For 30 more days deleted items can be restored from the phone bin.
+248	A break? The perfect time to sort a couple of photos.
+249	Pirouette!
+250	By month
+251	Pet
+252	Winking!
+253	“How to swipe” hint
+254	Confirm in the Android window…
+255	Confirm the deletion in the iOS window…
+256	Will show
+257	Show again
+258	Got it
+259	Have some water. I'll wait.
+260	Time to stretch! Stretch with me.
+261	Order
+262	A tidy phone, a tidy mind.
+263	Similar shots
+264	Similar shots and copies
+265	I find similar shots myself. You just pick the best one.
+266	Singing for you!
+267	Hi! How can I help?
+268	Hi! I'm Ogonek
+269	Hi! I'm ticklish… but go ahead and tap!
+270	Hi there!
+271	Trial mode
+272	Swipe across the photo
+273	Checked {0} of {1}
+274	Checked {0} of {1}.
+275	Verified: only what you marked was deleted
+276	The check was interrupted: {0}
+277	The app will look through all photos once, right on your phone. With a large gallery this takes a while, so it's best to put the phone on charge.
+278	Continue
+279	Continue the check
+280	Skip
+281	Skipped {0}: they couldn't be read. They stay where they are.
+282	Review again
+283	Hop!
+284	Let your phone have room for new joys.
+285	Let them stay: they keep you warm.
+286	Atchoo! Sparkles got up my nose.
+287	Pssshh, the snow is melting!
+288	Pssshh… Too hot!
+289	Puff!
+290	Puff-puff, that's nice!
+291	Rainbow!
+292	One, two — and gone!
+293	Wake up
+294	Sorted
+295	Go through one by one
+296	Permissions → “Photos and videos” → access to all photos and videos
+297	Allow access
+298	Melted the snowflakes!
+299	Happy New Year! May it be a warm one.
+300	The world gets warmer with you.
+301	Good morning! How did you sleep?
+302	Happy holidays! Wishing you warmth and wonders.
+303	Fireworks in your honour!
+304	We'll keep what's precious and let the rest go.
+305	Biggest first
+306	Light
+307	Today you've tapped me {0}!
+308	A great day for tidying up.
+309	Today's score: {0}. Not bad!
+310	Seven colours of warmth!
+311	Hearts!
+312	Ogonek finds series of similar shots and identical copies himself and marks the best one. One tap — the best stays, the rest go to the bin.
+313	Grid
+314	Say something else
+315	Holidays are coming! Let your phone have room for new photos.
+316	No screenshots
+317	Screenshots
+318	Screenshots often pile up unnoticed. Shall we check?
+319	View large, one by one
+320	Look what I can do!
+321	Look how I can shine!
+322	Look, a rainbow!
+323	Look, the snow is already melting.
+324	Pick a month first
+325	Newest first
+326	Oldest first
+327	Heaviest first
+328	Snowflakes are pretty outside the window, but not on your phone.
+329	The snowball melted!
+330	RAW photos are deleted separately, with the next tap.
+331	Unmark
+332	Thank you! The snow is melting before your eyes.
+333	Thank you, Ogonek
+334	Sleepy-sleepy… Oh, another tap!
+335	I'm hiding!
+336	Sleeping town
+337	It got warmer
+338	Old mill
+339	Counting sizes…
+340	Keep it up!
+341	Your phone feels as roomy as spring now.
+342	Warm-warm!
+343	Screen recordings only
+344	Only on your phone
+345	Tra-la-la!
+346	Shh… Everyone's asleep. Let's be quiet.
+347	Knock-knock! It's me, Ogonek.
+348	Heavy videos
+349	Dark
+350	Have a warm day!
+351	Warm hugs!
+352	You have beautiful photos.
+353	Deletion
+354	Delete {0}{1}
+355	Delete everything forever
+356	Delete forever {0}
+357	Deleted items can be restored for 30 more days. I'll keep an eye on them.
+358	Deleted items stay here for up to 30 days, then Android erases them itself. Space is freed right away if you delete forever. Tap to select individual files.
+359	{0} already! Thanks for the warmth!
+360	It's late. Don't forget to rest.
+361	Smile! A smile makes everything warmer.
+362	Hooray! All sorted!
+363	Hooray! It got warmer.
+364	Hooray!
+365	Morning is a good time for small things.
+366	Wow!
+367	Wow, so fast! A true master.
+368	The files stay in the phone bin for 30 days and can be restored. To free the space right away, open “Phone bin” on the home screen and delete them forever.
+369	Fireworks!
+370	Magic trick!
+371	Photo
+372	The photo is in place
+373	Photos never leave your phone: everything is checked right on it. Nothing is deleted without your confirmation, and deleted items can be restored for 30 more days from “Recently Deleted”.
+374	Photos never leave your phone: everything is checked right on it. Nothing is deleted without your confirmation, and deleted items can be restored for 30 more days from the phone bin.
+375	Phew! Time out!
+376	Phew, cooled down. Go ahead!
+377	Ha-ha!
+378	He-he!
+379	Hee-hee, you found me!
+380	Hee-hee, that tickles!
+381	Hee-hee-hee!
+382	Hop!
+383	Have a nice day!
+384	Let good photos live on.
+385	Have a nice weekend!
+386	You look great!
+387	OK, I'll nap for an hour. Call me if you need me!
+388	Want me to warm your hands?
+389	Clean, bright and warm. Thank you!
+390	Reading the gallery…
+391	What is this?
+392	To free the space right away, open Photos → “Recently Deleted” and empty the album. Otherwise files stay there for up to 30 days.
+393	Tickle-tickle!
+394	This is for you!
+395	This isn't deletion yet: the photos stay here until you tap “Delete” below.
+396	It's our secret.
+397	It's just a game for a good mood. Ogonek's world has frozen. When you delete what you don't need and space is freed on your phone, it gets warmer: every {0} thaws one place.
+398	This photo is in the bin and will be deleted when you tap “Delete”.
+399	Am I distracting you? I'll be quiet.
+400	I can barely keep up!
+401	I'm like jelly!
+402	I remember what you've already seen. Let's start with the new ones.
+403	I'll shine a light so you can see better.
+404	I'm flaring up!
+405	I'm right here, swipe at your own pace.
+406	I'm especially warm today.
+407	I'm shining like the sun!
+408	I'm shining!
+409	I'm happy to see you too!
+410	I just came to see how you're doing.
+411	I'm here! And now here!
+412	I'm here! What's up?
+413	I'm right here. Call me if you need me.
+414	Language
+415	almost the same
+416	looser
+417	— keep it, put it back. Tap a photo to see it large.
+418	← To bin
+419	← to bin · keep →
+420	one={0} tap|other={0} taps
+421	one={0} time|other={0} times
+422	one={0} file|other={0} files

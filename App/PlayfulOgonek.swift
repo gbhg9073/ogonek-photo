@@ -163,7 +163,7 @@ private final class HeroEngine: ObservableObject {
     }
 
     func say(_ text: String, _ seconds: Double = 2.6) {
-        bubble = text
+        bubble = t(text)
         bubbleUntil = HeroEngine.clock() + seconds
         wakeUp()
     }
@@ -361,7 +361,7 @@ struct PlayfulOgonek: View {
             .onTapGesture { if enabled { tap() } }
             .onLongPressGesture(minimumDuration: 0.5) { if enabled { hug() } }
             .accessibilityElement()
-            .accessibilityLabel("Огонёк. Нажмите, чтобы он засиял")
+            .accessibilityLabel(t("Огонёк. Нажмите, чтобы он засиял"))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { tap() }
             .accessibilityIdentifier("heroOgonek")
@@ -428,7 +428,7 @@ struct PlayfulOgonek: View {
             e.say(Say.first.randomElement()!, 3.5)
         } else if milestones.contains(total) {
             e.firework()
-            e.say("Уже \(plural(total, "касание", "касания", "касаний"))! Спасибо за тепло!", 3.2)
+            e.say(t("Уже {0}! Спасибо за тепло!", plural(total, "касание", "касания", "касаний")), 3.2)
             buzz(.heavy)
         } else if Int.random(in: 0..<120) == 0 {
             jackpot(t)
@@ -463,7 +463,7 @@ struct PlayfulOgonek: View {
         e.goldUntil = t + 2.5
         e.ring(goldColor)
         e.emit(60, speed: 320, [.gold, .star], [goldColor, lightGold, .white], life: 1.6, gravity: 140)
-        e.say(n == 1 ? "Золотая искорка! Такое бывает очень редко." : "Золотая искорка! Это уже \(n)-я.", 3.2)
+        e.say(n == 1 ? t("Золотая искорка! Такое бывает очень редко.") : t("Золотая искорка! Это уже {0}-я.", n), 3.2)
         buzz(.heavy)
     }
 
@@ -591,9 +591,9 @@ struct PlayfulOgonek: View {
         case .today:
             let day = Stats.day
             e.say([
-                "Сегодня вы нажали на меня \(plural(day, "раз", "раза", "раз"))!",
-                "Сегодняшний счёт: \(day.formatted()). Неплохо!",
-                "Всего касаний: \(taps.formatted()). Я всё считаю!",
+                t("Сегодня вы нажали на меня {0}!", plural(day, "раз", "раза", "раз")),
+                t("Сегодняшний счёт: {0}. Неплохо!", day.formatted()),
+                t("Всего касаний: {0}. Я всё считаю!", taps.formatted()),
             ].randomElement()!, 3)
         case .yawn:
             e.say(Say.yawn.randomElement()!, 3)

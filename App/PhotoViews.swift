@@ -68,7 +68,7 @@ struct Tile: View {
             }
             .overlay(alignment: .topLeading) {
                 if best {
-                    Label("Лучший", systemImage: "star.fill")
+                    Label(t("Лучший"), systemImage: "star.fill")
                         .font(.og(.caption2, .bold))
                         .padding(.horizontal, 6).padding(.vertical, 3)
                         .background(.yellow, in: Capsule())
@@ -87,8 +87,8 @@ struct Tile: View {
             }
             .contentShape(Rectangle())
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(asset.mediaType == .video ? "Видео" : "Фото")
-            .accessibilityValue(marked ? "Отмечено на удаление" : "")
+            .accessibilityLabel(asset.mediaType == .video ? t("Видео") : t("Фото"))
+            .accessibilityValue(marked ? t("Отмечено на удаление") : "")
             .accessibilityAddTraits(.isButton)
     }
 }
@@ -103,7 +103,7 @@ extension PHAsset {
 
     var dateText: String {
         creationDate?.formatted(.dateTime.day().month(.wide).year().hour().minute()
-            .locale(Locale(identifier: "ru_RU"))) ?? "Без даты"
+            .locale(I18n.locale)) ?? t("Без даты")
     }
 }
 
@@ -127,7 +127,7 @@ struct PreviewScreen: View {
                     if let player {
                         VideoPlayer(player: player)
                     } else {
-                        ProgressView("Загружаю видео…")
+                        ProgressView(t("Загружаю видео…"))
                     }
                 } else {
                     AssetImage(asset: asset, size: CGSize(width: 2000, height: 2000), fill: false)
@@ -141,7 +141,7 @@ struct PreviewScreen: View {
             .navigationTitle(asset.dateText)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { Button("Готово") { dismiss() }.font(.og(.headline)) }
+                ToolbarItem(placement: .topBarTrailing) { Button(t("Готово")) { dismiss() }.font(.og(.headline)) }
             }
             .safeAreaInset(edge: .bottom) { actions }
         }
@@ -155,13 +155,13 @@ struct PreviewScreen: View {
         let on = model.marked.contains(asset.localIdentifier)
         VStack(spacing: 10) {
             if on {
-                Text("Это фото в корзине и будет удалено, когда вы нажмёте «Удалить».")
+                Text(t("Это фото в корзине и будет удалено, когда вы нажмёте «Удалить»."))
                     .font(.og(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Button {
                     model.unmark([asset.localIdentifier])
                     dismiss()
                 } label: {
-                    Label("Не удалять", systemImage: "arrow.uturn.backward")
+                    Label(t("Не удалять"), systemImage: "arrow.uturn.backward")
                         .font(.og(.headline)).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent).tint(.sage).controlSize(.large)
@@ -169,7 +169,7 @@ struct PreviewScreen: View {
                 Button {
                     dismiss()
                 } label: {
-                    Text("Оставить в корзине").font(.og(.body)).frame(maxWidth: .infinity)
+                    Text(t("Оставить в корзине")).font(.og(.body)).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered).controlSize(.large)
             } else {
@@ -177,7 +177,7 @@ struct PreviewScreen: View {
                     model.mark([asset.localIdentifier])
                     dismiss()
                 } label: {
-                    Label("В корзину", systemImage: "trash")
+                    Label(t("В корзину"), systemImage: "trash")
                         .font(.og(.headline)).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent).tint(.clay).controlSize(.large)

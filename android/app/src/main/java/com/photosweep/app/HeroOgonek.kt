@@ -167,7 +167,7 @@ fun PlayfulOgonek(model: AppModel, glow: Float, modifier: Modifier = Modifier, e
     val wobble = remember { Animatable(0f) }
 
     fun say(text: String, ms: Long = 2_600) {
-        bubble = text
+        bubble = t(text)
         bubbleUntil = now + ms
     }
 
@@ -330,9 +330,9 @@ fun PlayfulOgonek(model: AppModel, glow: Float, modifier: Modifier = Modifier, e
             }
             Trick.Today -> say(
                 listOf(
-                    "Сегодня вы нажали на меня ${plural(stats.day, "раз", "раза", "раз")}!",
-                    "Сегодняшний счёт: ${number(stats.day.toLong())}. Неплохо!",
-                    "Всего касаний: ${number(model.heroTaps)}. Я всё считаю!",
+                    t("Сегодня вы нажали на меня {0}!", plural(stats.day, "раз", "раза", "раз")),
+                    t("Сегодняшний счёт: {0}. Неплохо!", number(stats.day.toLong())),
+                    t("Всего касаний: {0}. Я всё считаю!", number(model.heroTaps)),
                 ).random(),
                 3_000,
             )
@@ -369,7 +369,7 @@ fun PlayfulOgonek(model: AppModel, glow: Float, modifier: Modifier = Modifier, e
         goldUntil = now + 2_500
         ring(Gold)
         emit(60, 320f, listOf(Bit.Gold, Bit.Star), listOf(Gold, Color(0xFFFFE08A), Color.White), life = 1_600, gravity = 140f)
-        say(if (n == 1) "Золотая искорка! Такое бывает очень редко." else "Золотая искорка! Это уже ${number(n.toLong())}-я.", 3_200)
+        say(if (n == 1) t("Золотая искорка! Такое бывает очень редко.") else t("Золотая искорка! Это уже {0}-я.", number(n.toLong())), 3_200)
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
     }
 
@@ -399,7 +399,7 @@ fun PlayfulOgonek(model: AppModel, glow: Float, modifier: Modifier = Modifier, e
             total == 1L -> say(Say.first.random(), 3_500)
             total in milestones -> {
                 firework()
-                say("Уже ${plural(total.toInt(), "касание", "касания", "касаний")}! Спасибо за тепло!", 3_200)
+                say(t("Уже {0}! Спасибо за тепло!", plural(total.toInt(), "касание", "касания", "касаний")), 3_200)
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             }
             Random.nextInt(120) == 0 -> jackpot()
@@ -487,8 +487,8 @@ fun PlayfulOgonek(model: AppModel, glow: Float, modifier: Modifier = Modifier, e
         modifier
             .testTag("heroOgonek")
             .semantics {
-                contentDescription = "Огонёк. Нажмите, чтобы он засиял"
-                onClick("Погладить") { tap(); true }
+                contentDescription = t("Огонёк. Нажмите, чтобы он засиял")
+                onClick(t("Погладить")) { tap(); true }
             }
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput

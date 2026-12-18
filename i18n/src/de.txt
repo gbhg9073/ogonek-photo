@@ -1,0 +1,423 @@
+0	 Nur auf deinem Telefon
+1	{0} · {1} Stk.
+2	{0} · {1} frei von {2}
+3	{0} KB
+4	{0} Byte
+5	{0} von {1}
+6	{0} von {1} · {2}
+7	Da bin ich!
+8	Ha-a-atschi!
+9	Oh, Fünkchen!
+10	Hatschi!
+11	Ich lösche nie etwas ohne dein „Ja“. Versprochen.
+12	Ohne Datum
+13	Brrr!
+14	Bumm! Wie schön!
+15	Das Dorf hat die Fenster erleuchtet
+16	Im Papierkorb: {0}{1}
+17	Im Papierkorb: wiederherstellbar
+18	In den Papierkorb
+19	Die Laternen steigen wieder in den Himmel
+20	Gute Laune steht dir.
+21	Deine Galerie ist wie ein Album voller Geschichten.
+22	{0} zurück in die Galerie
+23	Alles zurück in die Galerie
+24	Wiederherstellen oder endgültig löschen
+25	Frühling! Alles taut auf – wir auch.
+26	Im Frühling will man Leichtigkeit. Auch im Telefon.
+27	Ogoneks ganze Welt ist warm!
+28	Die ganze Welt ist warm
+29	Der Abend ist für Decken und ruhige Dinge.
+30	Zack!
+31	Juhu-u-u!
+32	Zack! Und alles ist aufgeräumt.
+33	Fotos und Videos werden gewogen…
+34	Video
+35	Videos können viel Platz belegen. Schau unter „Große Videos“.
+36	Ich sehe, diese Momente sind dir wichtig.
+37	Nach links – Papierkorb, nach rechts – behalten. Wenn Wischen unbequem ist, gibt es unten Tasten mit Text. So funktionieren „Alle Fotos am Stück“, „Nach Monaten“ und „Bildschirmfotos“.
+38	Links – Papierkorb, rechts – behalten. Ganz einfach!
+39	Ich hätte gern einen Becher Kakao…
+40	Wow!
+41	Das nenne ich Ordnung! Mir ist schon wärmer.
+42	Alle Bildschirmfotos sortiert
+43	Alle Fotos
+44	Alle Fotos am Stück
+45	Tipper insgesamt: {0}. Ich zähle alle!
+46	Insgesamt frei: {0}
+47	Alles wird gut.
+48	Alles durchgesehen
+49	Alles aufgeräumt
+50	So, ich bin wieder in Form!
+51	Kannst du zaubern?
+52	Du wischst, und mir wird warm.
+53	Du machst das großartig.
+54	Wähle „Vollzugriff erlauben“. Alle Fotos werden auf dem Telefon verarbeitet und nirgendwohin gesendet. Nichts wird ohne deine Bestätigung gelöscht.
+55	Wähle „Alle zulassen“. Alle Fotos werden auf dem Telefon verarbeitet und nirgendwohin gesendet. Nichts wird ohne deine Bestätigung gelöscht.
+56	Sprache wählen
+57	Höher, höher!
+58	Wochenende! Keine Eile.
+59	GB
+60	Die Galerie hat sich nicht nur durchs Löschen verändert. Schau in den „Papierkorb des Telefons“.
+61	Die Galerie hat sich nicht nur durchs Löschen verändert. Schau unter „Zuletzt gelöscht“.
+62	Wo bin ich? Finde mich!
+63	Irgendwo taut gerade noch ein Ort auf. Spürst du es?
+64	Auch deine Augen brauchen Ruhe. Gute Nacht!
+65	Müde Augen? Schau eine Minute aus dem Fenster.
+66	Mir ist schwindelig… aber es macht Spaß!
+67	Stadt über den Wolken
+68	Heiß, heiß!
+69	Bereit für neue Funken!
+70	Fertig
+71	Fertig! Gut gemacht.
+72	Ja, ja? Ich höre.
+73	Noch ein kleines bisschen, dann ruhen wir uns aus.
+74	Weiter
+75	Ich teile meine Wärme!
+76	Lass die App geöffnet. Du kannst anhalten und später weitermachen.
+77	Bis zu den Wolken!
+78	Guten Morgen! Die Sonne ist schon wach, und ich auch.
+79	Guten Morgen! Trinkst du schon Tee?
+80	Guten Abend! Hab einen gemütlichen Abend.
+81	Guten Abend! Ich habe mich nur für dich angezündet.
+82	Guten Tag!
+83	Tal der Sternschnuppen
+84	Ich zittere vor Freude!
+85	Du kannst sie später in den Einstellungen ändern.
+86	Wenn du müde bist, schließ die App. Alles bleibt gespeichert.
+87	Noch ein bisschen, und alles ist aufgeräumt.
+88	Noch ein bisschen, und der nächste Ort taut auf.
+89	Nochmal!
+90	Mehr, mehr, mehr!
+91	Höchstens {0} Dateien auf einmal
+92	Draußen ist Winter, aber hier ist es warm.
+93	Wünsch dir was!
+94	Video wird geladen…
+95	Schließen
+96	Gefrorener Wald
+97	Belegt {0} %
+98	Hier ist nichts mehr übrig.
+99	Hier ist nichts
+100	Hier ist es warm und ordentlich.
+101	Wie gemütlich. Danke.
+102	Super! Machen wir weiter?
+103	Im Winter wünscht man sich so sehr Wärme. Ich helfe dir.
+104	Weißt du, was ich liebe? Wenn es warm und gemütlich ist.
+105	Ein goldener Funke! Das passiert ganz selten.
+106	Ein goldener Funke! Schon {0}.
+107	Ab und zu schaut er vom Bildschirmrand herein und sagt etwas Nettes. Tippe ihn an, damit er sich ausruht.
+108	Manchmal genügt ein gutes Foto.
+109	Jedes überflüssige Foto ist wie eine Schneeflocke. Schmelzen wir sie?
+110	Jedes Foto an seinem Platz.
+111	Alle 5 GB freier Platz tauen einen von acht Orten auf. Und Ogonek selbst auf dem Startbildschirm kannst du streicheln: tippe und schau, was passiert.
+112	Jeder Schritt zählt.
+113	Wie das Telefon
+114	Wie schön, dass wir zusammen sind.
+115	So viele schöne Erinnerungen!
+116	So funktioniert es
+117	Mit dir ist es so warm!
+118	Wie schön, dass du da bist!
+119	Was für warme Erinnerungen!
+120	Antippen markiert zum Löschen, langes Drücken öffnet groß.
+121	Kopien
+122	Papierkorb
+123	Der Papierkorb ist noch kein Löschen. Du kannst es dir anders überlegen.
+124	Der Papierkorb füllt sich. Lösche, wenn du bereit bist.
+125	Der Papierkorb wartet, so lange es nötig ist.
+126	Der Papierkorb ist leer
+127	Papierkorb des Telefons
+128	Der Papierkorb des Telefons ist leer
+129	Der Papierkorb ist noch kein Löschen
+130	Papierkorb, {0}
+131	Eine kurze Anleitung mit Bildern
+132	Wunderschön! Weiter geht's.
+133	Ich drehe mich!
+134	Groß
+135	Kuckuck!
+136	Gut, ich störe nicht. Du kannst mich in den Einstellungen wieder einschalten.
+137	Gefrorenes Meer
+138	Der Wald ist erwacht
+139	Sommer! Die beste Zeit für neue Fotos.
+140	So viel Sonne im Sommer! Fast wie ich.
+141	Fotos einzeln ansehen
+142	Überflüssiges in den Papierkorb, Nützliches bleibt.
+143	Fang den Kometen!
+144	Fang ihn, fang ihn!
+145	Das kannst du richtig gut!
+146	Bestes
+147	Bestes, {0} in den Papierkorb
+148	La-la-la!
+149	MB
+150	Leuchtturm
+151	Der Leuchtturm leuchtet wieder
+152	Die Mühle dreht sich wieder
+153	Ich bin nicht da…
+154	Platz frei! Spürst du, wie es wärmer wird?
+155	Monat
+156	Monat durchgesehen
+157	Ogoneks Welt
+158	Ich räume so gern mit dir Fotos auf.
+159	Gefällt mir!
+160	Mir wird warm, wenn du in der Nähe bist.
+161	Darauf kannst du stolz sein!
+162	Nicht alles auf einmal. Schritt für Schritt.
+163	Darf ich kurz hierbleiben?
+164	Die Musik der Wärme!
+165	Wir räumen schon lange Fotos auf. Eine Pause?
+166	Der Frühling ist ans Meer zurückgekehrt
+167	Lass uns aufräumen, dann wird es wärmer
+168	Morgendämmerung über dem Tal
+169	Tipp mich an!
+170	Tippe auf ein Foto, und ich zeige es groß.
+171	Antippen, um groß anzusehen
+172	Zurück
+173	Wie ähnlich sie sein müssen
+174	Einstellungen
+175	Los geht's
+176	Prüfung starten
+177	Du hast mich gefunden!
+178	Keine Sorge, alles Markierte liegt im Papierkorb.
+179	Lass mich nicht los!
+180	Nicht mehr erscheinen
+181	Löschen fehlgeschlagen: {0}
+182	Keine Eile. Ordnung liebt Ruhe.
+183	Lass dir Zeit, ich warte.
+184	Nicht löschen
+185	Treppe in den Himmel
+186	Nichts wird ohne dein „Ja“ gelöscht.
+187	Schon Neujahrsfotos? Behalte die besten!
+188	Neues Jahr, neue Fotos. Machen wir Platz?
+189	Noch keine neuen Fotos. Markiertes wartet im Papierkorb.
+190	Es ist schon Nacht… Zeit zum Schlafen?
+191	Nachts leuchte ich ganz leise.
+192	Umarmung!
+193	Oh, ein Tipper! Spielen wir?
+194	Ogonek
+195	Ogonek kommt zu Besuch
+196	Ogonek findet überflüssige Fotos und Videos: Kopien, ähnliche Bilder, Bildschirmfotos, große Videos. Alles wird auf dem Telefon selbst geprüft, die Fotos werden nirgendwohin gesendet.
+197	Ogonek wärmt seine Welt: Ort {0} von {1}
+198	Ogonek. Tippen, damit er leuchtet
+199	Ogonek. Tippen zum Plaudern
+200	Nur einmal auf dem Telefon – danach geht es schnell.
+201	Identische Fotos
+202	Oh! Du hast mich gefunden! Tipp weiter – ich kann Funken sprühen.
+203	Hihi! Das kitzelt!
+204	Oh, du hast mich gesehen!
+205	Oh, schon wieder!
+206	Oh, was für ein Foto! Ich würde es auch behalten.
+207	Ups, ich bin eingenickt. Und du arbeitest hier!
+208	Oje, ich bin überhitzt! Lass mich abkühlen…
+209	Kein Fenster erschienen? Das ist ein iOS-Fehler. Beende Ogonek vollständig und öffne es wieder – die Markierungen sind gespeichert. Wenn danach ein Löschfenster erscheint, betrifft es genau diese Dateien.
+210	Hoppla!
+211	Lass uns Platz auf deinem Telefon schaffen
+212	Gib noch {0} frei, dann taut dieser Ort auf
+213	Platz freigeben
+214	Ich mache Platz für Neues!
+215	Frei {0} · {1}
+216	Herbst. Zieh dich warm an, ich leuchte dir.
+217	Im Herbst ist eine Tasse Tee so gemütlich.
+218	Behalten
+219	Im Papierkorb lassen
+220	Alle behalten
+221	Das beste der Serie behalten
+222	Behalten →
+223	Noch {0} von {1}
+224	Anhalten
+225	Ich bin abgekühlt. Machen wir weiter?
+226	Eine Stunde ausruhen
+227	Ausruhen gehört auch zur Arbeit.
+228	Ruhe bis {0}
+229	Ich verrate dir ein Geheimnis: Schnee schmilzt durch gute Taten.
+230	Nur ein Teil der Fotos ist freigegeben. Tippe hier und wähle „Alle zulassen“. Kommt kein Fenster: Einstellungen → Apps → Ogonek → Berechtigungen → „Fotos und Videos“.
+231	Nur ein Teil der Fotos ist freigegeben. Einstellungen → Apps → Ogonek → Fotos → „Vollzugriff“.
+232	Papierkorb öffnen
+233	Papierkorb des Telefons öffnen
+234	Einstellungen öffnen
+235	Großartige Arbeit! Du kannst dich ausruhen.
+236	Rückgängig
+237	Letzte Aktion rückgängig
+238	Alle markieren
+239	Markiertes wartet im Papierkorb.
+240	Markiertes wartet im Papierkorb. Im Raster kannst du mehrere auf einmal wählen.
+241	Zum Löschen markiert
+242	Darstellung
+243	Puh, schon Nacht… Aaaah.
+244	Vertan? Es gibt die Taste „Rückgängig“.
+245	Wird dein Finger nicht müde?
+246	Anders überlegt? Tippe auf den grünen Pfeil, und das Foto kommt zurück. Gelöscht wird erst nach der Taste „Löschen“ und deinem „Ja“ im iPhone-Fenster. Noch 30 Tage lang lässt es sich im Album „Zuletzt gelöscht“ wiederherstellen.
+247	Anders überlegt? Tippe auf den grünen Pfeil, und das Foto kommt zurück. Gelöscht wird erst nach der Taste „Löschen“ und deinem „Ja“ im Fenster des Telefons. Noch 30 Tage lang lässt es sich aus dem Papierkorb des Telefons wiederherstellen.
+248	Pause? Gute Zeit, ein paar Fotos aufzuräumen.
+249	Pirouette!
+250	Nach Monaten
+251	Streicheln
+252	Ich zwinkere dir zu!
+253	Hinweis „Wie man wischt“
+254	Bestätige im Android-Fenster…
+255	Bestätige das Löschen im iOS-Fenster…
+256	Wird angezeigt
+257	Wieder anzeigen
+258	Verstanden
+259	Trink etwas Wasser. Ich warte.
+260	Zeit zum Strecken! Streck dich mit mir.
+261	Reihenfolge
+262	Ordnung im Telefon, Ordnung im Kopf.
+263	Ähnliche Fotos
+264	Ähnliche Fotos und Kopien
+265	Ähnliche Fotos finde ich selbst. Du wählst nur das beste.
+266	Ich singe für dich!
+267	Hallo! Wie kann ich helfen?
+268	Hallo! Ich bin Ogonek
+269	Hallo! Ich bin kitzelig… aber tipp nur!
+270	Hallo, hallo!
+271	Testmodus
+272	Wische mit dem Finger über das Foto
+273	Geprüft {0} von {1}
+274	Geprüft {0} von {1}.
+275	Geprüft: Nur Markiertes wurde gelöscht
+276	Prüfung unterbrochen: {0}
+277	Die App prüft alle Fotos einmal, direkt auf dem Telefon. Bei einer großen Galerie dauert das; lade das Telefon am besten dabei.
+278	Fortsetzen
+279	Prüfung fortsetzen
+280	Überspringen
+281	{0} übersprungen: nicht lesbar. Sie bleiben, wo sie sind.
+282	Erneut prüfen
+283	Hüpf!
+284	Möge dein Telefon Platz für neue Freuden haben.
+285	Sie sollen bleiben – sie wärmen.
+286	Hatschi! Funken in der Nase.
+287	Pschhh, der Schnee schmilzt!
+288	Pschhh… Zu heiß!
+289	Puff!
+290	Puff, puff, wie schön!
+291	Regenbogen!
+292	Eins, zwei… und weg!
+293	Aufwecken
+294	Durchgesehen
+295	Einzeln durchsehen
+296	Berechtigungen → „Fotos und Videos“ → Zugriff auf alle Fotos und Videos
+297	Zugriff erlauben
+298	Ich habe die Schneeflocken geschmolzen!
+299	Frohes neues Jahr! Möge es warm werden.
+300	Mit dir wird die Welt wärmer.
+301	Guten Morgen! Gut geschlafen?
+302	Frohe Feiertage! Ich wünsche dir Wärme und Wunder.
+303	Feuerwerk dir zu Ehren!
+304	Wir behalten das Wertvolle und lassen den Rest gehen.
+305	Größte zuerst
+306	Hell
+307	Heute hast du mich {0} angetippt!
+308	Ein toller Tag zum Aufräumen.
+309	Heutiger Stand: {0}. Nicht schlecht!
+310	Sieben Farben der Wärme!
+311	Herzen!
+312	Ogonek findet nur Serien ähnlicher Fotos und identische Kopien und markiert das beste. Ein Tipp: das beste bleibt, die anderen kommen in den Papierkorb.
+313	Raster
+314	Sag noch etwas
+315	Die Feiertage kommen! Möge das Telefon Platz für neue Fotos haben.
+316	Keine Bildschirmfotos
+317	Bildschirmfotos
+318	Bildschirmfotos sammeln sich unbemerkt an. Schauen wir mal?
+319	Groß ansehen, eins nach dem anderen
+320	Schau, was ich kann!
+321	Schau, wie ich leuchten kann!
+322	Schau, ein Regenbogen!
+323	Schau, der Schnee schmilzt schon.
+324	Wähle zuerst einen Monat
+325	Neueste zuerst
+326	Älteste zuerst
+327	Schwerste zuerst
+328	Schneeflocken sind schön vor dem Fenster, aber nicht im Telefon.
+329	Der Schneeball ist geschmolzen!
+330	RAW-Fotos werden separat gelöscht, beim nächsten Tippen.
+331	Entfernen
+332	Danke! Der Schnee schmilzt vor deinen Augen.
+333	Danke, Ogonek
+334	Ich schlafe, ich schlafe… Oh, noch ein Tipper!
+335	Ich habe mich versteckt!
+336	Schlafendes Dorf
+337	Es wird wärmer
+338	Alte Mühle
+339	Größen werden berechnet…
+340	Weiter so!
+341	Jetzt hat dein Telefon so viel Platz wie im Frühling.
+342	Warm, warm!
+343	Nur Bildschirmaufnahmen
+344	Nur auf deinem Telefon
+345	Tra-la-la!
+346	Psst… Alle schlafen. Machen wir es leise.
+347	Klopf, klopf! Ich bin's, Ogonek.
+348	Große Videos
+349	Dunkel
+350	Einen warmen Tag dir!
+351	Warme Umarmung!
+352	Du hast wunderschöne Fotos.
+353	Gelöscht
+354	{0}{1} löschen
+355	Alles endgültig löschen
+356	{0} endgültig löschen
+357	Gelöschtes lässt sich noch 30 Tage wiederherstellen. Ich passe auf.
+358	Gelöschtes bleibt hier bis zu 30 Tage, danach entfernt Android es selbst. Der Platz wird sofort frei, wenn du endgültig löschst. Antippen wählt einzelne Dateien.
+359	Schon {0}! Danke für die Wärme!
+360	Es ist schon spät. Vergiss nicht, dich auszuruhen.
+361	Lächle! Mit einem Lächeln ist alles wärmer.
+362	Hurra! Alles aufgeräumt!
+363	Hurra! Es ist wärmer.
+364	Hurraaa!
+365	Der Morgen ist gut für kleine Dinge.
+366	Wow!
+367	Wow, so schnell! Ein echter Profi.
+368	Die Dateien liegen 30 Tage im Papierkorb des Telefons und lassen sich wiederherstellen. Um den Platz sofort freizugeben, öffne auf dem Startbildschirm „Papierkorb des Telefons“ und lösche endgültig.
+369	Feuerwerk!
+370	Zaubertrick!
+371	Foto
+372	Das Foto ist an seinem Platz
+373	Fotos verlassen das Telefon nicht – alles wird dort geprüft. Nichts wird ohne deine Bestätigung gelöscht, und Gelöschtes lässt sich noch 30 Tage im Album „Zuletzt gelöscht“ wiederherstellen.
+374	Fotos verlassen das Telefon nicht – alles wird dort geprüft. Nichts wird ohne deine Bestätigung gelöscht, und Gelöschtes lässt sich noch 30 Tage aus dem Papierkorb des Telefons wiederherstellen.
+375	Puh! Auszeit!
+376	Puh, abgekühlt. Weiter geht's!
+377	Ha-ha!
+378	He-he!
+379	Hi-hi, du hast mich gefunden!
+380	Hi-hi, das kitzelt!
+381	Hi-hi-hi!
+382	Hopp!
+383	Einen schönen Tag!
+384	Mögen gute Fotos weiterleben.
+385	Schönes Wochenende!
+386	Du siehst toll aus!
+387	Gut, ich mache ein Stündchen Pause. Ruf mich, wenn du mich brauchst!
+388	Soll ich dir die Hände wärmen?
+389	Sauber, hell und warm. Danke!
+390	Galerie wird gelesen…
+391	Was ist das?
+392	Um den Platz sofort freizugeben, öffne Fotos → „Zuletzt gelöscht“ und leere das Album. Sonst bleiben die Dateien dort bis zu 30 Tage.
+393	Kille, kille!
+394	Das ist für dich!
+395	Das ist noch kein Löschen: Die Fotos warten hier, bis du unten auf „Löschen“ tippst.
+396	Das ist unser Geheimnis.
+397	Das ist nur ein Spiel zur Freude. Ogoneks Welt ist eingefroren. Wenn du Überflüssiges löschst und Platz frei wird, wird es wärmer: Je {0} taut ein Ort auf.
+398	Dieses Foto liegt im Papierkorb und wird gelöscht, wenn du auf „Löschen“ tippst.
+399	Störe ich? Ich bin ganz leise.
+400	Ich komme kaum hinterher!
+401	Ich bin wie Wackelpudding!
+402	Ich weiß noch, was du schon gesehen hast. Wir beginnen mit dem Neuen.
+403	Ich leuchte dir, damit du besser siehst.
+404	Ich glühe auf!
+405	Ich bin da, wisch ganz in Ruhe.
+406	Heute bin ich besonders warm.
+407	Ich leuchte wie die Sonne!
+408	Ich strahle!
+409	Ich freue mich auch, dich zu sehen!
+410	Ich wollte nur sehen, wie es dir geht.
+411	Ich bin hier! Und jetzt hier!
+412	Ich bin da! Was gibt's?
+413	Ich bin ganz in der Nähe. Ruf, wenn du mich brauchst.
+414	Sprache
+415	fast gleich
+416	mehr Platz
+417	– nicht löschen, zurücklegen. Tippe auf ein Foto, um es groß zu sehen.
+418	← In den Papierkorb
+419	← Papierkorb · behalten →
+420	one={0} Tipper|other={0} Tipper
+421	one={0}-mal|other={0}-mal
+422	one={0} Datei|other={0} Dateien

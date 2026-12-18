@@ -6,6 +6,8 @@ struct PhotoSweepApp: App {
     @StateObject private var model = AppModel()
     @StateObject private var scanner = Scanner()
     @StateObject private var buddy = Buddy()
+    @StateObject private var language = LanguageStore()
+    @StateObject private var nav = Nav()
     @AppStorage("theme") private var theme = ThemeMode.system.rawValue
     @Environment(\.scenePhase) private var phase
 
@@ -14,13 +16,18 @@ struct PhotoSweepApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                // Смена языка перерисовывает всё; открытый экран остаётся (путь хранится в Nav).
+                .id(language.code)
+                .environmentObject(language)
+                .environmentObject(nav)
+                .environment(\.layoutDirection, I18n.language.rtl ? .rightToLeft : .leftToRight)
                 .environmentObject(model)
                 .environmentObject(scanner)
                 .environmentObject(buddy)
                 .tint(.clay)
                 .font(.og(.body))
                 .preferredColorScheme((ThemeMode(rawValue: theme) ?? .system).scheme)
-                .environment(\.locale, Locale(identifier: "ru_RU"))
+                .environment(\.locale, I18n.locale)
         }
         .onChange(of: phase) { _, new in
             buddy.foreground = new == .active
@@ -28,6 +35,14 @@ struct PhotoSweepApp: App {
             if new == .active { Task { await model.reload() } }
         }
     }
+}
+
+/// Открытые экраны. Живёт дольше экранов: при смене языка всё перерисовывается, а путь остаётся.
+@MainActor
+final class Nav: ObservableObject {
+    @Published var path = NavigationPath()
+    /// Экран для проверок (-screen) уже открыт.
+    var opened = false
 }
 
 enum Screen: String, Hashable {
@@ -41,11 +56,14 @@ enum Launch {
 
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var language: LanguageStore
     @AppStorage("guided") private var guided = false
 
     var body: some View {
-        // Инструкция показывается при первом запуске; тесты её пропускают, кроме снимка самой инструкции.
-        if Launch.screen == "guide" || (!guided && Launch.screen == nil) {
+        // Сначала язык, потом инструкция. Тесты их пропускают, кроме снимков этих экранов.
+        if Launch.screen == "language" || !language.chosen {
+            LanguageView()
+        } else if Launch.screen == "guide" || (!guided && Launch.screen == nil) {
             GuideView { guided = true }
         } else if model.hasAccess {
             HomeView()
@@ -62,17 +80,17 @@ struct AccessView: View {
     var body: some View {
         VStack(spacing: 20) {
             Ogonek().frame(width: 190, height: 190)
-            Text("Привет! Я Огонёк").font(.display(.largeTitle))
-            Text("Наведём порядок и станет теплее").font(.og(.headline))
-            Text("Выберите «Полный доступ». Все снимки обрабатываются на телефоне и никуда не отправляются. Без вашего подтверждения ничего не удаляется.")
+            Text(t("Привет! Я Огонёк")).font(.display(.largeTitle))
+            Text(t("Наведём порядок и станет теплее")).font(.og(.headline))
+            Text(t("Выберите «Полный доступ». Все снимки обрабатываются на телефоне и никуда не отправляются. Без вашего подтверждения ничего не удаляется."))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
             if model.status == .notDetermined {
-                Button("Разрешить доступ") { Task { await model.requestAccess() } }
+                Button(t("Разрешить доступ")) { Task { await model.requestAccess() } }
                     .font(.og(.headline))
                     .buttonStyle(.borderedProminent).controlSize(.large)
             } else {
-                Button("Открыть настройки") {
+                Button(t("Открыть настройки")) {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
                 .font(.og(.headline))
@@ -90,16 +108,15 @@ struct AccessView: View {
 struct HomeView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var scanner: Scanner
-    @State private var path = NavigationPath()
-    @State private var opened = false
+    @EnvironmentObject private var nav: Nav
 
     var body: some View {
-        NavigationStack(path: $path) {
+        NavigationStack(path: $nav.path) {
             ScrollView {
                 WorldHero()
                 VStack(alignment: .leading, spacing: 28) {
                     if model.status == .limited {
-                        Label("Открыта только часть фото. Настройки → Приложения → Огонёк → Фото → «Полный доступ».",
+                        Label(t("Открыта только часть фото. Настройки → Приложения → Огонёк → Фото → «Полный доступ»."),
                               systemImage: "exclamationmark.triangle")
                             .font(.og(.callout))
                             .padding(16)
@@ -107,22 +124,22 @@ struct HomeView: View {
                             .background(Color.card, in: RoundedRectangle(cornerRadius: 22))
                     }
 
-                    section("Разобрать по одному") {
-                        row(.all, "Все фото подряд", "← в корзину · оставить →", "photo.stack", .clay,
+                    section(t("Разобрать по одному")) {
+                        row(.all, t("Все фото подряд"), t("← в корзину · оставить →"), "photo.stack", .clay,
                             model.loadedOnce ? model.assets.reduce(0) { $0 + (model.isNew($1) ? 1 : 0) } : nil)
                         line
-                        row(.months, "По месяцам", "Сначала выбрать месяц", "calendar", .sky, nil)
+                        row(.months, t("По месяцам"), t("Сначала выбрать месяц"), "calendar", .sky, nil)
                     }
-                    section("Освободить место") {
-                        row(.videos, "Тяжёлые видео", "Самые большие сверху", "video", .plum, model.videos.count)
+                    section(t("Освободить место")) {
+                        row(.videos, t("Тяжёлые видео"), t("Самые большие сверху"), "video", .plum, model.videos.count)
                         line
-                        row(.similar, "Похожие кадры", "Оставить лучший из серии", "square.on.square", .clay,
+                        row(.similar, t("Похожие кадры"), t("Оставить лучший из серии"), "square.on.square", .clay,
                             scanner.ready && scanner.done > 0 ? scanner.similar.count : nil)
                         line
-                        row(.copies, "Копии", "Одинаковые снимки", "doc.on.doc", .sky,
+                        row(.copies, t("Копии"), t("Одинаковые снимки"), "doc.on.doc", .sky,
                             scanner.ready && scanner.done > 0 ? scanner.copies.count : nil)
                         line
-                        row(.screenshots, "Скриншоты", "Смотреть крупно по одному", "iphone", .sage, model.screenshots.count)
+                        row(.screenshots, t("Скриншоты"), t("Смотреть крупно по одному"), "iphone", .sage, model.screenshots.count)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -138,7 +155,7 @@ struct HomeView: View {
                         .background(Color.paper.opacity(0.75), in: Circle())
                 }
                 .padding(.trailing, 12)
-                .accessibilityLabel("Настройки")
+                .accessibilityLabel(t("Настройки"))
                 .accessibilityIdentifier("settings")
             }
             .paper()
@@ -159,7 +176,7 @@ struct HomeView: View {
                 if let month = model.months.first(where: { $0.id == id }) {
                     SwipeView(month: month)
                 } else {
-                    OgonekNote(title: "Месяц разобран", text: "Здесь больше ничего нет.", mood: .cheer)
+                    OgonekNote(title: t("Месяц разобран"), text: t("Здесь больше ничего нет."), mood: .cheer)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(Color.paper.ignoresSafeArea())
                 }
@@ -171,11 +188,11 @@ struct HomeView: View {
         .task(id: model.assets.count) {
             guard model.loadedOnce || !model.assets.isEmpty else { return }
             await scanner.refresh(model.assets)
-            guard !opened else { return }
-            opened = true
+            guard !nav.opened else { return }
+            nav.opened = true
             // Для проверки на сборочном сервере: запуск сразу на нужном экране.
             if let name = UserDefaults.standard.string(forKey: "screen"), let screen = Screen(rawValue: name) {
-                path.append(screen)
+                nav.path.append(screen)
                 if screen == .similar || screen == .copies { scanner.start(model.assets) }
             }
         }
@@ -219,7 +236,7 @@ struct TrashLabel: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        Label("В корзине \(files(model.marked.count))\(model.markedBytes.sizeSuffix)", systemImage: "trash")
+        Label(t("В корзине {0}{1}", files(model.marked.count), model.markedBytes.sizeSuffix), systemImage: "trash")
             .font(.og(.headline))
             .frame(maxWidth: .infinity)
     }
@@ -254,23 +271,23 @@ struct WorldHero: View {
             .frame(height: 330)
 
             VStack(spacing: 8) {
-                Text(journey.finished ? "Весь мир Огонька согрет!"
-                     : "Огонёк отогревает свой мир: место \(journey.index + 1) из \(Place.all.count)")
+                Text(journey.finished ? t("Весь мир Огонька согрет!")
+                     : t("Огонёк отогревает свой мир: место {0} из {1}", journey.index + 1, Place.all.count))
                     .font(.og(.subheadline)).foregroundStyle(.secondary)
                 Text(journey.finished ? journey.place.thawed : journey.place.name)
                     .font(.display(.title))
                 if !journey.finished {
                     ProgressView(value: journey.warmth).tint(.coral).frame(width: 200)
-                    Text("Освободите ещё \(journey.left.fileSize) на телефоне, и это место оттает")
+                    Text(t("Освободите ещё {0} на телефоне, и это место оттает", journey.left.fileSize))
                         .font(.og(.subheadline))
                 }
                 Button { explain = true } label: {
-                    Label("Что это?", systemImage: "info.circle").font(.og(.subheadline, .medium))
+                    Label(t("Что это?"), systemImage: "info.circle").font(.og(.subheadline, .medium))
                 }
                 .accessibilityIdentifier("whatIsIt")
                 Text(model.loading && !model.loadedOnce
-                     ? "Читаю галерею…"
-                     : "\(files(model.assets.count)) · свободно \(free.fileSize) из \(total.fileSize)")
+                     ? t("Читаю галерею…")
+                     : t("{0} · свободно {1} из {2}", files(model.assets.count), free.fileSize, total.fileSize))
                     .font(.og(.footnote)).foregroundStyle(.secondary)
                     .accessibilityIdentifier("summary")
             }
@@ -299,9 +316,9 @@ struct WorldExplain: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("Это просто игра для настроения. Мир Огонька замёрз. Когда вы удаляете ненужное и на телефоне освобождается место, становится теплее: каждые \(Place.step.fileSize) оттаивает одно место.")
+                    Text(t("Это просто игра для настроения. Мир Огонька замёрз. Когда вы удаляете ненужное и на телефоне освобождается место, становится теплее: каждые {0} оттаивает одно место.", Place.step.fileSize))
                         .font(.og(.body))
-                    Text("Всего освобождено: \(model.freed.fileSize)").font(.og(.headline))
+                    Text(t("Всего освобождено: {0}", model.freed.fileSize)).font(.og(.headline))
                     ForEach(Place.all.indices, id: \.self) { i in
                         let warm = i < journey.index || journey.finished
                         let now = i == journey.index && !journey.finished
@@ -318,10 +335,10 @@ struct WorldExplain: View {
                 .padding(24)
             }
             .paper()
-            .navigationTitle("Мир Огонька")
+            .navigationTitle(t("Мир Огонька"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Понятно") { dismiss() }.font(.og(.headline)) }
+                ToolbarItem(placement: .confirmationAction) { Button(t("Понятно")) { dismiss() }.font(.og(.headline)) }
             }
         }
         .presentationDetents([.medium, .large])

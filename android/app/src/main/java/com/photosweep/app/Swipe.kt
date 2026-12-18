@@ -1,5 +1,8 @@
 package com.photosweep.app
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -73,7 +76,7 @@ import kotlin.math.sin
 
 @Composable
 fun MonthsScreen(model: AppModel) {
-    Page(model, "По месяцам") {
+    Page(model, t("По месяцам")) {
         LazyColumn(Modifier.fillMaxSize()) {
             items(model.months, key = { it.id }) { month ->
                 val left = month.items.count { model.isNew(it) }
@@ -85,7 +88,7 @@ fun MonthsScreen(model: AppModel) {
                     Column(Modifier.weight(1f)) {
                         Text(month.title, fontSize = 17.sp)
                         Text(
-                            if (left == 0) "Разобрано" else "Осталось ${number(left.toLong())} из ${number(month.items.size.toLong())}",
+                            if (left == 0) t("Разобрано") else t("Осталось {0} из {1}", number(left.toLong()), number(month.items.size.toLong())),
                             fontSize = 13.sp, color = P.secondary,
                         )
                     }
@@ -105,7 +108,7 @@ fun AllPhotosScreen(model: AppModel) {
     var menu by remember { mutableStateOf(false) }
     val list = remember(model.items, model.order) { model.ordered(model.order) }
     Page(
-        model, "Все фото", trashBar = false,
+        model, t("Все фото"), trashBar = false,
         actions = {
             TrashButton(model)
             Box {
@@ -127,7 +130,7 @@ fun AllPhotosScreen(model: AppModel) {
     ) {
         SwipeDeck(
             model, list, reset = model.order,
-            doneTitle = "Всё просмотрено", doneText = "Новых фото пока нет. Отмеченное ждёт в корзине.",
+            doneTitle = t("Всё просмотрено"), doneText = t("Новых фото пока нет. Отмеченное ждёт в корзине."),
             showSize = model.order == Order.Biggest,
         )
     }
@@ -140,7 +143,7 @@ fun SwipeScreen(model: AppModel, month: Month) {
     Page(model, month.title, trashBar = false, actions = { TrashButton(model) }) {
         SwipeDeck(
             model, month.items, reset = month.id,
-            doneTitle = "Месяц разобран", doneText = "Отмеченное ждёт в корзине.",
+            doneTitle = t("Месяц разобран"), doneText = t("Отмеченное ждёт в корзине."),
         )
     }
 }
@@ -149,7 +152,7 @@ fun SwipeScreen(model: AppModel, month: Month) {
 fun TrashButton(model: AppModel) {
     if (model.marked.isNotEmpty()) {
         TextButton(onClick = { model.open(Route.Trash) }, modifier = Modifier.testTag("openTrash")) {
-            Icon(Icons.Filled.Delete, "Корзина", tint = P.clay)
+            Icon(Icons.Filled.Delete, t("Корзина"), tint = P.clay)
             Text(number(model.marked.size.toLong()), color = P.clay, modifier = Modifier.padding(start = 4.dp))
         }
     }
@@ -218,7 +221,7 @@ fun SwipeDeck(
     ) {
         if (current != null) {
             Text(
-                "${number((position + 1).toLong())} из ${number(queue.size.toLong())} · ${current.dateText}" +
+                t("{0} из {1} · {2}", number((position + 1).toLong()), number(queue.size.toLong()), current.dateText) +
                     if (showSize) " · ${fileSize(current.size)}" else "",
                 fontSize = 15.sp, color = P.secondary,
             )
@@ -290,20 +293,23 @@ fun SwipeDeck(
                     if (model.swipeHint && offsetX.value == 0f) SwipeHint()
                 }
             }
+            // Кнопки стоят как свайпы: корзина слева, «оставить» справа — и в арабском тоже.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.Bottom) {
-                Round(Icons.Filled.Delete, P.clay, "В корзину", "swipeDelete") { decide(true) }
-                Round(Icons.AutoMirrored.Filled.Undo, Color.Gray, "Отменить", "swipeUndo", enabled = position > 0 && !flying, small = true) { undo() }
-                Round(Icons.Filled.Check, P.sage, "Оставить", "swipeKeep") { decide(false) }
+                Round(Icons.Filled.Delete, P.clay, t("В корзину"), "swipeDelete") { decide(true) }
+                Round(Icons.AutoMirrored.Filled.Undo, Color.Gray, t("Отменить"), "swipeUndo", enabled = position > 0 && !flying, small = true) { undo() }
+                Round(Icons.Filled.Check, P.sage, t("Оставить"), "swipeKeep") { decide(false) }
+            }
             }
         } else {
             OgonekNote(doneTitle, text = doneText, mood = Mood.Cheer) {
-                if (position > 0) TextButton(onClick = { undo() }) { Text("Отменить последнее", color = P.clay, fontSize = 16.sp) }
-                if (model.marked.isNotEmpty()) BigButton("Открыть корзину", icon = Icons.Filled.Delete) { model.open(Route.Trash) }
+                if (position > 0) TextButton(onClick = { undo() }) { Text(t("Отменить последнее"), color = P.clay, fontSize = 16.sp) }
+                if (model.marked.isNotEmpty()) BigButton(t("Открыть корзину"), icon = Icons.Filled.Delete) { model.open(Route.Trash) }
                 TextButton(onClick = {
                     model.reset(latest.map { it.id }.filter { it in model.kept })
                     queue = latest.filter { model.isNew(it) }
                     position = 0
-                }) { Text("Просмотреть заново", color = P.clay, fontSize = 16.sp) }
+                }) { Text(t("Просмотреть заново"), color = P.clay, fontSize = 16.sp) }
             }
         }
     }
@@ -315,14 +321,16 @@ private fun SwipeHint() {
     val t = clock()
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.38f), RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Text("Проведите пальцем по фото", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            Text(t("Проведите пальцем по фото"), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Icon(
                 Icons.Filled.TouchApp, null, tint = Color.White,
                 modifier = Modifier.size(64.dp).graphicsLayer { translationX = sin(t * 2.2f) * 70.dp.toPx() },
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HintPill("← В корзину", P.clay)
-                HintPill("Оставить →", P.sage)
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HintPill(t("← В корзину"), P.clay)
+                    HintPill(t("Оставить →"), P.sage)
+                }
             }
         }
     }
@@ -341,7 +349,7 @@ private fun SwipeCard(m: Media, shift: Float, top: Boolean, onTap: () -> Unit) {
     Box(
         Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)).background(P.card).then(if (top) Modifier.clickable(onClick = onTap) else Modifier)
             .testTag(if (top) "topCard" else "nextCard")
-            .semantics { contentDescription = if (m.video) "Видео" else "Фото" },
+            .semantics { contentDescription = if (m.video) t("Видео") else t("Фото") },
         contentAlignment = Alignment.Center,
     ) {
         MediaImage(m, Modifier.fillMaxSize(), side = 1600, crop = false)

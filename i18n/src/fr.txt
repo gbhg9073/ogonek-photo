@@ -1,0 +1,423 @@
+0	 Uniquement sur votre téléphone
+1	{0} · {1} élém.
+2	{0} · {1} libres sur {2}
+3	{0} Ko
+4	{0} octets
+5	{0} sur {1}
+6	{0} sur {1} · {2}
+7	Me voilà !
+8	A-a-atchoum !
+9	Oh, des étincelles !
+10	Atchoum !
+11	Je ne supprime jamais rien sans votre « oui ». Promis.
+12	Sans date
+13	Brrr !
+14	Boum ! Que c'est beau !
+15	Le village a allumé ses fenêtres
+16	Dans la corbeille : {0}{1}
+17	Dans la corbeille : récupérable
+18	À la corbeille
+19	Les lanternes remontent au ciel
+20	La bonne humeur vous va bien.
+21	Votre galerie est comme un album plein d'histoires.
+22	Remettre {0} dans la galerie
+23	Tout remettre dans la galerie
+24	Récupérer ou supprimer pour de bon
+25	Le printemps ! Tout dégèle, et nous aussi.
+26	Au printemps, on a envie de légèreté. Dans le téléphone aussi.
+27	Tout le monde d'Ogonek est réchauffé !
+28	Tout le monde est réchauffé
+29	Le soir, c'est pour les plaids et les choses calmes.
+30	Hop là !
+31	Youpi-i-i !
+32	Hop ! Et tout est rangé.
+33	Pesée des photos et vidéos…
+34	Vidéo
+35	Les vidéos peuvent être lourdes. Regardez dans « Vidéos lourdes ».
+36	Je vois que ces moments comptent pour vous.
+37	À gauche, la corbeille ; à droite, garder. Si glisser n'est pas pratique, il y a des boutons avec du texte en bas. C'est ainsi que marchent « Toutes les photos à la suite », « Par mois » et « Captures d'écran ».
+38	Gauche, corbeille ; droite, garder. Facile !
+39	Je boirais bien un petit chocolat chaud…
+40	Waouh !
+41	Ça, c'est de l'ordre ! J'ai déjà plus chaud.
+42	Toutes les captures sont triées
+43	Toutes les photos
+44	Toutes les photos à la suite
+45	Touches au total : {0}. Je les compte toutes !
+46	Libéré au total : {0}
+47	Tout ira bien.
+48	Tout est trié
+49	Tout est rangé
+50	Voilà, je suis de nouveau en forme !
+51	Vous êtes magicien ?
+52	Vous glissez, et je me réchauffe.
+53	Vous vous en sortez très bien.
+54	Choisissez « Autoriser l'accès complet ». Toutes les photos sont traitées sur le téléphone et ne sont envoyées nulle part. Rien n'est supprimé sans votre confirmation.
+55	Choisissez « Tout autoriser ». Toutes les photos sont traitées sur le téléphone et ne sont envoyées nulle part. Rien n'est supprimé sans votre confirmation.
+56	Choisissez une langue
+57	Plus haut, plus haut !
+58	Le week-end ! Rien ne presse.
+59	Go
+60	La galerie a changé pas seulement à cause de la suppression. Regardez la « Corbeille du téléphone ».
+61	La galerie a changé pas seulement à cause de la suppression. Regardez « Supprimés récemment ».
+62	Où suis-je ? Trouvez-moi !
+63	Quelque part, un autre lieu dégèle. Vous le sentez ?
+64	Vos yeux aussi ont besoin de repos. Bonne nuit !
+65	Les yeux fatigués ? Regardez par la fenêtre une minute.
+66	J'ai la tête qui tourne… mais c'est amusant !
+67	La ville au-dessus des nuages
+68	Ça brûle, ça brûle !
+69	Prêt pour de nouvelles étincelles !
+70	Terminé
+71	Voilà ! Bravo.
+72	Oui, oui ? Je vous écoute.
+73	Encore un petit peu, puis on se repose.
+74	Suivant
+75	Je partage ma chaleur !
+76	Gardez l'appli ouverte. Vous pouvez arrêter et reprendre plus tard.
+77	Jusqu'aux nuages !
+78	Bonjour ! Le soleil est réveillé, et moi aussi.
+79	Bonjour ! Vous buvez déjà votre thé ?
+80	Bonsoir ! Passez une soirée douillette.
+81	Bonsoir ! Je me suis allumé rien que pour vous.
+82	Bon après-midi !
+83	La vallée des étoiles filantes
+84	Je tremble de joie !
+85	Vous pourrez la changer plus tard dans les réglages.
+86	Si vous êtes fatigué, fermez l'appli. Tout sera retenu.
+87	Encore un peu et tout sera rangé.
+88	Encore un peu et le prochain lieu va dégeler.
+89	Encore !
+90	Encore, encore, encore !
+91	Au maximum {0} fichiers à la fois
+92	Dehors c'est l'hiver, mais ici il fait bon.
+93	Faites un vœu !
+94	Chargement de la vidéo…
+95	Fermer
+96	Forêt gelée
+97	Utilisé à {0} %
+98	Il n'y a plus rien ici.
+99	Rien ici
+100	Ici, il fait chaud et tout est rangé.
+101	Comme c'est douillet. Merci.
+102	Super ! On continue ?
+103	En hiver, on a tant envie de chaleur. Je vais vous aider.
+104	Vous savez ce que j'aime ? Quand il fait chaud et qu'on est bien.
+105	Une étincelle dorée ! C'est très rare.
+106	Une étincelle dorée ! Déjà {0}.
+107	De temps en temps, il surgit au bord de l'écran et dit un mot gentil. Touchez-le pour qu'il se repose.
+108	Parfois, une seule belle photo suffit.
+109	Chaque photo en trop est comme un flocon de neige. On le fait fondre ?
+110	Chaque photo à sa place.
+111	Chaque tranche de 5 Go libérés dégèle l'un des huit lieux. Et Ogonek lui-même, sur l'écran d'accueil, peut être caressé : touchez-le et voyez ce qui se passe.
+112	Chaque pas compte.
+113	Comme le téléphone
+114	Que c'est bien d'être ensemble.
+115	Que de beaux souvenirs !
+116	Comment s'en servir
+117	Qu'il fait bon avec vous !
+118	Comme c'est bien que vous soyez venu !
+119	Quels souvenirs chaleureux !
+120	Une touche marque pour suppression ; un appui long ouvre en grand.
+121	Copies
+122	Corbeille
+123	La corbeille, ce n'est pas encore la suppression. Vous pouvez changer d'avis.
+124	La corbeille se remplit. Supprimez quand vous serez prêt.
+125	La corbeille attendra le temps qu'il faut.
+126	La corbeille est vide
+127	Corbeille du téléphone
+128	La corbeille du téléphone est vide
+129	La corbeille, ce n'est pas encore la suppression
+130	Corbeille, {0}
+131	Un petit guide en images
+132	Magnifique ! On continue.
+133	Je tourne !
+134	En grand
+135	Coucou !
+136	D'accord, je ne dérange plus. Vous pouvez me réactiver dans les réglages.
+137	Mer gelée
+138	La forêt s'est réveillée
+139	L'été ! Le meilleur moment pour de nouvelles photos.
+140	Que de soleil en été ! Presque autant que moi.
+141	Regardez les photos une par une
+142	Le superflu à la corbeille, l'utile à sa place.
+143	Attrapez la comète !
+144	Attrape, attrape !
+145	Vous êtes doué !
+146	Meilleure
+147	Meilleure, {0} à la corbeille
+148	La-la-la !
+149	Mo
+150	Phare
+151	Le phare brille de nouveau
+152	Le moulin tourne de nouveau
+153	Je ne suis pas là…
+154	Espace libéré ! Vous sentez la chaleur monter ?
+155	Mois
+156	Mois trié
+157	Le monde d'Ogonek
+158	J'adore ranger les photos avec vous.
+159	J'aime ça !
+160	J'ai chaud quand vous êtes là.
+161	Vous pouvez être fier !
+162	Pas besoin de tout faire d'un coup. Petit à petit.
+163	Je peux rester ici un petit moment ?
+164	La musique de la chaleur !
+165	Ça fait un moment qu'on range des photos. Une pause ?
+166	Le printemps est revenu sur la mer
+167	Rangeons, et il fera plus chaud
+168	L'aube se lève sur la vallée
+169	Touchez-moi !
+170	Touchez une photo, je vous la montre en grand.
+171	Touchez pour voir en grand
+172	Retour
+173	À quel point elles se ressemblent
+174	Réglages
+175	Commencer
+176	Commencer l'analyse
+177	Vous m'avez trouvé !
+178	Pas d'inquiétude, tout ce qui est marqué est dans la corbeille.
+179	Ne me lâchez pas !
+180	Ne plus venir
+181	Impossible de supprimer : {0}
+182	Pas de hâte. L'ordre aime le calme.
+183	Prenez votre temps, j'attends.
+184	Ne pas supprimer
+185	L'escalier vers le ciel
+186	Rien n'est supprimé sans votre « oui ».
+187	Déjà des photos du Nouvel An ? Gardez les meilleures !
+188	Nouvelle année, nouvelles photos. On leur fait de la place ?
+189	Pas encore de nouvelles photos. Ce qui est marqué attend dans la corbeille.
+190	Il fait déjà nuit… L'heure de dormir ?
+191	La nuit, je brille tout doucement.
+192	Câlins !
+193	Oh, une touche ! On joue ?
+194	Ogonek
+195	Ogonek passe vous voir
+196	Ogonek trouve les photos et vidéos en trop : copies, photos similaires, captures d'écran, vidéos lourdes. Tout est vérifié sur le téléphone ; les photos ne sont envoyées nulle part.
+197	Ogonek réchauffe son monde : lieu {0} sur {1}
+198	Ogonek. Touchez pour qu'il brille
+199	Ogonek. Touchez pour discuter
+200	Une seule fois sur le téléphone : ensuite ce sera rapide.
+201	Photos identiques
+202	Oh ! Vous m'avez trouvé ! Continuez à toucher : je sais lancer des étincelles.
+203	Aïe ! Ça chatouille !
+204	Oh, vous m'avez vu !
+205	Oh, encore !
+206	Oh, quelle photo ! Je la garderais aussi.
+207	Oups, je me suis assoupi. Et vous, vous travaillez !
+208	Aïe, aïe, j'ai surchauffé ! Laissez-moi refroidir…
+209	La fenêtre n'est pas apparue ? C'est un bug d'iOS. Fermez complètement Ogonek et rouvrez-le : les marques sont conservées. Si une fenêtre de suppression apparaît ensuite, elle concerne ces mêmes fichiers.
+210	Hop-là !
+211	Libérons de l'espace sur votre téléphone
+212	Libérez encore {0} sur le téléphone et ce lieu dégèlera
+213	Libérer de l'espace
+214	Je fais de la place pour du nouveau !
+215	Libéré {0} · {1}
+216	L'automne. Couvrez-vous bien, je vous éclaire.
+217	En automne, une tasse de thé, c'est si douillet.
+218	Garder
+219	Laisser dans la corbeille
+220	Tout garder
+221	Garder la meilleure de la série
+222	Garder →
+223	Il reste {0} sur {1}
+224	Arrêter
+225	J'ai refroidi. On continue ?
+226	Reposez-vous une heure
+227	Se reposer fait aussi partie du travail.
+228	En pause jusqu'à {0}
+229	Je vous dis un secret : la neige fond grâce aux bonnes actions.
+230	L'accès ne couvre qu'une partie des photos. Touchez ici et choisissez « Tout autoriser ». Si la fenêtre n'apparaît pas : Paramètres → Applications → Ogonek → Autorisations → « Photos et vidéos ».
+231	L'accès ne couvre qu'une partie des photos. Réglages → Apps → Ogonek → Photos → « Accès complet ».
+232	Ouvrir la corbeille
+233	Ouvrir la corbeille du téléphone
+234	Ouvrir les réglages
+235	Excellent travail ! Vous pouvez vous reposer.
+236	Annuler
+237	Annuler la dernière action
+238	Tout marquer
+239	Ce qui est marqué attend dans la corbeille.
+240	Ce qui est marqué attend dans la corbeille. En grille, on peut en choisir plusieurs à la fois.
+241	Marquée pour suppression
+242	Apparence
+243	Ouf, il fait déjà nuit… Aaaah.
+244	Une erreur ? Il y a un bouton « Annuler ».
+245	Votre doigt ne fatigue pas ?
+246	Changé d'avis ? Touchez la flèche verte et la photo revient. La suppression n'a lieu qu'après le bouton « Supprimer » et votre « oui » dans la fenêtre de l'iPhone. Pendant 30 jours encore, on peut la récupérer dans l'album « Supprimés récemment ».
+247	Changé d'avis ? Touchez la flèche verte et la photo revient. La suppression n'a lieu qu'après le bouton « Supprimer » et votre « oui » dans la fenêtre du téléphone. Pendant 30 jours encore, on peut la récupérer dans la corbeille du téléphone.
+248	Une pause ? Le bon moment pour ranger quelques photos.
+249	Pirouette !
+250	Par mois
+251	Caresser
+252	Je vous fais un clin d'œil !
+253	Astuce « comment glisser »
+254	Confirmez dans la fenêtre d'Android…
+255	Confirmez la suppression dans la fenêtre d'iOS…
+256	Sera affichée
+257	Afficher de nouveau
+258	Compris
+259	Buvez un peu d'eau. Je vous attends.
+260	C'est l'heure de s'étirer ! Étirez-vous avec moi.
+261	Ordre
+262	Téléphone rangé, tête légère.
+263	Photos similaires
+264	Photos similaires et copies
+265	Les photos similaires, je les trouve moi-même. Vous n'avez qu'à choisir la meilleure.
+266	Je chante pour vous !
+267	Bonjour ! Comment puis-je aider ?
+268	Bonjour ! Je suis Ogonek
+269	Bonjour ! Je suis chatouilleux… mais touchez quand même !
+270	Coucou, coucou !
+271	Mode d'essai
+272	Glissez le doigt sur la photo
+273	Analysées {0} sur {1}
+274	Analysées {0} sur {1}.
+275	Vérifié : seul ce qui était marqué a été supprimé
+276	L'analyse s'est interrompue : {0}
+277	L'appli va analyser toutes les photos une fois, sur le téléphone. Avec une grande galerie, cela prend du temps ; mieux vaut mettre le téléphone en charge.
+278	Continuer
+279	Continuer l'analyse
+280	Passer
+281	Ignorés {0} : illisibles. Ils restent à leur place.
+282	Analyser de nouveau
+283	Saut !
+284	Que votre téléphone ait de la place pour de nouvelles joies.
+285	Qu'elles restent : elles réchauffent.
+286	Atchoum ! Des étincelles dans le nez.
+287	Pshhh, la neige fond !
+288	Pshhh… Trop chaud !
+289	Pouf !
+290	Pouf, pouf, que c'est bon !
+291	Arc-en-ciel !
+292	Un, deux… et disparu !
+293	Réveiller
+294	Trié
+295	Trier une par une
+296	Autorisations → « Photos et vidéos » → accès à toutes les photos et vidéos
+297	Autoriser l'accès
+298	J'ai fait fondre les flocons !
+299	Bonne année ! Qu'elle soit chaleureuse.
+300	Avec vous, le monde devient plus chaud.
+301	Bonjour ! Bien dormi ?
+302	Joyeuses fêtes ! Je vous souhaite chaleur et merveilles.
+303	Un feu d'artifice en votre honneur !
+304	Gardons l'essentiel et laissons partir le reste.
+305	Les plus grandes d'abord
+306	Clair
+307	Aujourd'hui, vous m'avez touché {0} !
+308	Une belle journée pour ranger.
+309	Score du jour : {0}. Pas mal !
+310	Sept couleurs de chaleur !
+311	Des cœurs !
+312	Ogonek ne trouve que les séries de photos similaires et les copies identiques, et marque la meilleure. Une touche : la meilleure reste, les autres vont à la corbeille.
+313	Grille
+314	Dites encore quelque chose
+315	Les fêtes approchent ! Que le téléphone ait de la place pour de nouvelles photos.
+316	Aucune capture d'écran
+317	Captures d'écran
+318	Les captures s'accumulent sans qu'on s'en aperçoive. On regarde ?
+319	Les voir en grand, une par une
+320	Regardez ce que je sais faire !
+321	Regardez comme je brille !
+322	Regardez, un arc-en-ciel !
+323	Regardez, la neige fond déjà.
+324	Choisissez d'abord un mois
+325	Les plus récentes d'abord
+326	Les plus anciennes d'abord
+327	Les plus lourdes d'abord
+328	Les flocons sont jolis derrière la fenêtre, mais pas dans le téléphone.
+329	La boule de neige a fondu !
+330	Les photos RAW sont supprimées à part, à la prochaine touche.
+331	Retirer
+332	Merci ! La neige fond sous vos yeux.
+333	Merci, Ogonek
+334	Je dors, je dors… Oh, encore une touche !
+335	Je me suis caché !
+336	Village endormi
+337	Il fait plus chaud
+338	Vieux moulin
+339	Calcul des tailles…
+340	Continuez comme ça !
+341	Votre téléphone a maintenant autant d'espace qu'au printemps.
+342	Il fait bon, il fait bon !
+343	Enregistrements d'écran uniquement
+344	Uniquement sur votre téléphone
+345	Tra-la-la !
+346	Chut… Tout le monde dort. Faisons-le doucement.
+347	Toc, toc ! C'est moi, Ogonek.
+348	Vidéos lourdes
+349	Sombre
+350	Belle journée bien au chaud !
+351	Câlins tout chauds !
+352	Vous avez de très belles photos.
+353	Supprimé
+354	Supprimer {0}{1}
+355	Tout supprimer pour de bon
+356	Supprimer pour de bon {0}
+357	Ce qui est supprimé reste récupérable pendant 30 jours. Je veille.
+358	Ce qui est supprimé reste ici jusqu'à 30 jours, puis Android l'efface tout seul. L'espace est libéré tout de suite si vous supprimez pour de bon. Une touche sélectionne des fichiers à part.
+359	Déjà {0} ! Merci pour la chaleur !
+360	Il est tard. N'oubliez pas de vous reposer.
+361	Souriez ! Avec un sourire, tout est plus chaud.
+362	Hourra ! Tout est rangé !
+363	Hourra ! Il fait plus chaud.
+364	Hourraaa !
+365	Le matin, c'est bien pour les petites choses.
+366	Waouh !
+367	Ouah, que c'est rapide ! Un vrai pro.
+368	Les fichiers restent 30 jours dans la corbeille du téléphone et peuvent être récupérés. Pour libérer l'espace tout de suite, ouvrez « Corbeille du téléphone » sur l'écran d'accueil et supprimez pour de bon.
+369	Feu d'artifice !
+370	Tour de magie !
+371	Photo
+372	La photo est à sa place
+373	Les photos ne quittent pas le téléphone : tout y est vérifié. Rien n'est supprimé sans votre confirmation, et ce qui est supprimé reste récupérable 30 jours dans l'album « Supprimés récemment ».
+374	Les photos ne quittent pas le téléphone : tout y est vérifié. Rien n'est supprimé sans votre confirmation, et ce qui est supprimé reste récupérable 30 jours dans la corbeille du téléphone.
+375	Ouf ! Temps mort !
+376	Ouf, j'ai refroidi. C'est reparti !
+377	Ha-ha !
+378	Hé-hé !
+379	Hi-hi, vous m'avez trouvé !
+380	Hi-hi, ça chatouille !
+381	Hi-hi-hi !
+382	Hop !
+383	Bonne journée !
+384	Que les belles photos restent vivantes.
+385	Bon week-end !
+386	Vous avez une mine superbe !
+387	D'accord, je fais une sieste d'une heure. Appelez-moi au besoin !
+388	Je vous réchauffe les mains ?
+389	Propre, lumineux et chaud. Merci !
+390	Lecture de la galerie…
+391	Qu'est-ce que c'est ?
+392	Pour libérer l'espace tout de suite, ouvrez Photos → « Supprimés récemment » et videz l'album. Sinon, les fichiers y restent jusqu'à 30 jours.
+393	Guili-guili !
+394	C'est pour vous !
+395	Ce n'est pas encore la suppression : les photos attendent ici jusqu'à ce que vous touchiez « Supprimer » en bas.
+396	C'est notre secret.
+397	C'est juste un jeu pour le plaisir. Le monde d'Ogonek est gelé. Quand vous supprimez le superflu et libérez de l'espace, il fait plus chaud : chaque tranche de {0} dégèle un lieu.
+398	Cette photo est dans la corbeille ; elle sera supprimée quand vous toucherez « Supprimer ».
+399	Je vous dérange ? Je me fais tout petit.
+400	J'ai du mal à vous suivre !
+401	Je suis comme de la gelée !
+402	Je me souviens de ce que vous avez vu. On commence par le nouveau.
+403	Je vous éclaire pour mieux voir.
+404	Je m'allume !
+405	Je suis là, glissez tranquillement.
+406	Aujourd'hui, je suis particulièrement chaud.
+407	Je brille comme le soleil !
+408	Je brille !
+409	Moi aussi, je suis content de vous voir !
+410	Je passais juste voir comment vous allez.
+411	Je suis là ! Et maintenant là !
+412	Je suis là ! Qu'y a-t-il ?
+413	Je suis tout près. Appelez-moi au besoin.
+414	Langue
+415	presque identiques
+416	plus libre
+417	— ne pas supprimer, remettre en place. Touchez une photo pour la voir en grand.
+418	← À la corbeille
+419	← corbeille · garder →
+420	one={0} touche|other={0} touches
+421	one={0} fois|other={0} fois
+422	one={0} fichier|other={0} fichiers

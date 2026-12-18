@@ -1,0 +1,423 @@
+0	 Solo sul tuo telefono
+1	{0} · {1} el.
+2	{0} · {1} liberi su {2}
+3	{0} KB
+4	{0} byte
+5	{0} di {1}
+6	{0} di {1} · {2}
+7	Eccomi!
+8	Eh-eh-etciù!
+9	Oh, scintilline!
+10	Etciù!
+11	Non cancello mai niente senza il tuo «sì». Promesso.
+12	Senza data
+13	Brrr!
+14	Bum! Che bello!
+15	Il villaggio ha acceso le finestre
+16	Nel cestino: {0}{1}
+17	Nel cestino: si può recuperare
+18	Nel cestino
+19	Le lanterne tornano in cielo
+20	Il buon umore ti dona.
+21	La tua galleria è come un album pieno di storie.
+22	Rimetti {0} nella galleria
+23	Rimetti tutto nella galleria
+24	Recupera o elimina per sempre
+25	Primavera! Tutto si scioglie, anche noi.
+26	In primavera si ha voglia di leggerezza. Anche nel telefono.
+27	Tutto il mondo di Ogonek è riscaldato!
+28	Tutto il mondo è caldo
+29	La sera è fatta per coperte e cose tranquille.
+30	Zac!
+31	Evvi-i-i-va!
+32	Zac! E tutto in ordine.
+33	Pesando foto e video…
+34	Video
+35	I video possono pesare molto. Guarda in «Video pesanti».
+36	Vedo che questi momenti sono importanti per te.
+37	A sinistra nel cestino, a destra tieni. Se scorrere è scomodo, in basso ci sono pulsanti con il testo. Così funzionano «Tutte le foto di fila», «Per mesi» e «Screenshot».
+38	Sinistra, cestino; destra, tieni. Facilissimo!
+39	Berrei volentieri una tazza di cioccolata…
+40	Wow!
+41	Questo sì che è ordine! Mi sento già più caldo.
+42	Tutti gli screenshot sistemati
+43	Tutte le foto
+44	Tutte le foto di fila
+45	Tocchi in tutto: {0}. Li conto tutti!
+46	Liberato in tutto: {0}
+47	Andrà tutto bene.
+48	Tutto rivisto
+49	Tutto in ordine
+50	Ecco, sono di nuovo in forma!
+51	Sei un mago?
+52	Tu scorri, e io mi scaldo.
+53	Te la stai cavando benissimo.
+54	Scegli «Consenti accesso completo». Tutte le foto vengono elaborate sul telefono e non vengono inviate da nessuna parte. Niente viene eliminato senza la tua conferma.
+55	Scegli «Consenti tutto». Tutte le foto vengono elaborate sul telefono e non vengono inviate da nessuna parte. Niente viene eliminato senza la tua conferma.
+56	Scegli la lingua
+57	Più in alto, più in alto!
+58	Fine settimana! Nessuna fretta.
+59	GB
+60	La galleria è cambiata non solo per l'eliminazione. Guarda nel «Cestino del telefono».
+61	La galleria è cambiata non solo per l'eliminazione. Guarda in «Eliminati di recente».
+62	Dove sono? Trovami!
+63	Da qualche parte si sta sciogliendo un altro luogo. Lo senti?
+64	Anche i tuoi occhi hanno bisogno di riposo. Buonanotte!
+65	Occhi stanchi? Guarda fuori dalla finestra per un minuto.
+66	Mi gira la testa… ma è divertente!
+67	Città sopra le nuvole
+68	Scotta, scotta!
+69	Pronto per nuove scintille!
+70	Fatto
+71	Fatto! Bravo.
+72	Sì, sì? Ti ascolto.
+73	Ancora un pochino, poi ci riposiamo.
+74	Avanti
+75	Condivido il mio calore!
+76	Tieni l'app aperta. Puoi fermarti e riprendere più tardi.
+77	Fino alle nuvole!
+78	Buongiorno! Il sole si è già svegliato, e anch'io.
+79	Buongiorno! Stai già bevendo il tè?
+80	Buonasera! Ti auguro una serata accogliente.
+81	Buonasera! Mi sono acceso solo per te.
+82	Buon pomeriggio!
+83	Valle delle stelle cadenti
+84	Tremo di gioia!
+85	Puoi cambiarla dopo nelle impostazioni.
+86	Se sei stanco, chiudi l'app. Tutto verrà ricordato.
+87	Ancora un po' e tutto sarà in ordine.
+88	Ancora un po' e il prossimo luogo si scioglierà.
+89	Ancora!
+90	Ancora, ancora, ancora!
+91	Al massimo {0} file alla volta
+92	Fuori è inverno, ma qui fa caldo.
+93	Esprimi un desiderio!
+94	Caricamento del video…
+95	Chiudi
+96	Bosco ghiacciato
+97	Occupato {0}%
+98	Qui non è rimasto niente.
+99	Qui non c'è niente
+100	Qui è caldo e in ordine.
+101	Che accogliente. Grazie.
+102	Ottimo! Continuiamo?
+103	D'inverno si desidera tanto calore. Ti aiuto io.
+104	Sai cosa adoro? Quando fa caldo e si sta bene.
+105	Una scintilla d'oro! Succede molto raramente.
+106	Una scintilla d'oro! Già {0}.
+107	Ogni tanto spunta dal bordo dello schermo e dice qualcosa di gentile. Toccalo perché si riposi.
+108	A volte basta una bella foto.
+109	Ogni foto di troppo è come un fiocco di neve. Lo sciogliamo?
+110	Ogni foto al suo posto.
+111	Ogni 5 GB liberati sciolgono uno degli otto luoghi. E lo stesso Ogonek, nella schermata principale, si può accarezzare: tocca e guarda cosa succede.
+112	Ogni passo conta.
+113	Come il telefono
+114	Che bello essere insieme.
+115	Quanti bei ricordi!
+116	Come si usa
+117	Che caldo con te!
+118	Che bello che sei venuto!
+119	Che ricordi caldi!
+120	Un tocco segna da eliminare; tenendo premuto si apre in grande.
+121	Copie
+122	Cestino
+123	Il cestino non è ancora eliminare. Puoi cambiare idea.
+124	Il cestino si riempie. Elimina quando sei pronto.
+125	Il cestino aspetterà quanto serve.
+126	Il cestino è vuoto
+127	Cestino del telefono
+128	Il cestino del telefono è vuoto
+129	Il cestino non è ancora eliminare
+130	Cestino, {0}
+131	Una breve guida con immagini
+132	Bellissimo! Andiamo avanti.
+133	Giro su me stesso!
+134	In grande
+135	Cucù!
+136	Va bene, non disturbo. Puoi riattivarmi nelle impostazioni.
+137	Mare ghiacciato
+138	Il bosco si è risvegliato
+139	Estate! Il momento migliore per nuove foto.
+140	Quanto sole d'estate! Quasi come me.
+141	Guarda le foto una alla volta
+142	Il superfluo nel cestino, l'utile al suo posto.
+143	Prendi la cometa!
+144	Prendila, prendila!
+145	Sei bravissimo!
+146	Migliore
+147	Migliore, {0} nel cestino
+148	La-la-la!
+149	MB
+150	Faro
+151	Il faro brilla di nuovo
+152	Il mulino gira di nuovo
+153	Non ci sono…
+154	Spazio liberato! Senti come si scalda?
+155	Mese
+156	Mese rivisto
+157	Il mondo di Ogonek
+158	Adoro mettere in ordine le foto con te.
+159	Mi piace!
+160	Sento caldo quando sei vicino.
+161	Puoi esserne fiero!
+162	Non serve tutto in una volta. Un po' alla volta.
+163	Posso restare qui un pochino?
+164	La musica del calore!
+165	Sistemiamo foto da un bel po'. Una pausa?
+166	La primavera è tornata sul mare
+167	Mettiamo in ordine e farà più caldo
+168	L'alba sulla valle
+169	Toccami!
+170	Tocca una foto e te la mostro in grande.
+171	Tocca per vedere in grande
+172	Indietro
+173	Quanto devono somigliarsi
+174	Impostazioni
+175	Inizia
+176	Inizia l'analisi
+177	Mi hai trovato!
+178	Tranquillo, tutto ciò che è segnato è nel cestino.
+179	Non lasciarmi!
+180	Non venire più
+181	Impossibile eliminare: {0}
+182	Niente fretta. L'ordine ama la calma.
+183	Fai con calma, io aspetto.
+184	Non eliminare
+185	Scala verso il cielo
+186	Niente viene eliminato senza il tuo «sì».
+187	Hai già foto di Capodanno? Tieni le migliori!
+188	Anno nuovo, foto nuove. Facciamo spazio?
+189	Ancora nessuna foto nuova. Ciò che è segnato aspetta nel cestino.
+190	È già notte… Ora di dormire?
+191	Di notte brillo piano piano.
+192	Abbracci!
+193	Oh, un tocco! Giochiamo?
+194	Ogonek
+195	Ogonek viene a trovarti
+196	Ogonek trova foto e video di troppo: copie, foto simili, screenshot, video pesanti. Tutto viene controllato sul telefono stesso; le foto non vengono inviate da nessuna parte.
+197	Ogonek scalda il suo mondo: luogo {0} di {1}
+198	Ogonek. Tocca perché brilli
+199	Ogonek. Tocca per parlare
+200	Solo una volta sul telefono: poi sarà veloce.
+201	Foto identiche
+202	Oh! Mi hai trovato! Continua a toccare: so sprizzare scintille.
+203	Ahi! Solletico!
+204	Oh, mi hai visto!
+205	Oh, di nuovo!
+206	Oh, che foto! La terrei anch'io.
+207	Ops, mi sono appisolato. E tu qui a lavorare!
+208	Ahi, ahi, mi sono surriscaldato! Fammi raffreddare…
+209	La finestra non è apparsa? È un errore di iOS. Chiudi del tutto Ogonek e riaprilo: i segni sono salvati. Se poi compare una finestra di eliminazione, riguarda proprio questi file.
+210	Op-là!
+211	Liberiamo spazio sul tuo telefono
+212	Libera ancora {0} sul telefono e questo luogo si scioglierà
+213	Libera spazio
+214	Faccio spazio al nuovo!
+215	Liberato {0} · {1}
+216	Autunno. Copriti bene, ti faccio luce io.
+217	In autunno una tazza di tè è così accogliente.
+218	Tieni
+219	Lascia nel cestino
+220	Tieni tutte
+221	Tieni la migliore della serie
+222	Tieni →
+223	Restano {0} di {1}
+224	Ferma
+225	Mi sono raffreddato. Continuiamo?
+226	Riposa un'ora
+227	Anche riposare fa parte del lavoro.
+228	Riposo fino alle {0}
+229	Ti dico un segreto: la neve si scioglie con le buone azioni.
+230	L'accesso è solo a una parte delle foto. Tocca qui e scegli «Consenti tutto». Se la finestra non compare: Impostazioni → App → Ogonek → Autorizzazioni → «Foto e video».
+231	L'accesso è solo a una parte delle foto. Impostazioni → App → Ogonek → Foto → «Accesso completo».
+232	Apri il cestino
+233	Apri il cestino del telefono
+234	Apri impostazioni
+235	Ottimo lavoro! Puoi riposarti.
+236	Annulla
+237	Annulla l'ultima
+238	Segna tutto
+239	Ciò che è segnato aspetta nel cestino.
+240	Ciò che è segnato aspetta nel cestino. Nella griglia puoi sceglierne molte insieme.
+241	Segnata da eliminare
+242	Aspetto
+243	Uff, è già notte… Aaaah.
+244	Sbagliato? C'è il pulsante «Annulla».
+245	Il dito non si stanca?
+246	Hai cambiato idea? Tocca la freccia verde e la foto torna. Si elimina solo dopo il pulsante «Elimina» e il tuo «sì» nella finestra dell'iPhone. Per altri 30 giorni si può recuperare dall'album «Eliminati di recente».
+247	Hai cambiato idea? Tocca la freccia verde e la foto torna. Si elimina solo dopo il pulsante «Elimina» e il tuo «sì» nella finestra del telefono. Per altri 30 giorni si può recuperare dal cestino del telefono.
+248	Una pausa? Buon momento per sistemare un paio di foto.
+249	Piroetta!
+250	Per mesi
+251	Accarezza
+252	Ti faccio l'occhiolino!
+253	Suggerimento «come scorrere»
+254	Conferma nella finestra di Android…
+255	Conferma l'eliminazione nella finestra di iOS…
+256	Verrà mostrato
+257	Mostra di nuovo
+258	Capito
+259	Bevi un po' d'acqua. Ti aspetto.
+260	È ora di stiracchiarsi! Stiracchiati con me.
+261	Ordine
+262	Telefono in ordine, testa in ordine.
+263	Foto simili
+264	Foto simili e copie
+265	Le foto simili le trovo io. Tu scegli solo la migliore.
+266	Canto per te!
+267	Ciao! Come posso aiutarti?
+268	Ciao! Sono Ogonek
+269	Ciao! Soffro il solletico… ma tocca pure!
+270	Ciao, ciao!
+271	Modalità di prova
+272	Scorri il dito sulla foto
+273	Analizzate {0} di {1}
+274	Analizzate {0} di {1}.
+275	Verificato: eliminato solo ciò che era segnato
+276	L'analisi si è interrotta: {0}
+277	L'app analizzerà tutte le foto una volta, sul telefono stesso. Con una galleria grande ci vuole un po'; meglio mettere il telefono in carica.
+278	Continua
+279	Continua l'analisi
+280	Salta
+281	Saltati {0}: illeggibili. Restano dove sono.
+282	Analizza di nuovo
+283	Salto!
+284	Che il tuo telefono abbia spazio per nuove gioie.
+285	Che restino: scaldano.
+286	Etciù! Mi sono entrate scintille nel naso.
+287	Pshhh, la neve si scioglie!
+288	Pshhh… Troppo caldo!
+289	Puf!
+290	Puf, puf, che bello!
+291	Arcobaleno!
+292	Uno, due… e sparito!
+293	Sveglia
+294	Rivisto
+295	Rivedi una alla volta
+296	Autorizzazioni → «Foto e video» → accesso a tutte le foto e i video
+297	Consenti accesso
+298	Ho sciolto i fiocchi di neve!
+299	Buon anno! Che sia caldo.
+300	Con te il mondo diventa più caldo.
+301	Buongiorno! Come hai dormito?
+302	Buone feste! Ti auguro calore e meraviglie.
+303	Fuochi d'artificio in tuo onore!
+304	Teniamo ciò che conta e lasciamo andare il resto.
+305	Prima le più grandi
+306	Chiaro
+307	Oggi mi hai toccato {0}!
+308	Una bella giornata per mettere in ordine.
+309	Punteggio di oggi: {0}. Niente male!
+310	Sette colori di calore!
+311	Cuori!
+312	Ogonek trova solo serie di foto simili e copie identiche, e segna la migliore. Un tocco: la migliore resta, le altre vanno nel cestino.
+313	Griglia
+314	Dimmi ancora qualcosa
+315	Arrivano le feste! Che il telefono abbia spazio per nuove foto.
+316	Nessuno screenshot
+317	Screenshot
+318	Gli screenshot si accumulano senza che ce ne accorgiamo. Diamo un'occhiata?
+319	Vederli in grande, uno alla volta
+320	Guarda cosa so fare!
+321	Guarda come so brillare!
+322	Guarda, un arcobaleno!
+323	Guarda, la neve si sta già sciogliendo.
+324	Prima scegli un mese
+325	Prima le più recenti
+326	Prima le più vecchie
+327	Prima le più pesanti
+328	I fiocchi di neve sono belli dietro la finestra, ma non nel telefono.
+329	La palla di neve si è sciolta!
+330	Le foto RAW si eliminano a parte, al tocco successivo.
+331	Togli
+332	Grazie! La neve si scioglie sotto i tuoi occhi.
+333	Grazie, Ogonek
+334	Dormo, dormo… Oh, un altro tocco!
+335	Mi sono nascosto!
+336	Villaggio addormentato
+337	Fa più caldo
+338	Vecchio mulino
+339	Calcolo delle dimensioni…
+340	Continua così!
+341	Ora il tuo telefono ha tanto spazio quanto in primavera.
+342	Che calduccio, che calduccio!
+343	Solo registrazioni dello schermo
+344	Solo sul tuo telefono
+345	Tra-la-la!
+346	Ssst… Dormono tutti. Facciamo piano.
+347	Toc, toc! Sono io, Ogonek.
+348	Video pesanti
+349	Scuro
+350	Buona giornata al caldo!
+351	Abbracci caldi!
+352	Hai delle foto bellissime.
+353	Eliminato
+354	Elimina {0}{1}
+355	Elimina tutto per sempre
+356	Elimina per sempre {0}
+357	Ciò che è eliminato si può recuperare per altri 30 giorni. Io controllo.
+358	Ciò che è eliminato resta qui fino a 30 giorni, poi Android lo toglie da solo. Lo spazio si libera subito se elimini per sempre. Un tocco seleziona singoli file.
+359	Già {0}! Grazie per il calore!
+360	È tardi ormai. Non dimenticare di riposare.
+361	Sorridi! Con un sorriso tutto è più caldo.
+362	Evviva! Tutto in ordine!
+363	Evviva! Fa più caldo.
+364	Evvivaaa!
+365	Il mattino è buono per le piccole cose.
+366	Wow!
+367	Wow, che velocità! Un vero maestro.
+368	I file restano 30 giorni nel cestino del telefono e si possono recuperare. Per liberare spazio subito, apri «Cestino del telefono» nella schermata principale ed elimina per sempre.
+369	Fuochi d'artificio!
+370	Un trucco di magia!
+371	Foto
+372	La foto è al suo posto
+373	Le foto non lasciano il telefono: tutto viene controllato lì. Niente viene eliminato senza la tua conferma, e ciò che è eliminato si può recuperare per altri 30 giorni dall'album «Eliminati di recente».
+374	Le foto non lasciano il telefono: tutto viene controllato lì. Niente viene eliminato senza la tua conferma, e ciò che è eliminato si può recuperare per altri 30 giorni dal cestino del telefono.
+375	Uff! Pausa!
+376	Uff, mi sono raffreddato. Avanti!
+377	Ah-ah!
+378	Eh-eh!
+379	Ih-ih, mi hai trovato!
+380	Ih-ih, solletico!
+381	Ih-ih-ih!
+382	Op!
+383	Buona giornata!
+384	Che le belle foto continuino a vivere.
+385	Buon fine settimana!
+386	Hai un aspetto magnifico!
+387	Va bene, faccio un pisolino di un'ora. Chiamami se serve!
+388	Vuoi che ti scaldi le mani?
+389	Pulito, luminoso e caldo. Grazie!
+390	Lettura della galleria…
+391	Cos'è?
+392	Per liberare spazio subito, apri Foto → «Eliminati di recente» e svuota l'album. Altrimenti i file restano lì fino a 30 giorni.
+393	Solletico, solletico!
+394	Questo è per te!
+395	Non è ancora eliminare: le foto aspettano qui finché non tocchi «Elimina» in basso.
+396	È il nostro segreto.
+397	È solo un gioco per divertirsi. Il mondo di Ogonek si è ghiacciato. Quando elimini ciò che non serve e liberi spazio, fa più caldo: ogni {0} scioglie un luogo.
+398	Questa foto è nel cestino e verrà eliminata quando tocchi «Elimina».
+399	Ti disturbo? Sto zitto zitto.
+400	Faccio fatica a starti dietro!
+401	Sono come una gelatina!
+402	Ricordo cosa hai già visto. Iniziamo dal nuovo.
+403	Ti faccio luce per vedere meglio.
+404	Mi accendo!
+405	Sono qui, scorri con calma.
+406	Oggi sono particolarmente caldo.
+407	Brillo come il sole!
+408	Sto brillando!
+409	Anch'io sono felice di vederti!
+410	Passavo solo a vedere come stai.
+411	Sono qui! E ora qui!
+412	Sono qui! Che c'è?
+413	Sono qui vicino. Chiamami se serve.
+414	Lingua
+415	quasi uguali
+416	più libero
+417	— non eliminare, rimettere al suo posto. Tocca una foto per vederla in grande.
+418	← Nel cestino
+419	← cestino · tieni →
+420	one={0} tocco|other={0} tocchi
+421	one={0} volta|other={0} volte
+422	one={0} file|other={0} file

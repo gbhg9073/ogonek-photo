@@ -79,11 +79,11 @@ final class Buddy: ObservableObject {
     func sleepHour() {
         sleepUntil = Date().addingTimeInterval(3600)
         defaults.set(sleepUntil.timeIntervalSince1970, forKey: "buddySleep")
-        say("Хорошо, посплю часок. Зовите, если что!", .sleepy, force: true, ignoreSleep: true)
+        say(t("Хорошо, посплю часок. Зовите, если что!"), .sleepy, force: true, ignoreSleep: true)
     }
 
     func turnOff() {
-        say("Ладно, не буду мешать. Включить меня можно в настройках.", .sleepy, force: true, ignoreSleep: true)
+        say(t("Ладно, не буду мешать. Включить меня можно в настройках."), .sleepy, force: true, ignoreSleep: true)
         enabled = false
         defaults.set(false, forKey: "buddyOn")
     }
@@ -194,7 +194,7 @@ final class Buddy: ObservableObject {
         recent.append(text)
         if recent.count > 40 { recent.removeFirst(recent.count - 40) }
         defaults.set(recent.joined(separator: "\n"), forKey: "buddyRecent")
-        return text
+        return t(text)
     }
 }
 
@@ -490,7 +490,7 @@ private struct VisitView: View {
                         .contentShape(Circle())
                         .onTapGesture { buddy.tapped() }
                         .accessibilityElement()
-                        .accessibilityLabel("Огонёк. Нажмите, чтобы поговорить")
+                        .accessibilityLabel(t("Огонёк. Нажмите, чтобы поговорить"))
                         .accessibilityAddTraits(.isButton)
                         .accessibilityAction { buddy.tapped() }
                         .accessibilityIdentifier("buddy")
@@ -510,12 +510,12 @@ private struct VisitView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(visit.text ?? "").font(.og(.body)).fixedSize(horizontal: false, vertical: true)
                 if buddy.menu {
-                    Button("Скажи ещё что-нибудь") { buddy.another() }
+                    Button(t("Скажи ещё что-нибудь")) { buddy.another() }
                         .font(.og(.subheadline, .medium)).padding(.top, 8)
-                    Button("Отдохни часок") { buddy.sleepHour() }
+                    Button(t("Отдохни часок")) { buddy.sleepHour() }
                         .font(.og(.subheadline, .medium)).padding(.top, 8)
                         .accessibilityIdentifier("buddySleep")
-                    Button("Не показывайся больше") { buddy.turnOff() }
+                    Button(t("Не показывайся больше")) { buddy.turnOff() }
                         .font(.og(.subheadline)).foregroundStyle(.secondary).padding(.top, 8)
                         .accessibilityIdentifier("buddyOff")
                 }

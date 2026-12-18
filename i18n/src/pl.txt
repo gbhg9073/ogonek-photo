@@ -1,0 +1,423 @@
+0	 Tylko w twoim telefonie
+1	{0} · {1} szt.
+2	{0} · {1} wolne z {2}
+3	{0} KB
+4	{0} B
+5	{0} z {1}
+6	{0} z {1} · {2}
+7	Jestem!
+8	A-a-apsik!
+9	Ojej, iskierki!
+10	Apsik!
+11	Nigdy niczego nie usuwam bez twojego „tak”. Obiecuję.
+12	Bez daty
+13	Brrr!
+14	Bum! Jak pięknie!
+15	Wioska zapaliła światła w oknach
+16	W koszu: {0}{1}
+17	W koszu: można przywrócić
+18	Do kosza
+19	Lampiony wracają na niebo
+20	Do twarzy ci z dobrym humorem.
+21	Twoja galeria jest jak album pełen historii.
+22	Przywróć {0} do galerii
+23	Przywróć wszystko do galerii
+24	Przywróć lub usuń na zawsze
+25	Wiosna! Wszystko taje, my też.
+26	Wiosną chce się lekkości. W telefonie też.
+27	Cały świat Ogonka jest ogrzany!
+28	Cały świat jest ciepły
+29	Wieczór jest na koce i spokojne sprawy.
+30	Ciach!
+31	Juhu-u-u!
+32	Ciach! I wszystko posprzątane.
+33	Ważę zdjęcia i filmy…
+34	Film
+35	Filmy mogą dużo ważyć. Zajrzyj do „Ciężkich filmów”.
+36	Widzę, że te chwile są dla ciebie ważne.
+37	W lewo — do kosza, w prawo — zostaw. Jeśli przesuwanie jest niewygodne, na dole są przyciski z napisami. Tak działają „Wszystkie zdjęcia po kolei”, „Według miesięcy” i „Zrzuty ekranu”.
+38	W lewo — kosz, w prawo — zostaw. Bardzo proste!
+39	Napiłbym się kubka kakao…
+40	Ojej!
+41	To się nazywa porządek! Już mi cieplej.
+42	Wszystkie zrzuty przejrzane
+43	Wszystkie zdjęcia
+44	Wszystkie zdjęcia po kolei
+45	Wszystkich dotknięć: {0}. Liczę każde!
+46	Łącznie zwolniono: {0}
+47	Wszystko będzie dobrze.
+48	Wszystko przejrzane
+49	Wszystko posprzątane
+50	No, znowu jestem w formie!
+51	Umiesz czarować?
+52	Ty przesuwasz, a mnie robi się ciepło.
+53	Świetnie ci idzie.
+54	Wybierz „Zezwól na pełny dostęp”. Wszystkie zdjęcia są przetwarzane w telefonie i nigdzie nie są wysyłane. Nic nie zostanie usunięte bez twojego potwierdzenia.
+55	Wybierz „Zezwalaj na wszystkie”. Wszystkie zdjęcia są przetwarzane w telefonie i nigdzie nie są wysyłane. Nic nie zostanie usunięte bez twojego potwierdzenia.
+56	Wybierz język
+57	Wyżej, wyżej!
+58	Weekend! Bez pośpiechu.
+59	GB
+60	Galeria zmieniła się nie tylko przez usuwanie. Zajrzyj do „Kosza telefonu”.
+61	Galeria zmieniła się nie tylko przez usuwanie. Zajrzyj do „Ostatnio usuniętych”.
+62	Gdzie jestem? Znajdź mnie!
+63	Gdzieś właśnie taje kolejne miejsce. Czujesz?
+64	Twoje oczy też potrzebują odpoczynku. Dobranoc!
+65	Zmęczone oczy? Popatrz minutę przez okno.
+66	Kręci mi się w głowie… ale to fajne!
+67	Miasto nad chmurami
+68	Parzy, parzy!
+69	Gotowy na nowe iskry!
+70	Gotowe
+71	Gotowe! Brawo.
+72	Tak, tak? Słucham.
+73	Jeszcze troszkę, a potem odpoczniemy.
+74	Dalej
+75	Dzielę się ciepłem!
+76	Nie zamykaj aplikacji. Możesz przerwać i dokończyć później.
+77	Aż do chmur!
+78	Dzień dobry! Słońce już wstało, ja też.
+79	Dzień dobry! Pijesz już herbatę?
+80	Dobry wieczór! Przytulnego wieczoru.
+81	Dobry wieczór! Zapaliłem się specjalnie dla ciebie.
+82	Dzień dobry!
+83	Dolina spadających gwiazd
+84	Drżę z radości!
+85	Można go potem zmienić w ustawieniach.
+86	Jak się zmęczysz, zamknij aplikację. Wszystko zostanie zapamiętane.
+87	Jeszcze trochę i wszystko będzie posprzątane.
+88	Jeszcze trochę i następne miejsce odtaje.
+89	Jeszcze raz!
+90	Jeszcze, jeszcze, jeszcze!
+91	Usuwam najwyżej {0} plików naraz
+92	Na dworze zima, a tu ciepło.
+93	Pomyśl życzenie!
+94	Ładuję film…
+95	Zamknij
+96	Zamarznięty las
+97	Zajęte {0}%
+98	Nic tu już nie zostało.
+99	Nic tu nie ma
+100	Tu jest ciepło i porządnie.
+101	Jak przytulnie. Dziękuję.
+102	Super! Działamy dalej?
+103	Zimą tak bardzo chce się ciepła. Pomogę ci.
+104	Wiesz, co uwielbiam? Kiedy jest ciepło i przytulnie.
+105	Złota iskra! Zdarza się bardzo rzadko.
+106	Złota iskra! To już {0}.
+107	Od czasu do czasu wygląda zza krawędzi ekranu i mówi coś miłego. Dotknij go, a pójdzie odpocząć.
+108	Czasem wystarczy jedno dobre zdjęcie.
+109	Każde zbędne zdjęcie jest jak płatek śniegu. Roztopimy go?
+110	Każde zdjęcie na swoim miejscu.
+111	Każde zwolnione 5 GB rozmraża jedno z ośmiu miejsc. A samego Ogonka na ekranie głównym można pogłaskać: dotknij i zobacz, co się stanie.
+112	Każdy krok się liczy.
+113	Jak w telefonie
+114	Jak dobrze, że jesteśmy razem.
+115	Ile dobrych wspomnień!
+116	Jak korzystać
+117	Jak ciepło z tobą!
+118	Jak dobrze, że jesteś!
+119	Jakie ciepłe wspomnienia!
+120	Dotknięcie zaznacza do usunięcia, przytrzymanie otwiera w dużym rozmiarze.
+121	Kopie
+122	Kosz
+123	Kosz to jeszcze nie usuwanie. Możesz zmienić zdanie.
+124	Kosz się zapełnia. Usuń, kiedy zechcesz.
+125	Kosz poczeka, ile trzeba.
+126	Kosz jest pusty
+127	Kosz telefonu
+128	Kosz telefonu jest pusty
+129	Kosz to jeszcze nie usuwanie
+130	Kosz, {0}
+131	Krótka instrukcja z obrazkami
+132	Pięknie! Idziemy dalej.
+133	Kręcę się!
+134	W dużym rozmiarze
+135	A kuku!
+136	Dobrze, nie będę przeszkadzać. Można mnie znowu włączyć w ustawieniach.
+137	Zamarznięte morze
+138	Las się obudził
+139	Lato! Najlepszy czas na nowe zdjęcia.
+140	Ile słońca latem! Prawie jak ja.
+141	Przeglądaj zdjęcia po jednym
+142	Co zbędne — do kosza, co potrzebne — na miejsce.
+143	Złap kometę!
+144	Łap, łap!
+145	Świetnie ci to wychodzi!
+146	Najlepsze
+147	Najlepsze, {0} do kosza
+148	La-la-la!
+149	MB
+150	Latarnia morska
+151	Latarnia znowu świeci
+152	Młyn znowu się kręci
+153	Nie ma mnie…
+154	Miejsce zwolnione! Czujesz, jak robi się cieplej?
+155	Miesiąc
+156	Miesiąc przejrzany
+157	Świat Ogonka
+158	Uwielbiam porządkować z tobą zdjęcia.
+159	Podoba mi się!
+160	Robi mi się ciepło, kiedy jesteś obok.
+161	Jest z czego być dumnym!
+162	Nie trzeba wszystkiego naraz. Po troszeczku.
+163	Mogę tu chwilkę posiedzieć?
+164	Muzyka ciepła!
+165	Długo już porządkujemy zdjęcia. Przerwa?
+166	Wiosna wróciła nad morze
+167	Posprzątajmy, a zrobi się cieplej
+168	Świt nad doliną
+169	Dotknij mnie!
+170	Dotknij zdjęcia, a pokażę je w dużym rozmiarze.
+171	Dotknij, by obejrzeć w dużym rozmiarze
+172	Wstecz
+173	Jak bardzo mają być podobne
+174	Ustawienia
+175	Zaczynamy
+176	Zacznij sprawdzanie
+177	Ha, przyłapany!
+178	Spokojnie, wszystko zaznaczone leży w koszu.
+179	Nie puszczaj mnie!
+180	Już nie przychodź
+181	Nie udało się usunąć: {0}
+182	Bez pośpiechu. Porządek lubi spokój.
+183	Nie śpiesz się, poczekam.
+184	Nie usuwaj
+185	Schody do nieba
+186	Nic nie zostanie usunięte bez twojego „tak”.
+187	Masz już noworoczne zdjęcia? Zostaw najlepsze!
+188	Nowy rok, nowe zdjęcia. Zrobimy im miejsce?
+189	Nowych zdjęć jeszcze nie ma. Zaznaczone czekają w koszu.
+190	Już noc… Pora spać?
+191	Nocą świecę cichutko.
+192	Przytulas!
+193	O, dotknięcie! Pobawimy się?
+194	Ogonek
+195	Ogonek przychodzi w odwiedziny
+196	Ogonek znajduje zbędne zdjęcia i filmy: kopie, podobne ujęcia, zrzuty ekranu, ciężkie filmy. Wszystko jest sprawdzane w samym telefonie, zdjęcia nigdzie nie są wysyłane.
+197	Ogonek ogrzewa swój świat: miejsce {0} z {1}
+198	Ogonek. Dotknij, by zaświecił
+199	Ogonek. Dotknij, by porozmawiać
+200	Tylko raz w telefonie — potem pójdzie szybko.
+201	Identyczne zdjęcia
+202	Och! Mam cię! Dotykaj dalej — umiem sypać iskrami.
+203	Aj! Łaskocze!
+204	Och, widzisz mnie!
+205	Ojej, znowu!
+206	Och, co za zdjęcie! Też bym je zatrzymał.
+207	Ups, zdrzemnąłem się. A tu praca wre!
+208	Aj, aj, przegrzałem się! Daj mi ostygnąć…
+209	Okno się nie pojawiło? To błąd iOS. Zamknij Ogonka całkowicie i otwórz ponownie — zaznaczenia są zapisane. Jeśli potem pojawi się okno usuwania, dotyczy tych samych plików.
+210	Hop-siup!
+211	Zwolnijmy miejsce w twoim telefonie
+212	Zwolnij jeszcze {0}, a to miejsce odtaje
+213	Zwolnij miejsce
+214	Robię miejsce na nowe!
+215	Zwolniono {0} · {1}
+216	Jesień. Ubierz się ciepło, a ja poświecę.
+217	Jesienią kubek herbaty jest taki przytulny.
+218	Zostaw
+219	Zostaw w koszu
+220	Zostaw wszystkie
+221	Zostaw najlepsze z serii
+222	Zostaw →
+223	Zostało {0} z {1}
+224	Zatrzymaj
+225	Ostygłem. Działamy dalej?
+226	Odpocznij godzinę
+227	Odpoczynek to też część pracy.
+228	Odpoczywam do {0}
+229	Zdradzę ci sekret: śnieg topnieje od dobrych uczynków.
+230	Dostęp tylko do części zdjęć. Dotknij tutaj i wybierz „Zezwalaj na wszystkie”. Jeśli okno się nie pojawi: Ustawienia → Aplikacje → Ogonek → Uprawnienia → „Zdjęcia i filmy”.
+231	Dostęp tylko do części zdjęć. Ustawienia → Aplikacje → Ogonek → Zdjęcia → „Pełny dostęp”.
+232	Otwórz kosz
+233	Otwórz kosz telefonu
+234	Otwórz ustawienia
+235	Świetna robota! Możesz odpocząć.
+236	Cofnij
+237	Cofnij ostatnie
+238	Zaznacz wszystko
+239	Zaznaczone czekają w koszu.
+240	Zaznaczone czekają w koszu. W siatce można wybrać wiele naraz.
+241	Zaznaczone do usunięcia
+242	Wygląd
+243	Uff, już noc… Aaaach.
+244	Pomyłka? Jest przycisk „Cofnij”.
+245	Palec się nie męczy?
+246	Zmiana zdania? Dotknij zielonej strzałki, a zdjęcie wróci. Usunięcie następuje dopiero po przycisku „Usuń” i twoim „tak” w oknie iPhone’a. Przez kolejne 30 dni można je przywrócić z albumu „Ostatnio usunięte”.
+247	Zmiana zdania? Dotknij zielonej strzałki, a zdjęcie wróci. Usunięcie następuje dopiero po przycisku „Usuń” i twoim „tak” w oknie telefonu. Przez kolejne 30 dni można je przywrócić z kosza telefonu.
+248	Przerwa? Dobry moment, by uporządkować parę zdjęć.
+249	Piruet!
+250	Według miesięcy
+251	Pogłaszcz
+252	Puszczam do ciebie oko!
+253	Podpowiedź „jak przesuwać”
+254	Potwierdź w oknie Androida…
+255	Potwierdź usunięcie w oknie iOS…
+256	Będzie pokazana
+257	Pokaż ponownie
+258	Rozumiem
+259	Napij się wody. Poczekam.
+260	Czas się przeciągnąć! Przeciągnij się ze mną.
+261	Kolejność
+262	Porządek w telefonie, porządek w głowie.
+263	Podobne zdjęcia
+264	Podobne zdjęcia i kopie
+265	Podobne zdjęcia znajdę sam. Ty tylko wybierasz najlepsze.
+266	Śpiewam dla ciebie!
+267	Cześć! W czym pomóc?
+268	Cześć! Jestem Ogonek
+269	Cześć! Mam łaskotki… ale dotykaj!
+270	Cześć, cześć!
+271	Tryb próbny
+272	Przesuń palcem po zdjęciu
+273	Sprawdzono {0} z {1}
+274	Sprawdzono {0} z {1}.
+275	Sprawdzone: usunięto tylko zaznaczone
+276	Sprawdzanie przerwane: {0}
+277	Aplikacja raz sprawdzi wszystkie zdjęcia, w samym telefonie. Przy dużej galerii to chwilę potrwa — najlepiej podłącz telefon do ładowania.
+278	Kontynuuj
+279	Kontynuuj sprawdzanie
+280	Pomiń
+281	Pominięto {0}: nie da się odczytać. Zostają na miejscu.
+282	Sprawdź ponownie
+283	Hyc!
+284	Niech twój telefon ma miejsce na nowe radości.
+285	Niech zostaną — grzeją.
+286	Apsik! Iskry wpadły mi do nosa.
+287	Pssst, śnieg topnieje!
+288	Pssst… Za gorąco!
+289	Puf!
+290	Puf, puf, jak przyjemnie!
+291	Tęcza!
+292	Raz, dwa… i nie ma!
+293	Obudź
+294	Przejrzane
+295	Przeglądaj po jednym
+296	Uprawnienia → „Zdjęcia i filmy” → dostęp do wszystkich zdjęć i filmów
+297	Zezwól na dostęp
+298	Roztopiłem płatki śniegu!
+299	Szczęśliwego Nowego Roku! Niech będzie ciepły.
+300	Z tobą świat robi się cieplejszy.
+301	Dzień dobry! Jak się spało?
+302	Wesołych świąt! Życzę ciepła i cudów.
+303	Fajerwerki na twoją cześć!
+304	Zachowamy to, co cenne, a resztę puścimy.
+305	Największe najpierw
+306	Jasny
+307	Dziś dotknięto mnie {0}!
+308	Świetny dzień na porządki.
+309	Dzisiejszy wynik: {0}. Nieźle!
+310	Siedem kolorów ciepła!
+311	Serduszka!
+312	Ogonek znajduje tylko serie podobnych zdjęć i identyczne kopie, i zaznacza najlepsze. Jedno dotknięcie: najlepsze zostaje, reszta trafia do kosza.
+313	Siatka
+314	Powiedz coś jeszcze
+315	Święta tuż-tuż! Niech w telefonie będzie miejsce na nowe zdjęcia.
+316	Brak zrzutów ekranu
+317	Zrzuty ekranu
+318	Zrzuty ekranu gromadzą się niepostrzeżenie. Zerkniemy?
+319	Oglądaj w dużym rozmiarze, po jednym
+320	Zobacz, co umiem!
+321	Zobacz, jak umiem świecić!
+322	Patrz, tęcza!
+323	Patrz, śnieg już topnieje.
+324	Najpierw wybierz miesiąc
+325	Najpierw nowe
+326	Najpierw stare
+327	Najpierw ciężkie
+328	Płatki śniegu są ładne za oknem, ale nie w telefonie.
+329	Śnieżka się roztopiła!
+330	Zdjęcia RAW usuwa się osobno, następnym dotknięciem.
+331	Usuń z listy
+332	Dziękuję! Śnieg topnieje na twoich oczach.
+333	Dziękuję, Ogonku
+334	Śpię, śpię… Oj, znowu dotknięcie!
+335	Schowałem się!
+336	Uśpiona wioska
+337	Robi się cieplej
+338	Stary młyn
+339	Liczę rozmiary…
+340	Tak trzymaj!
+341	Teraz w twoim telefonie jest tyle miejsca, co na wiosnę.
+342	Ciepło, ciepło!
+343	Tylko nagrania ekranu
+344	Tylko w twoim telefonie
+345	Tra-la-la!
+346	Ciii… Wszyscy śpią. Zróbmy to po cichu.
+347	Puk, puk! To ja, Ogonek.
+348	Ciężkie filmy
+349	Ciemny
+350	Ciepłego dnia!
+351	Ciepłe uściski!
+352	Masz piękne zdjęcia.
+353	Usunięto
+354	Usuń {0}{1}
+355	Usuń wszystko na zawsze
+356	Usuń na zawsze {0}
+357	Usunięte można jeszcze przywrócić przez 30 dni. Pilnuję.
+358	Usunięte leży tu do 30 dni, potem Android sam je kasuje. Miejsce zwalnia się od razu, jeśli usuniesz na zawsze. Dotknięcie wybiera pojedyncze pliki.
+359	Już {0}! Dziękuję za ciepło!
+360	Już późno. Nie zapomnij odpocząć.
+361	Uśmiechnij się! Z uśmiechem wszystko jest cieplejsze.
+362	Hura! Wszystko posprzątane!
+363	Hura! Zrobiło się cieplej.
+364	Huraaa!
+365	Ranek jest dobry na drobne sprawy.
+366	Łał!
+367	Łał, jak szybko! Prawdziwy mistrz.
+368	Pliki leżą 30 dni w koszu telefonu i można je przywrócić. Aby od razu zwolnić miejsce, otwórz „Kosz telefonu” na ekranie głównym i usuń na zawsze.
+369	Fajerwerki!
+370	Magiczna sztuczka!
+371	Zdjęcie
+372	Zdjęcie jest na swoim miejscu
+373	Zdjęcia nie opuszczają telefonu — wszystko jest w nim sprawdzane. Nic nie zostanie usunięte bez twojego potwierdzenia, a usunięte można przywrócić jeszcze przez 30 dni z albumu „Ostatnio usunięte”.
+374	Zdjęcia nie opuszczają telefonu — wszystko jest w nim sprawdzane. Nic nie zostanie usunięte bez twojego potwierdzenia, a usunięte można przywrócić jeszcze przez 30 dni z kosza telefonu.
+375	Uff! Przerwa!
+376	Uff, ostygłem. Do dzieła!
+377	Ha-ha!
+378	He-he!
+379	Hi-hi, mam cię!
+380	Hi-hi, łaskocze!
+381	Hi-hi-hi!
+382	Hop!
+383	Miłego dnia!
+384	Niech dobre zdjęcia żyją dalej.
+385	Udanego weekendu!
+386	Świetnie dziś wyglądasz!
+387	Dobrze, zdrzemnę się godzinkę. Zawołaj, jeśli trzeba!
+388	Ogrzać ci dłonie?
+389	Czysto, jasno i ciepło. Dziękuję!
+390	Czytam galerię…
+391	Co to jest?
+392	Aby od razu zwolnić miejsce, otwórz Zdjęcia → „Ostatnio usunięte” i opróżnij album. Inaczej pliki zostaną tam do 30 dni.
+393	Łaskotki, łaskotki!
+394	To dla ciebie!
+395	To jeszcze nie usuwanie: zdjęcia czekają tu, aż dotkniesz „Usuń” na dole.
+396	To nasz sekret.
+397	To tylko zabawa dla przyjemności. Świat Ogonka zamarzł. Kiedy usuwasz zbędne rzeczy i zwalniasz miejsce, robi się cieplej: każde {0} rozmraża jedno miejsce.
+398	To zdjęcie jest w koszu i zostanie usunięte po dotknięciu „Usuń”.
+399	Przeszkadzam? Jestem cichutko.
+400	Ledwo nadążam!
+401	Jestem jak galaretka!
+402	Pamiętam, co już było oglądane. Zaczynamy od nowych.
+403	Poświecę ci, żeby było lepiej widać.
+404	Rozpalam się!
+405	Jestem tu, przesuwaj spokojnie.
+406	Dziś jestem wyjątkowo ciepły.
+407	Świecę jak słońce!
+408	Świecę!
+409	Też się cieszę, że cię widzę!
+410	Wpadłem tylko zobaczyć, jak się masz.
+411	Jestem tu! A teraz tu!
+412	Jestem! Co się stało?
+413	Jestem obok. Zawołaj, jeśli trzeba.
+414	Język
+415	prawie takie same
+416	więcej miejsca
+417	— nie usuwaj, przywróć na miejsce. Dotknij zdjęcia, by zobaczyć je w dużym rozmiarze.
+418	← Do kosza
+419	← do kosza · zostaw →
+420	one={0} dotknięcie|few={0} dotknięcia|many={0} dotknięć|other={0} dotknięcia
+421	one={0} raz|few={0} razy|many={0} razy|other={0} razy
+422	one={0} plik|few={0} pliki|many={0} plików|other={0} pliku

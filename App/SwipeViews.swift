@@ -13,7 +13,7 @@ struct MonthsView: View {
                 HStack {
                     VStack(alignment: .leading) {
                         Text(month.title).font(.og(.body))
-                        Text(left == 0 ? "Разобрано" : "Осталось \(left) из \(month.assets.count)")
+                        Text(left == 0 ? t("Разобрано") : t("Осталось {0} из {1}", left, month.assets.count))
                             .font(.og(.footnote)).foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -21,7 +21,7 @@ struct MonthsView: View {
                 }
             }
         }
-        .navigationTitle("По месяцам")
+        .navigationTitle(t("По месяцам"))
         .paper()
         .modifier(TrashBar())
     }
@@ -41,28 +41,28 @@ struct AllPhotosView: View {
                 VStack(spacing: 16) {
                     Ogonek(mood: .busy).frame(width: 130, height: 130)
                     ProgressView(value: model.sizeProgress ?? 0) {
-                        Text("Взвешиваю фото и видео…").font(.og(.body))
+                        Text(t("Взвешиваю фото и видео…")).font(.og(.body))
                     }
                     .tint(.coral)
-                    Text("Один раз на телефоне: дальше будет быстро.")
+                    Text(t("Один раз на телефоне: дальше будет быстро."))
                         .font(.og(.footnote)).foregroundStyle(.secondary)
                 }
                 .padding(32)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 SwipeDeck(source: { model.ordered(order) }, resetKey: orderName,
-                          doneTitle: "Всё просмотрено", doneText: "Новых фото пока нет. Отмеченное ждёт в корзине.",
+                          doneTitle: t("Всё просмотрено"), doneText: t("Новых фото пока нет. Отмеченное ждёт в корзине."),
                           showSize: order == .biggest)
             }
         }
         .background(Color.paper.ignoresSafeArea())
-        .navigationTitle("Все фото")
+        .navigationTitle(t("Все фото"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { TrashButton() }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Picker("Порядок", selection: $orderName) {
+                    Picker(t("Порядок"), selection: $orderName) {
                         ForEach(Order.allCases, id: \.rawValue) { Text($0.title).tag($0.rawValue) }
                     }
                 } label: {
@@ -85,7 +85,7 @@ struct SwipeView: View {
 
     var body: some View {
         SwipeDeck(source: { month.assets }, resetKey: month.id,
-                  doneTitle: "Месяц разобран", doneText: "Отмеченное ждёт в корзине.")
+                  doneTitle: t("Месяц разобран"), doneText: t("Отмеченное ждёт в корзине."))
             .background(Color.paper.ignoresSafeArea())
             .navigationTitle(month.title)
             .navigationBarTitleDisplayMode(.inline)
@@ -105,7 +105,7 @@ struct TrashButton: View {
                     Text(model.marked.count, format: .number).font(.og(.body))
                 }
             }
-            .accessibilityLabel("Корзина, \(files(model.marked.count))")
+            .accessibilityLabel(t("Корзина, {0}", files(model.marked.count)))
             .accessibilityIdentifier("openTrash")
         }
     }
@@ -140,20 +140,24 @@ struct SwipeDeck: View {
                 Text(caption(asset))
                     .font(.og(.subheadline)).foregroundStyle(.secondary)
                     .lineLimit(1).minimumScaleFactor(0.8)
-                cards
-                buttons
+                // Свайпы и кнопки стоят физически: корзина слева, «оставить» справа — и в арабском тоже.
+                Group {
+                    cards
+                    buttons
+                }
+                .environment(\.layoutDirection, .leftToRight)
             } else if started {
                 Spacer()
                 OgonekNote(title: doneTitle, text: doneText, mood: .cheer) {
                     VStack(spacing: 12) {
-                        if position > 0 { Button("Отменить последнее", action: undo).font(.og(.body)) }
+                        if position > 0 { Button(t("Отменить последнее"), action: undo).font(.og(.body)) }
                         if !model.marked.isEmpty {
                             NavigationLink(value: Screen.trash) {
-                                Label("Открыть корзину", systemImage: "trash").font(.og(.headline))
+                                Label(t("Открыть корзину"), systemImage: "trash").font(.og(.headline))
                             }
                             .buttonStyle(.borderedProminent).tint(.clay).controlSize(.large)
                         }
-                        Button("Просмотреть заново") {
+                        Button(t("Просмотреть заново")) {
                             let list = source()
                             model.reset(list.map(\.localIdentifier).filter { model.kept.contains($0) })
                             start()
@@ -181,7 +185,7 @@ struct SwipeDeck: View {
     }
 
     private func caption(_ asset: PHAsset) -> String {
-        var text = "\(position + 1) из \(queue.count) · \(asset.dateText)"
+        var text = t("{0} из {1} · {2}", position + 1, queue.count, asset.dateText)
         if showSize, let bytes = model.sizes[asset.localIdentifier] { text += " · " + bytes.fileSize }
         return text
     }
@@ -244,17 +248,17 @@ struct SwipeDeck: View {
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .onTapGesture { preview = asset }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(asset.mediaType == .video ? "Видео" : "Фото")
-        .accessibilityHint("Нажмите, чтобы открыть крупно")
+        .accessibilityLabel(asset.mediaType == .video ? t("Видео") : t("Фото"))
+        .accessibilityHint(t("Нажмите, чтобы открыть крупно"))
         .accessibilityIdentifier(top ? "topCard" : "nextCard")
     }
 
     private var buttons: some View {
         HStack(alignment: .bottom, spacing: 28) {
-            RoundButton(icon: "trash.fill", color: .clay, title: "В корзину", id: "swipeDelete") { decide(delete: true) }
-            RoundButton(icon: "arrow.uturn.backward", color: .gray, title: "Отменить", id: "swipeUndo", small: true, action: undo)
+            RoundButton(icon: "trash.fill", color: .clay, title: t("В корзину"), id: "swipeDelete") { decide(delete: true) }
+            RoundButton(icon: "arrow.uturn.backward", color: .gray, title: t("Отменить"), id: "swipeUndo", small: true, action: undo)
                 .disabled(position == 0 || flying)
-            RoundButton(icon: "checkmark", color: .sage, title: "Оставить", id: "swipeKeep") { decide(delete: false) }
+            RoundButton(icon: "checkmark", color: .sage, title: t("Оставить"), id: "swipeKeep") { decide(delete: false) }
         }
     }
 
@@ -319,7 +323,7 @@ struct SwipeHint: View {
         TimelineView(.animation(minimumInterval: 1 / 30)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
             VStack(spacing: 18) {
-                Text("Проведите пальцем по фото")
+                Text(t("Проведите пальцем по фото"))
                     .font(.og(.title3, .semibold))
                     .foregroundStyle(.white)
                 Image(systemName: "hand.point.up.left.fill")
@@ -327,8 +331,8 @@ struct SwipeHint: View {
                     .foregroundStyle(.white)
                     .offset(x: sin(t * 2.2) * 70)
                 HStack(spacing: 12) {
-                    pill("← В корзину", .clay)
-                    pill("Оставить →", .sage)
+                    pill(t("← В корзину"), .clay)
+                    pill(t("Оставить →"), .sage)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

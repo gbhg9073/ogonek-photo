@@ -1,0 +1,423 @@
+0	 Solo en tu teléfono
+1	{0} · {1} uds.
+2	{0} · {1} libres de {2}
+3	{0} KB
+4	{0} bytes
+5	{0} de {1}
+6	{0} de {1} · {2}
+7	¡Aquí estoy!
+8	¡A-a-achís!
+9	¡Ay, chispitas!
+10	¡Achís!
+11	Nunca borro nada sin tu «sí». Lo prometo.
+12	Sin fecha
+13	¡Brrr!
+14	¡Bum! ¡Qué bonito!
+15	El pueblo encendió sus ventanas
+16	En la papelera: {0}{1}
+17	En la papelera: se puede recuperar
+18	A la papelera
+19	Los farolillos vuelven al cielo
+20	Te sienta bien el buen humor.
+21	Tu galería es como un álbum lleno de historias.
+22	Devolver {0} a la galería
+23	Devolver todo a la galería
+24	Recuperar o borrar para siempre
+25	¡Primavera! Todo se descongela, y nosotros también.
+26	En primavera apetece ligereza. También en el teléfono.
+27	¡Todo el mundo de Ogonek está cálido!
+28	Todo el mundo está cálido
+29	La tarde es para mantas y cosas tranquilas.
+30	¡Zas!
+31	¡Yuju-u-u!
+32	¡Zas! Y todo ordenado.
+33	Pesando fotos y vídeos…
+34	Vídeo
+35	Los vídeos pueden pesar mucho. Mira en «Vídeos pesados».
+36	Veo que estos momentos son importantes para ti.
+37	A la izquierda, a la papelera; a la derecha, conservar. Si deslizar es incómodo, abajo hay botones con texto. Así funcionan «Todas las fotos seguidas», «Por meses» y «Capturas».
+38	A la izquierda, a la papelera; a la derecha, conservar. ¡Facilísimo!
+39	Me tomaría una tacita de cacao…
+40	¡Vaya!
+41	¡Esto sí es orden! Ya me siento más calentito.
+42	Todas las capturas revisadas
+43	Todas las fotos
+44	Todas las fotos seguidas
+45	Toques en total: {0}. ¡Los cuento todos!
+46	Liberado en total: {0}
+47	Todo irá bien.
+48	Todo revisado
+49	Todo ordenado
+50	¡Listo, vuelvo a estar en forma!
+51	¿Eres un mago?
+52	Tú deslizas y yo me caliento.
+53	Lo estás haciendo genial.
+54	Elige «Permitir acceso completo». Todas las fotos se procesan en el teléfono y no se envían a ningún sitio. No se borra nada sin tu confirmación.
+55	Elige «Permitir todo». Todas las fotos se procesan en el teléfono y no se envían a ningún sitio. No se borra nada sin tu confirmación.
+56	Elige un idioma
+57	¡Más alto, más alto!
+58	¡Fin de semana! No hay prisa.
+59	GB
+60	La galería cambió no solo por el borrado. Mira la «Papelera del teléfono».
+61	La galería cambió no solo por el borrado. Mira «Eliminado».
+62	¿Dónde estoy? ¡Búscame!
+63	En algún lugar se descongela otro sitio. ¿Lo notas?
+64	Tus ojos también necesitan descanso. ¡Buenas noches!
+65	¿Ojos cansados? Mira por la ventana un minuto.
+66	Me da vueltas la cabeza… ¡pero es divertido!
+67	Ciudad sobre las nubes
+68	¡Quema, quema!
+69	¡Listo para nuevas chispas!
+70	Hecho
+71	¡Hecho! Bien hecho.
+72	¿Sí, sí? Te escucho.
+73	Hagamos un poquito más y luego descansamos.
+74	Siguiente
+75	¡Comparto mi calor!
+76	Mantén la app abierta. Puedes parar y seguir más tarde.
+77	¡Hasta las nubes!
+78	¡Buenos días! El sol ya se ha despertado, y yo también.
+79	¡Buenos días! ¿Ya tomas tu té?
+80	¡Buenas noches! Que tengas una tarde acogedora.
+81	¡Buenas noches! Me he encendido solo para ti.
+82	¡Buenas tardes!
+83	Valle de las estrellas fugaces
+84	¡Tiemblo de alegría!
+85	Puedes cambiarlo luego en los ajustes.
+86	Si te cansas, cierra la app. Todo se recordará.
+87	Un poco más y todo estará ordenado.
+88	Un poco más y el siguiente lugar se descongelará.
+89	¡Otra vez!
+90	¡Más, más, más!
+91	Se borran como máximo {0} archivos a la vez
+92	Fuera es invierno, pero aquí hace calorcito.
+93	¡Pide un deseo!
+94	Cargando vídeo…
+95	Cerrar
+96	Bosque helado
+97	Ocupado {0}%
+98	Aquí ya no queda nada.
+99	Aquí no hay nada
+100	Aquí hay calor y orden.
+101	Qué acogedor. Gracias.
+102	¡Genial! ¿Seguimos?
+103	En invierno apetece mucho el calor. Yo te ayudo.
+104	¿Sabes qué me encanta? Cuando hace calorcito y se está a gusto.
+105	¡Una chispa dorada! Pasa muy pocas veces.
+106	¡Una chispa dorada! Ya van {0}.
+107	De vez en cuando se asoma por el borde de la pantalla y dice algo bonito. Tócalo para que descanse.
+108	A veces basta con una buena foto.
+109	Cada foto de más es como un copito de nieve. ¿Lo derretimos?
+110	Cada foto en su sitio.
+111	Cada 5 GB liberados descongelan uno de ocho lugares. Y al propio Ogonek, en la pantalla principal, puedes acariciarlo: toca y verás qué pasa.
+112	Cada paso cuenta.
+113	Como el teléfono
+114	Qué bien que estemos juntos.
+115	¡Cuántos buenos recuerdos!
+116	Cómo se usa
+117	¡Qué calorcito contigo!
+118	¡Qué bien que hayas venido!
+119	¡Qué recuerdos tan cálidos!
+120	Un toque marca para borrar; mantener pulsado la abre en grande.
+121	Copias
+122	Papelera
+123	La papelera aún no es borrar. Puedes cambiar de idea.
+124	La papelera se llena. Borra cuando estés listo.
+125	La papelera esperará lo que haga falta.
+126	La papelera está vacía
+127	Papelera del teléfono
+128	La papelera del teléfono está vacía
+129	La papelera aún no es borrar
+130	Papelera, {0}
+131	Una guía corta con imágenes
+132	¡Precioso! Seguimos.
+133	¡Doy vueltas!
+134	En grande
+135	¡Cucú!
+136	Vale, no molesto. Puedes volver a activarme en los ajustes.
+137	Mar helado
+138	El bosque despertó
+139	¡Verano! El mejor momento para fotos nuevas.
+140	¡Cuánto sol en verano! Casi como yo.
+141	Revisa las fotos una a una
+142	Lo que sobra, a la papelera; lo que sirve, a su sitio.
+143	¡Atrapa el cometa!
+144	¡Atrápalo, atrápalo!
+145	¡Qué bien se te da!
+146	Mejor
+147	Mejor, {0} a la papelera
+148	¡La-la-la!
+149	MB
+150	Faro
+151	El faro vuelve a brillar
+152	El molino vuelve a girar
+153	No estoy aquí…
+154	¡Espacio liberado! ¿Notas cómo se calienta?
+155	Mes
+156	Mes revisado
+157	El mundo de Ogonek
+158	Me encanta ordenar fotos contigo.
+159	¡Me gusta!
+160	Siento calor cuando estás cerca.
+161	¡Puedes estar orgulloso!
+162	No hace falta todo de golpe. Poco a poco.
+163	¿Puedo quedarme aquí un ratito?
+164	¡La música del calor!
+165	Llevamos un buen rato ordenando fotos. ¿Un descanso?
+166	La primavera volvió al mar
+167	Pongamos orden y hará más calor
+168	Amanece sobre el valle
+169	¡Tócame!
+170	Toca una foto y te la enseño en grande.
+171	Toca para ver en grande
+172	Atrás
+173	Cuánto deben parecerse
+174	Ajustes
+175	Empezar
+176	Empezar la revisión
+177	¡Me encontraste!
+178	Tranquilo, todo lo marcado está en la papelera.
+179	¡No me sueltes!
+180	No aparezcas más
+181	No se pudo borrar: {0}
+182	Sin prisa. El orden ama la calma.
+183	Tómate tu tiempo, yo espero.
+184	No borrar
+185	Escalera al cielo
+186	Nada se borra sin tu «sí».
+187	¿Ya tienes fotos de Año Nuevo? ¡Quédate con las mejores!
+188	Año nuevo, fotos nuevas. ¿Les hacemos sitio?
+189	Aún no hay fotos nuevas. Lo marcado espera en la papelera.
+190	Ya es de noche… ¿Hora de dormir?
+191	Por la noche brillo bajito.
+192	¡Abrazos!
+193	¡Oh, un toque! ¿Jugamos?
+194	Ogonek
+195	Ogonek viene de visita
+196	Ogonek encuentra fotos y vídeos sobrantes: copias, fotos parecidas, capturas, vídeos pesados. Todo se revisa en el propio teléfono; las fotos no se envían a ningún sitio.
+197	Ogonek calienta su mundo: lugar {0} de {1}
+198	Ogonek. Toca para que brille
+199	Ogonek. Toca para hablar
+200	Una sola vez en el teléfono: después irá rápido.
+201	Fotos idénticas
+202	¡Oh! ¡Me encontraste! Sigue tocando: sé echar chispas.
+203	¡Ay! ¡Cosquillas!
+204	¡Oh, me has visto!
+205	¡Ay, otra vez!
+206	¡Oh, qué foto! Yo también la guardaría.
+207	Uy, me he dormido. ¡Y tú aquí trabajando!
+208	¡Ay, ay, me he recalentado! Déjame enfriarme…
+209	¿No apareció la ventana? Pasa por un error de iOS. Cierra Ogonek del todo y vuelve a abrirlo: las marcas están guardadas. Si después aparece una ventana de borrado, es de estos mismos archivos.
+210	¡Hop-la!
+211	Liberemos espacio en tu teléfono
+212	Libera {0} más en el teléfono y este lugar se descongelará
+213	Liberar espacio
+214	¡Haciendo sitio para algo nuevo!
+215	Liberado {0} · {1}
+216	Otoño. Abrígate bien, que yo te alumbro.
+217	En otoño se está tan a gusto con una taza de té.
+218	Conservar
+219	Dejar en la papelera
+220	Conservar todas
+221	Conservar la mejor de la serie
+222	Conservar →
+223	Quedan {0} de {1}
+224	Parar
+225	Ya me enfrié. ¿Seguimos?
+226	Descansa una hora
+227	Descansar también es parte del trabajo.
+228	Descansa hasta las {0}
+229	Te cuento un secreto: la nieve se derrite con las buenas acciones.
+230	Solo hay acceso a parte de las fotos. Toca aquí y elige «Permitir todo». Si no aparece la ventana: Ajustes → Aplicaciones → Ogonek → Permisos → «Fotos y vídeos».
+231	Solo hay acceso a parte de las fotos. Ajustes → Apps → Ogonek → Fotos → «Acceso completo».
+232	Abrir la papelera
+233	Abrir la papelera del teléfono
+234	Abrir ajustes
+235	¡Gran trabajo! Puedes descansar.
+236	Deshacer
+237	Deshacer lo último
+238	Marcar todo
+239	Lo marcado espera en la papelera.
+240	Lo marcado espera en la papelera. En cuadrícula puedes elegir muchas a la vez.
+241	Marcada para borrar
+242	Apariencia
+243	Uf, ya es de noche… Aaaah.
+244	¿Te equivocaste? Hay un botón «Deshacer».
+245	¿No se te cansa el dedo?
+246	¿Cambiaste de idea? Toca la flecha verde y la foto vuelve. Solo se borra tras el botón «Borrar» y tu «sí» en la ventana del iPhone. Durante 30 días más se puede recuperar desde el álbum «Eliminado».
+247	¿Cambiaste de idea? Toca la flecha verde y la foto vuelve. Solo se borra tras el botón «Borrar» y tu «sí» en la ventana del teléfono. Durante 30 días más se puede recuperar desde la papelera del teléfono.
+248	¿Un descanso? Buen momento para ordenar un par de fotos.
+249	¡Pirueta!
+250	Por meses
+251	Acariciar
+252	¡Te guiño el ojo!
+253	Pista «cómo deslizar»
+254	Confirma en la ventana de Android…
+255	Confirma el borrado en la ventana de iOS…
+256	Se mostrará
+257	Mostrar otra vez
+258	Entendido
+259	Bebe un poco de agua. Te espero.
+260	¡Hora de estirarse! Estírate conmigo.
+261	Orden
+262	Teléfono ordenado, cabeza ordenada.
+263	Fotos parecidas
+264	Fotos parecidas y copias
+265	Las fotos parecidas las encuentro yo. Tú solo eliges la mejor.
+266	¡Canto para ti!
+267	¡Hola! ¿En qué te ayudo?
+268	¡Hola! Soy Ogonek
+269	¡Hola! Tengo cosquillas… ¡pero tú toca!
+270	¡Hola, hola!
+271	Modo de prueba
+272	Desliza el dedo por la foto
+273	Revisadas {0} de {1}
+274	Revisadas {0} de {1}.
+275	Comprobado: solo se borró lo marcado
+276	La revisión se interrumpió: {0}
+277	La app revisará todas las fotos una vez, en el propio teléfono. Con una galería grande tardará un rato; mejor pon el teléfono a cargar.
+278	Continuar
+279	Continuar la revisión
+280	Saltar
+281	Omitidos {0}: no se pudieron leer. Se quedan donde están.
+282	Revisar de nuevo
+283	¡Salto!
+284	Que tu teléfono tenga sitio para nuevas alegrías.
+285	Que se queden: dan calor.
+286	¡Achís! Se me metieron chispas en la nariz.
+287	¡Pshhh, la nieve se derrite!
+288	Pshhh… ¡Demasiado calor!
+289	¡Puf!
+290	¡Puf, puf, qué gusto!
+291	¡Arcoíris!
+292	¡Un, dos… y ya no está!
+293	Despertar
+294	Revisado
+295	Revisar una a una
+296	Permisos → «Fotos y vídeos» → acceso a todas las fotos y vídeos
+297	Permitir acceso
+298	¡Derretí los copos de nieve!
+299	¡Feliz Año Nuevo! Que sea cálido.
+300	Contigo el mundo se vuelve más cálido.
+301	¡Buenos días! ¿Qué tal dormiste?
+302	¡Felices fiestas! Te deseo calor y maravillas.
+303	¡Fuegos artificiales en tu honor!
+304	Guardaremos lo valioso y dejaremos ir lo demás.
+305	Los más grandes arriba
+306	Claro
+307	¡Hoy me has tocado {0}!
+308	Un día estupendo para ordenar.
+309	Marcador de hoy: {0}. ¡Nada mal!
+310	¡Siete colores de calor!
+311	¡Corazones!
+312	Ogonek encuentra solo las series de fotos parecidas y las copias idénticas, y marca la mejor. Un toque: la mejor se queda y las demás van a la papelera.
+313	Cuadrícula
+314	Dime algo más
+315	¡Se acercan las fiestas! Que el teléfono tenga sitio para fotos nuevas.
+316	No hay capturas
+317	Capturas
+318	Las capturas se acumulan sin que te des cuenta. ¿Lo miramos?
+319	Verlas en grande, una a una
+320	¡Mira lo que sé hacer!
+321	¡Mira cómo sé brillar!
+322	¡Mira, un arcoíris!
+323	Mira, la nieve ya se derrite.
+324	Primero elige un mes
+325	Recientes primero
+326	Antiguas primero
+327	Pesadas primero
+328	Los copos de nieve son bonitos tras la ventana, pero no en el teléfono.
+329	¡La bolita de nieve se derritió!
+330	Las fotos RAW se borran aparte, con el siguiente toque.
+331	Quitar
+332	¡Gracias! La nieve se derrite ante tus ojos.
+333	Gracias, Ogonek
+334	Duermo, duermo… ¡Ay, otro toque!
+335	¡Me escondí!
+336	Pueblo dormido
+337	Hace más calor
+338	Molino viejo
+339	Calculando tamaños…
+340	¡Sigue así!
+341	Ahora en tu teléfono hay tanto espacio como en primavera.
+342	¡Calorcito, calorcito!
+343	Solo grabaciones de pantalla
+344	Solo en tu teléfono
+345	¡Tra-la-la!
+346	Chis… Todos duermen. Hagámoslo bajito.
+347	¡Toc, toc! Soy yo, Ogonek.
+348	Vídeos pesados
+349	Oscuro
+350	¡Que tengas un día cálido!
+351	¡Abrazos calentitos!
+352	Tienes fotos preciosas.
+353	Borrado
+354	Borrar {0}{1}
+355	Borrar todo para siempre
+356	Borrar para siempre {0}
+357	Lo borrado se puede recuperar durante 30 días más. Yo vigilo.
+358	Lo borrado se guarda aquí hasta 30 días; después Android lo elimina solo. El espacio se libera al momento si lo borras para siempre. Un toque selecciona archivos sueltos.
+359	¡Ya van {0}! ¡Gracias por el calor!
+360	Ya es tarde. No olvides descansar.
+361	¡Sonríe! Con una sonrisa todo es más cálido.
+362	¡Hurra! ¡Todo ordenado!
+363	¡Hurra! Hace más calor.
+364	¡Hurraaa!
+365	La mañana es buena para cosas pequeñas.
+366	¡Uau!
+367	¡Uf, qué rápido! Todo un maestro.
+368	Los archivos quedan 30 días en la papelera del teléfono y se pueden recuperar. Para liberar espacio ya, abre «Papelera del teléfono» en la pantalla principal y bórralos para siempre.
+369	¡Fuegos artificiales!
+370	¡Truco de magia!
+371	Foto
+372	La foto está en su sitio
+373	Las fotos no salen del teléfono: todo se revisa en él. No se borra nada sin tu confirmación, y lo borrado se puede recuperar durante 30 días más desde el álbum «Eliminado».
+374	Las fotos no salen del teléfono: todo se revisa en él. No se borra nada sin tu confirmación, y lo borrado se puede recuperar durante 30 días más desde la papelera del teléfono.
+375	¡Uf! ¡Tiempo muerto!
+376	Uf, ya me enfrié. ¡Adelante!
+377	¡Ja, ja!
+378	¡Je, je!
+379	¡Ji, ji, me encontraste!
+380	¡Ji, ji, cosquillas!
+381	¡Ji, ji, ji!
+382	¡Hop!
+383	¡Que tengas un buen día!
+384	Que las buenas fotos sigan vivas.
+385	¡Buen fin de semana!
+386	¡Qué buen aspecto tienes!
+387	Vale, echaré una siesta de una hora. ¡Llámame si necesitas algo!
+388	¿Quieres que te caliente las manos?
+389	Limpio, luminoso y cálido. ¡Gracias!
+390	Leyendo la galería…
+391	¿Qué es esto?
+392	Para liberar espacio ya, abre Fotos → «Eliminado» y vacía el álbum. Si no, los archivos se quedan ahí hasta 30 días.
+393	¡Cosquillas, cosquillas!
+394	¡Esto es para ti!
+395	Esto aún no es borrar: las fotos esperan aquí hasta que pulses «Borrar» abajo.
+396	Es nuestro secreto.
+397	Es solo un juego para alegrarse. El mundo de Ogonek se ha congelado. Cuando borras lo que no necesitas y se libera espacio en el teléfono, hace más calor: cada {0} descongela un lugar.
+398	Esta foto está en la papelera y se borrará cuando pulses «Borrar».
+399	¿Te distraigo? Estoy calladito.
+400	¡Casi no puedo seguirte!
+401	¡Soy como gelatina!
+402	Recuerdo lo que ya has visto. Empezamos por lo nuevo.
+403	Te alumbro para que veas mejor.
+404	¡Me estoy encendiendo!
+405	Estoy aquí, desliza con calma.
+406	Hoy estoy especialmente calentito.
+407	¡Brillo como el sol!
+408	¡Estoy brillando!
+409	¡Yo también me alegro de verte!
+410	Solo venía a ver qué tal estás.
+411	¡Estoy aquí! ¡Y ahora aquí!
+412	¡Estoy aquí! ¿Qué pasa?
+413	Estoy aquí al lado. Llámame si hace falta.
+414	Idioma
+415	casi iguales
+416	más libre
+417	— no borrar, devolver a su sitio. Toca una foto para verla en grande.
+418	← A la papelera
+419	← a la papelera · conservar →
+420	one={0} toque|other={0} toques
+421	one={0} vez|other={0} veces
+422	one={0} archivo|other={0} archivos

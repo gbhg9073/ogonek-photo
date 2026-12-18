@@ -1,5 +1,8 @@
 package com.photosweep.app
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -105,9 +108,9 @@ fun GuideScreen(onDone: () -> Unit) {
             .windowInsetsPadding(WindowInsets.navigationBars),
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Overline("${pager.currentPage + 1} из ${pages.size}", Modifier.padding(start = 16.dp).weight(1f))
+            Overline(t("{0} из {1}", pager.currentPage + 1, pages.size), Modifier.padding(start = 16.dp).weight(1f))
             TextButton(onClick = onDone, modifier = Modifier.testTag("skipGuide")) {
-                Text(if (last) "Закрыть" else "Пропустить", color = P.secondary, fontSize = 16.sp)
+                Text(if (last) t("Закрыть") else t("Пропустить"), color = P.secondary, fontSize = 16.sp)
             }
         }
         HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { i ->
@@ -121,11 +124,11 @@ fun GuideScreen(onDone: () -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) { page.picture() }
                 Text(
-                    page.title, fontFamily = Display, fontWeight = FontWeight.Medium, fontSize = 22.sp, lineHeight = 30.sp,
+                    t(page.title), fontFamily = Display, fontWeight = FontWeight.Medium, fontSize = 22.sp, lineHeight = 30.sp,
                     textAlign = TextAlign.Center, modifier = Modifier.padding(top = 28.dp),
                 )
                 Text(
-                    page.text, fontSize = 17.sp, lineHeight = 25.sp, color = P.text.copy(alpha = 0.85f),
+                    t(page.text), fontSize = 17.sp, lineHeight = 25.sp, color = P.text.copy(alpha = 0.85f),
                     textAlign = TextAlign.Center, modifier = Modifier.padding(top = 14.dp),
                 )
             }
@@ -139,7 +142,7 @@ fun GuideScreen(onDone: () -> Unit) {
             }
         }
         BigButton(
-            if (last) "Начать" else "Дальше",
+            if (last) t("Начать") else t("Дальше"),
             Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 12.dp).testTag("nextGuide"),
         ) {
             if (last) onDone() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
@@ -208,7 +211,7 @@ private fun StoragePicture() {
                 )
             }
             Text(
-                "Занято ${((0.92f - 0.42f * freed) * 100).roundToInt()}%", fontSize = 11.sp, color = P.secondary,
+                t("Занято {0}%", ((0.92f - 0.42f * freed) * 100).roundToInt()), fontSize = 11.sp, color = P.secondary,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp),
             )
         }
@@ -216,7 +219,7 @@ private fun StoragePicture() {
             Ogonek(Modifier.size(100.dp), mood = if (freed > 0.8f) Mood.Cheer else Mood.Happy, glow = 0.5f + 0.4f * freed)
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
                 Icon(Icons.Filled.Lock, null, tint = P.sage, modifier = Modifier.size(16.dp))
-                Text(" Только на телефоне", fontSize = 13.sp, color = P.secondary)
+                Text(t(" Только на телефоне"), fontSize = 13.sp, color = P.secondary)
             }
         }
     }
@@ -264,11 +267,13 @@ private fun SwipePicture() {
         ) {
             Text("👆", fontSize = 34.sp)
         }
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(70.dp)) {
-            Text("← В корзину", color = P.clay, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+            Text(t("← В корзину"), color = P.clay, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.graphicsLayer { alpha = 0.35f + 0.65f * left * (1f - step(c, 2.2f, 2.4f)) })
-            Text("Оставить →", color = P.sage, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+            Text(t("Оставить →"), color = P.sage, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.graphicsLayer { alpha = 0.35f + 0.65f * right })
+        }
         }
     }
 }
@@ -296,7 +301,7 @@ private fun SimilarPicture() {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(Icons.Filled.Star, null, tint = Color.Black, modifier = Modifier.size(12.dp))
-                        Text("Лучший", color = Color.Black, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(t("Лучший"), color = Color.Black, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 if (!best && away > 0f) {
@@ -338,7 +343,7 @@ private fun TrashPicture() {
             ) { Icon(Icons.AutoMirrored.Filled.Undo, null, tint = Color.White) }
         }
         Text(
-            if (down > 0.5f) "В корзине: можно вернуть" else "Фото на месте",
+            if (down > 0.5f) t("В корзине: можно вернуть") else t("Фото на месте"),
             fontSize = 14.sp, color = P.secondary, modifier = Modifier.padding(top = 10.dp),
         )
     }
@@ -353,7 +358,7 @@ private fun WorldPicture() {
         Scenery(Place.all[0], warmth, Modifier.fillMaxSize())
         Ogonek(Modifier.padding(bottom = 6.dp).size(110.dp), mood = if (warmth > 0.7f) Mood.Cheer else Mood.Happy, glow = 0.4f + 0.5f * warmth)
         Text(
-            if (warmth > 0.7f) "Лес проснулся" else "Замёрзший лес",
+            if (warmth > 0.7f) t("Лес проснулся") else t("Замёрзший лес"),
             color = Color.White, fontFamily = Display, fontSize = 16.sp,
             modifier = Modifier.align(Alignment.TopCenter).padding(top = 14.dp)
                 .background(Color.Black.copy(alpha = 0.3f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 4.dp),

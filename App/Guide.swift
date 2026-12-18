@@ -14,14 +14,14 @@ private struct GuidePage {
 private let pages = [
     GuidePage(title: "Освободим место на телефоне",
               text: "Огонёк находит лишние фото и видео: копии, похожие кадры, скриншоты, тяжёлые ролики. Всё проверяется прямо на телефоне, фото никуда не отправляются."),
-    GuidePage(title: "Листайте фото по одному",
-              text: "Влево — в корзину, вправо — оставить. Если свайпать неудобно, внизу есть кнопки с подписями. Так работают «Все фото подряд», «По месяцам» и «Скриншоты»."),
-    GuidePage(title: "Похожие кадры и копии",
-              text: "Серии похожих снимков и одинаковые копии Огонёк находит сам и отмечает лучший. Одно нажатие — лучший остаётся, остальные в корзину."),
-    GuidePage(title: "Корзина — это ещё не удаление",
-              text: "Передумали — нажмите зелёную стрелку, и фото вернётся. Удаляется только после кнопки «Удалить» и вашего «да» в окне iPhone. Ещё 30 дней удалённое можно вернуть из альбома «Недавно удалённые»."),
-    GuidePage(title: "Мир Огонька",
-              text: "Каждые 5 ГБ освобождённого места отогревают одно из восьми мест. А самого Огонька на главном экране можно гладить: нажимайте и смотрите, что будет."),
+    GuidePage(title: t("Листайте фото по одному"),
+              text: t("Влево — в корзину, вправо — оставить. Если свайпать неудобно, внизу есть кнопки с подписями. Так работают «Все фото подряд», «По месяцам» и «Скриншоты».")),
+    GuidePage(title: t("Похожие кадры и копии"),
+              text: t("Серии похожих снимков и одинаковые копии Огонёк находит сам и отмечает лучший. Одно нажатие — лучший остаётся, остальные в корзину.")),
+    GuidePage(title: t("Корзина — это ещё не удаление"),
+              text: t("Передумали — нажмите зелёную стрелку, и фото вернётся. Удаляется только после кнопки «Удалить» и вашего «да» в окне iPhone. Ещё 30 дней удалённое можно вернуть из альбома «Недавно удалённые».")),
+    GuidePage(title: t("Мир Огонька"),
+              text: t("Каждые 5 ГБ освобождённого места отогревают одно из восьми мест. А самого Огонька на главном экране можно гладить: нажимайте и смотрите, что будет.")),
 ]
 
 struct GuideView: View {
@@ -44,9 +44,9 @@ struct GuideView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Overline("\(page + 1) из \(pages.count)").padding(.leading, 24)
+                Overline(t("{0} из {1}", page + 1, pages.count)).padding(.leading, 24)
                 Spacer()
-                Button(last ? "Закрыть" : "Пропустить", action: onDone)
+                Button(last ? t("Закрыть") : t("Пропустить"), action: onDone)
                     .font(.og(.body))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 16).padding(.vertical, 10)
@@ -62,11 +62,11 @@ struct GuideView: View {
                                 .background(Color.card)
                                 .clipShape(RoundedRectangle(cornerRadius: 28))
                                 .padding(.top, 8)
-                            Text(pages[i].title)
+                            Text(t(pages[i].title))
                                 .font(.display(.title2))
                                 .multilineTextAlignment(.center)
                                 .padding(.top, 28)
-                            Text(pages[i].text)
+                            Text(t(pages[i].text))
                                 .font(.og(.body))
                                 .lineSpacing(4)
                                 .foregroundStyle(.primary.opacity(0.85))
@@ -94,7 +94,7 @@ struct GuideView: View {
             Button {
                 if last { onDone() } else { withAnimation { page += 1 } }
             } label: {
-                Text(last ? "Начать" : "Дальше")
+                Text(last ? t("Начать") : t("Дальше"))
                     .font(.og(.headline))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
@@ -193,7 +193,7 @@ private struct StoragePicture: View {
                         }
                     }
                     .frame(height: 10)
-                    Text(verbatim: "Занято \(Int((used * 100).rounded()))%")
+                    Text(verbatim: t("Занято {0}%", Int((used * 100).rounded())))
                         .font(.og(.caption2)).foregroundStyle(.secondary)
                 }
                 .padding(12)
@@ -201,7 +201,7 @@ private struct StoragePicture: View {
                 .background(Color.paper, in: RoundedRectangle(cornerRadius: 22))
                 VStack(spacing: 6) {
                     Ogonek(mood: freed > 0.8 ? .cheer : .happy, glow: 0.5 + 0.4 * freed).frame(width: 100, height: 100)
-                    Label("Только на телефоне", systemImage: "lock.fill")
+                    Label(t("Только на телефоне"), systemImage: "lock.fill")
                         .font(.og(.footnote))
                         .foregroundStyle(.secondary)
                         .labelStyle(TintedIcon(color: .sage))
@@ -253,9 +253,9 @@ private struct SwipePicture: View {
 
                 VStack {
                     HStack(spacing: 60) {
-                        Text("← В корзину").foregroundStyle(Color.clay)
+                        Text(t("← В корзину")).foregroundStyle(Color.clay)
                             .opacity(0.35 + 0.65 * left * (1 - step(c, 2.2, 2.4)))
-                        Text("Оставить →").foregroundStyle(Color.sage)
+                        Text(t("Оставить →")).foregroundStyle(Color.sage)
                             .opacity(0.35 + 0.65 * right)
                     }
                     .font(.og(.subheadline, .semibold))
@@ -267,6 +267,7 @@ private struct SwipePicture: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .environment(\.layoutDirection, .leftToRight)
         }
     }
 }
@@ -289,7 +290,7 @@ private struct SimilarPicture: View {
                         }
                         .overlay(alignment: .topLeading) {
                             if best && star > 0 {
-                                Label("Лучший", systemImage: "star.fill")
+                                Label(t("Лучший"), systemImage: "star.fill")
                                     .font(.og(.caption2, .bold))
                                     .padding(.horizontal, 6).padding(.vertical, 2)
                                     .background(Color.yellow, in: Capsule())
@@ -346,7 +347,7 @@ private struct TrashPicture: View {
                         .padding(.bottom, 18)
                 }
                 .frame(width: 200, height: 210)
-                Text(down > 0.5 ? "В корзине: можно вернуть" : "Фото на месте")
+                Text(down > 0.5 ? t("В корзине: можно вернуть") : t("Фото на месте"))
                     .font(.og(.subheadline)).foregroundStyle(.secondary)
             }
         }
@@ -363,7 +364,7 @@ private struct WorldPicture: View {
                 Ogonek(mood: warmth > 0.7 ? .cheer : .happy, glow: 0.4 + 0.5 * warmth)
                     .frame(width: 110, height: 110)
                     .padding(.bottom, 6)
-                Text(warmth > 0.7 ? "Лес проснулся" : "Замёрзший лес")
+                Text(warmth > 0.7 ? t("Лес проснулся") : t("Замёрзший лес"))
                     .font(.display(.headline))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 12).padding(.vertical, 4)

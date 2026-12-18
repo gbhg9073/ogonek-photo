@@ -52,24 +52,14 @@ data class Media(
         get() = mime.contains("raw") || mime.contains("dng") ||
             lowerName.endsWith(".dng") || lowerName.endsWith(".cr2") || lowerName.endsWith(".nef") || lowerName.endsWith(".arw")
 
-    val dateText: String get() = Media.dateText(date)
+    val dateText: String get() = I18n.dateText(date)
 
-    companion object {
-        private val months = listOf("января", "февраля", "марта", "апреля", "мая", "июня", "июля",
-            "августа", "сентября", "октября", "ноября", "декабря")
-        val monthNames = listOf("Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль",
-            "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь")
-
-        fun dateText(date: Long): String {
-            if (date <= 0) return "Без даты"
-            val c = Calendar.getInstance().apply { timeInMillis = date }
-            return String.format(Locale.ROOT, "%d %s %d г., %d:%02d", c.get(Calendar.DAY_OF_MONTH),
-                months[c.get(Calendar.MONTH)], c.get(Calendar.YEAR), c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE))
-        }
-    }
 }
 
-data class Month(val id: String, val title: String, val items: List<Media>)
+data class Month(val id: String, val items: List<Media>) {
+    /** Название в текущем языке: «Декабрь 2026», «December 2026». */
+    val title: String get() = I18n.monthTitle(id.toIntOrNull() ?: 0)
+}
 
 /** Чтение галереи. Ничего здесь не удаляет. */
 object Gallery {
@@ -140,8 +130,7 @@ object Gallery {
             buckets.getOrPut(key) { mutableListOf() }.add(m)
         }
         return order.map { key ->
-            val title = if (key == 0) "Без даты" else "${Media.monthNames[key % 100 - 1]} ${key / 100}"
-            Month(key.toString(), title, buckets[key] ?: emptyList())
+            Month(key.toString(), buckets[key] ?: emptyList())
         }
     }
 

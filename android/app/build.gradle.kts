@@ -20,8 +20,8 @@ android {
         applicationId = "com.photosweep.app"
         minSdk = 30
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.4.0"
+        versionCode = 6
+        versionName = "1.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Только arm64: так устроены все современные телефоны, в т. ч. Xiaomi 14T. Эмулятор x86_64 выполняет его через трансляцию.
         ndk { abiFilters += listOf("arm64-v8a") }

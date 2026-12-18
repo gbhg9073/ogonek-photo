@@ -110,8 +110,8 @@ fun MediaImage(m: Media, modifier: Modifier = Modifier, side: Int = 300, crop: B
 fun Tile(m: Media, modifier: Modifier = Modifier, marked: Boolean = false, best: Boolean = false) {
     Box(
         modifier.aspectRatio(1f).semantics {
-            contentDescription = if (m.video) "Видео" else "Фото"
-            stateDescription = if (marked) "Отмечено на удаление" else ""
+            contentDescription = if (m.video) t("Видео") else t("Фото")
+            stateDescription = if (marked) t("Отмечено на удаление") else ""
         },
     ) {
         MediaImage(m, Modifier.fillMaxSize())
@@ -128,7 +128,7 @@ fun Tile(m: Media, modifier: Modifier = Modifier, marked: Boolean = false, best:
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Star, null, tint = Color.Black, modifier = Modifier.padding(end = 2.dp).size(13.dp))
-                    Text("Лучший", color = Color.Black, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text(t("Лучший"), color = Color.Black, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
         } else if (m.favorite) {

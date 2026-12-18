@@ -1,0 +1,423 @@
+0	 Yalnızca telefonunda
+1	{0} · {1} adet
+2	{0} · {2} içinden {1} boş
+3	{0} KB
+4	{0} bayt
+5	{0} / {1}
+6	{0} / {1} · {2}
+7	İşte buradayım!
+8	Ha-a-apşu!
+9	Ay, kıvılcımlar!
+10	Hapşu!
+11	Senin «evet»in olmadan hiçbir şeyi silmem. Söz.
+12	Tarihsiz
+13	Brrr!
+14	Bum! Ne güzel!
+15	Köy pencerelerini yaktı
+16	Çöpte: {0}{1}
+17	Çöpte: geri alınabilir
+18	Çöpe at
+19	Fenerler gökyüzüne dönüyor
+20	Neşe sana çok yakışıyor.
+21	Galerin, hikâyelerle dolu bir albüm gibi.
+22	{0} galeriye geri dönsün
+23	Hepsi galeriye dönsün
+24	Geri yükle ya da kalıcı olarak sil
+25	Bahar! Her şey eriyor, biz de.
+26	Baharda insan hafiflik ister. Telefonda da.
+27	Ogonek'in tüm dünyası ısındı!
+28	Tüm dünya sıcak
+29	Akşam; battaniye ve sakin işler zamanı.
+30	Vıu!
+31	Yaşasın-n-n!
+32	Vıu! Her şey düzenlendi.
+33	Fotoğraflar ve videolar tartılıyor…
+34	Video
+35	Videolar çok yer kaplayabilir. «Büyük videolar»a bak.
+36	Bu anların senin için önemli olduğunu görüyorum.
+37	Sola — çöpe, sağa — sakla. Kaydırmak rahat değilse aşağıda yazılı düğmeler var. «Tüm fotoğraflar sırayla», «Aylara göre» ve «Ekran görüntüleri» böyle çalışır.
+38	Sol — çöp, sağ — sakla. Çok kolay!
+39	Bir fincan kakao içerdim…
+40	Vay!
+41	İşte düzen buna denir! Şimdiden ısındım.
+42	Tüm ekran görüntüleri ayıklandı
+43	Tüm fotoğraflar
+44	Tüm fotoğraflar sırayla
+45	Toplam dokunuş: {0}. Hepsini sayıyorum!
+46	Toplam boşaltılan: {0}
+47	Her şey yoluna girecek.
+48	Hepsine bakıldı
+49	Her şey düzenli
+50	Tamam, yine formdayım!
+51	Sen sihirbaz mısın?
+52	Sen kaydırıyorsun, ben ısınıyorum.
+53	Harika gidiyorsun.
+54	«Tam Erişime İzin Ver»i seç. Tüm fotoğraflar telefonda işlenir ve hiçbir yere gönderilmez. Onayın olmadan hiçbir şey silinmez.
+55	«Tümüne izin ver»i seç. Tüm fotoğraflar telefonda işlenir ve hiçbir yere gönderilmez. Onayın olmadan hiçbir şey silinmez.
+56	Dil seç
+57	Daha yükseğe, daha yükseğe!
+58	Hafta sonu! Acele yok.
+59	GB
+60	Galeri yalnızca silme yüzünden değişmedi. «Telefonun çöp kutusu»na bak.
+61	Galeri yalnızca silme yüzünden değişmedi. «Son Silinenler»e bak.
+62	Neredeyim? Bul beni!
+63	Bir yerde bir yer daha eriyor. Hissediyor musun?
+64	Gözlerin de dinlenmeli. İyi geceler!
+65	Gözlerin mi yoruldu? Bir dakika pencereden dışarı bak.
+66	Başım dönüyor… ama çok eğlenceli!
+67	Bulutların üstündeki şehir
+68	Yakıyor, yakıyor!
+69	Yeni kıvılcımlara hazırım!
+70	Bitti
+71	Tamam! Aferin.
+72	Evet, evet? Dinliyorum.
+73	Biraz daha yapalım, sonra dinleniriz.
+74	İleri
+75	Sıcaklığımı paylaşıyorum!
+76	Uygulamayı açık tut. Durdurup sonra devam edebilirsin.
+77	Bulutlara kadar!
+78	Günaydın! Güneş uyandı, ben de.
+79	Günaydın! Çayını içiyor musun?
+80	İyi akşamlar! Sıcacık bir akşam dilerim.
+81	İyi akşamlar! Sadece senin için yandım.
+82	İyi günler!
+83	Yıldız kayması vadisi
+84	Sevinçten titriyorum!
+85	Daha sonra ayarlardan değiştirebilirsin.
+86	Yorulursan uygulamayı kapat. Her şey hatırlanacak.
+87	Biraz daha, her şey düzenli olacak.
+88	Biraz daha, sıradaki yer eriyecek.
+89	Bir daha!
+90	Daha, daha, daha!
+91	Bir seferde en fazla {0} dosya silinir
+92	Dışarıda kış, ama burası sıcacık.
+93	Bir dilek tut!
+94	Video yükleniyor…
+95	Kapat
+96	Donmuş orman
+97	Dolu: %{0}
+98	Burada artık hiçbir şey kalmadı.
+99	Burada hiçbir şey yok
+100	Burası sıcak ve düzenli.
+101	Ne kadar rahat. Teşekkürler.
+102	Harika! Devam edelim mi?
+103	Kışın insan çok sıcaklık ister. Yardım ederim.
+104	Neyi sevdiğimi biliyor musun? Sıcak ve rahat olmasını.
+105	Altın kıvılcım! Çok nadir olur.
+106	Altın kıvılcım! Şimdiden {0}.
+107	Arada bir ekranın kenarından bakıp güzel bir şey söyler. Dinlenmesi için ona dokun.
+108	Bazen tek bir güzel fotoğraf yeter.
+109	Her fazla fotoğraf bir kar tanesi gibi. Eritelim mi?
+110	Her fotoğraf yerli yerinde.
+111	Boşalan her 5 GB, sekiz yerden birini eritir. Ana ekrandaki Ogonek'i de okşayabilirsin: dokun ve ne olacağını gör.
+112	Her adım önemli.
+113	Telefondaki gibi
+114	Birlikte olmamız ne güzel.
+115	Ne çok güzel anı!
+116	Nasıl kullanılır
+117	Seninle ne kadar sıcak!
+118	Gelmene çok sevindim!
+119	Ne sıcak anılar!
+120	Dokunmak silmek için işaretler, basılı tutmak büyük açar.
+121	Kopyalar
+122	Çöp
+123	Çöp henüz silmek değil. Fikrini değiştirebilirsin.
+124	Çöp doluyor. Hazır olduğunda sil.
+125	Çöp gerektiği kadar bekler.
+126	Çöp boş
+127	Telefonun çöp kutusu
+128	Telefonun çöp kutusu boş
+129	Çöp henüz silmek değil
+130	Çöp, {0}
+131	Resimli kısa bir rehber
+132	Harika! Devam.
+133	Dönüyorum!
+134	Büyük
+135	Ce-e!
+136	Peki, rahatsız etmem. Beni ayarlardan yeniden açabilirsin.
+137	Donmuş deniz
+138	Orman uyandı
+139	Yaz! Yeni fotoğraflar için en güzel zaman.
+140	Yazın ne çok güneş var! Neredeyse benim kadar.
+141	Fotoğraflara tek tek bak
+142	Fazlası çöpe, gerekeni yerine.
+143	Kuyruklu yıldızı yakala!
+144	Yakala, yakala!
+145	Ne kadar ustasın!
+146	En iyi
+147	En iyi, {0} çöpe
+148	La-la-la!
+149	MB
+150	Deniz feneri
+151	Fener yeniden parlıyor
+152	Değirmen yeniden dönüyor
+153	Ben burada değilim…
+154	Yer açıldı! Nasıl ısındığını hissediyor musun?
+155	Ay
+156	Aya bakıldı
+157	Ogonek'in dünyası
+158	Seninle fotoğraf düzenlemeyi çok seviyorum.
+159	Beğendim!
+160	Yanımdayken ısınıyorum.
+161	Gurur duyabilirsin!
+162	Hepsini birden yapmak gerekmez. Azar azar.
+163	Biraz burada kalabilir miyim?
+164	Sıcaklığın müziği!
+165	Uzun süredir fotoğraf düzenliyoruz. Mola?
+166	Bahar denize döndü
+167	Düzenleyelim, daha sıcak olacak
+168	Vadide şafak
+169	Bana dokun!
+170	Bir fotoğrafa dokun, sana büyük göstereyim.
+171	Büyük görmek için dokun
+172	Geri
+173	Ne kadar benzer olmalı
+174	Ayarlar
+175	Başla
+176	Taramayı başlat
+177	Buldun beni!
+178	Merak etme, işaretlenen her şey çöpte.
+179	Bırakma beni!
+180	Bir daha gelme
+181	Silinemedi: {0}
+182	Acele yok. Düzen sakinliği sever.
+183	Acele etme, beklerim.
+184	Silme
+185	Göğe merdiven
+186	Senin «evet»in olmadan hiçbir şey silinmez.
+187	Yılbaşı fotoğrafların var mı? En iyilerini sakla!
+188	Yeni yıl, yeni fotoğraflar. Onlara yer açalım mı?
+189	Henüz yeni fotoğraf yok. İşaretlenenler çöpte bekliyor.
+190	Gece oldu bile… Uyku zamanı mı?
+191	Geceleri usulca parlarım.
+192	Sarılıyorum!
+193	Oh, bir dokunuş! Oynayalım mı?
+194	Ogonek
+195	Ogonek misafirliğe geliyor
+196	Ogonek fazla fotoğraf ve videoları bulur: kopyalar, benzer kareler, ekran görüntüleri, büyük videolar. Her şey telefonun kendisinde kontrol edilir; fotoğraflar hiçbir yere gönderilmez.
+197	Ogonek dünyasını ısıtıyor: {1} yerden {0}.
+198	Ogonek. Parlaması için dokun
+199	Ogonek. Konuşmak için dokun
+200	Telefonda yalnızca bir kez — sonrası hızlı olur.
+201	Aynı fotoğraflar
+202	Oh! Beni buldun! Dokunmaya devam et — kıvılcım saçabilirim.
+203	Ay! Gıdıklanıyorum!
+204	Oh, beni gördün!
+205	Ay, yine mi!
+206	Oh, ne fotoğraf! Ben de saklardım.
+207	Eyvah, uyuyakalmışım. Sen burada çalışıyorsun!
+208	Ay ay, fazla ısındım! Biraz soğuyayım…
+209	Pencere çıkmadı mı? Bu bir iOS hatası. Ogonek'i tamamen kapatıp yeniden aç — işaretler kayıtlı. Sonra bir silme penceresi çıkarsa, aynı dosyalar içindir.
+210	Hoppala!
+211	Telefonunda yer açalım
+212	Telefonda {0} daha boşalt, bu yer eriyecek
+213	Yer aç
+214	Yeniye yer açıyorum!
+215	Boşaltılan {0} · {1}
+216	Sonbahar. Sıkı giyin, ben aydınlatırım.
+217	Sonbaharda bir fincan çay ne kadar rahatlatıcı.
+218	Sakla
+219	Çöpte kalsın
+220	Hepsini sakla
+221	Serinin en iyisini sakla
+222	Sakla →
+223	{1} içinden {0} kaldı
+224	Durdur
+225	Soğudum. Devam edelim mi?
+226	Bir saat dinlen
+227	Dinlenmek de işin bir parçası.
+228	Dinlenme bitişi: {0}
+229	Sana bir sır vereyim: kar, iyiliklerle erir.
+230	Fotoğrafların yalnızca bir kısmına erişim var. Buraya dokun ve «Tümüne izin ver»i seç. Pencere çıkmazsa: Ayarlar → Uygulamalar → Ogonek → İzinler → «Fotoğraflar ve videolar».
+231	Fotoğrafların yalnızca bir kısmına erişim var. Ayarlar → Uygulamalar → Ogonek → Fotoğraflar → «Tam Erişim».
+232	Çöpü aç
+233	Telefonun çöp kutusunu aç
+234	Ayarları aç
+235	Harika iş! Dinlenebilirsin.
+236	Geri al
+237	Sonuncuyu geri al
+238	Hepsini işaretle
+239	İşaretlenenler çöpte bekliyor.
+240	İşaretlenenler çöpte bekliyor. Izgarada birçoğunu birden seçebilirsin.
+241	Silmek için işaretlendi
+242	Görünüm
+243	Of, gece oldu… Hıııh.
+244	Yanlışlık mı? «Geri al» düğmesi var.
+245	Parmağın yorulmadı mı?
+246	Fikrini mi değiştirdin? Yeşil oka dokun, fotoğraf geri gelir. Silme yalnızca «Sil» düğmesinden ve iPhone penceresindeki «evet»inden sonra olur. 30 gün boyunca «Son Silinenler» albümünden geri alınabilir.
+247	Fikrini mi değiştirdin? Yeşil oka dokun, fotoğraf geri gelir. Silme yalnızca «Sil» düğmesinden ve telefon penceresindeki «evet»inden sonra olur. 30 gün boyunca telefonun çöp kutusundan geri alınabilir.
+248	Mola mı? Birkaç fotoğraf düzenlemenin tam zamanı.
+249	Piruet!
+250	Aylara göre
+251	Okşa
+252	Sana göz kırpıyorum!
+253	«Nasıl kaydırılır» ipucu
+254	Android penceresinde onayla…
+255	Silmeyi iOS penceresinde onayla…
+256	Gösterilecek
+257	Yeniden göster
+258	Anladım
+259	Biraz su iç. Beklerim.
+260	Esneme zamanı! Benimle esne.
+261	Sıra
+262	Telefon düzenli, kafa düzenli.
+263	Benzer fotoğraflar
+264	Benzer fotoğraflar ve kopyalar
+265	Benzer fotoğrafları ben bulurum. Sen sadece en iyisini seç.
+266	Senin için şarkı söylüyorum!
+267	Merhaba! Nasıl yardım edebilirim?
+268	Merhaba! Ben Ogonek
+269	Merhaba! Gıdıklanırım… ama dokun!
+270	Selam, selam!
+271	Deneme modu
+272	Parmağını fotoğraf üzerinde kaydır
+273	{1} içinden {0} tarandı
+274	{1} içinden {0} tarandı.
+275	Kontrol edildi: yalnızca işaretlenenler silindi
+276	Tarama kesildi: {0}
+277	Uygulama tüm fotoğrafları bir kez, telefonun kendisinde tarayacak. Galeri büyükse biraz sürer; telefonu şarja takmak daha iyi.
+278	Devam et
+279	Taramaya devam et
+280	Atla
+281	{0} atlandı: okunamadı. Oldukları yerde kalıyorlar.
+282	Yeniden tara
+283	Zıpla!
+284	Telefonunda yeni sevinçlere yer olsun.
+285	Kalsınlar — ısıtıyorlar.
+286	Hapşu! Burnuma kıvılcım kaçtı.
+287	Pşşş, kar eriyor!
+288	Pşşş… Çok sıcak!
+289	Puf!
+290	Puf puf, ne hoş!
+291	Gökkuşağı!
+292	Bir, iki… ve yok!
+293	Uyandır
+294	Bakıldı
+295	Tek tek ayıkla
+296	İzinler → «Fotoğraflar ve videolar» → tüm fotoğraf ve videolara erişim
+297	Erişime izin ver
+298	Kar tanelerini erittim!
+299	Mutlu yıllar! Sıcacık geçsin.
+300	Seninle dünya daha sıcak oluyor.
+301	Günaydın! Nasıl uyudun?
+302	İyi bayramlar! Sana sıcaklık ve mucizeler dilerim.
+303	Senin şerefine havai fişek!
+304	Değerli olanı saklayıp gerisini bırakalım.
+305	Önce en büyükler
+306	Açık
+307	Bugün bana {0} dokundun!
+308	Düzen için harika bir gün.
+309	Bugünün skoru: {0}. Fena değil!
+310	Sıcaklığın yedi rengi!
+311	Kalpler!
+312	Ogonek yalnızca benzer fotoğraf serilerini ve aynı kopyaları bulur, en iyisini işaretler. Tek dokunuş: en iyisi kalır, diğerleri çöpe gider.
+313	Izgara
+314	Bir şey daha söyle
+315	Bayram yaklaşıyor! Telefonda yeni fotoğraflara yer olsun.
+316	Ekran görüntüsü yok
+317	Ekran görüntüleri
+318	Ekran görüntüleri fark ettirmeden birikir. Bakalım mı?
+319	Büyük olarak, tek tek bak
+320	Bak ne yapabiliyorum!
+321	Bak nasıl parlıyorum!
+322	Bak, gökkuşağı!
+323	Bak, kar şimdiden eriyor.
+324	Önce bir ay seç
+325	Önce yeniler
+326	Önce eskiler
+327	Önce büyükler
+328	Kar taneleri pencerenin dışında güzel, telefonda değil.
+329	Kar topu eridi!
+330	RAW fotoğraflar ayrı silinir, bir sonraki dokunuşla.
+331	Kaldır
+332	Teşekkürler! Kar gözlerinin önünde eriyor.
+333	Teşekkürler, Ogonek
+334	Uyuyorum, uyuyorum… Ay, yine dokunuş!
+335	Saklandım!
+336	Uyuyan köy
+337	Daha sıcak oldu
+338	Eski değirmen
+339	Boyutlar hesaplanıyor…
+340	Böyle devam!
+341	Telefonunda şimdi bahardaki kadar yer var.
+342	Sıcacık, sıcacık!
+343	Yalnızca ekran kayıtları
+344	Yalnızca telefonunda
+345	Tra-la-la!
+346	Şşş… Herkes uyuyor. Sessizce yapalım.
+347	Tak tak! Benim, Ogonek.
+348	Büyük videolar
+349	Koyu
+350	Sıcacık bir gün dilerim!
+351	Sıcak sarılmalar!
+352	Çok güzel fotoğrafların var.
+353	Silindi
+354	Sil: {0}{1}
+355	Hepsini kalıcı olarak sil
+356	Kalıcı olarak sil: {0}
+357	Silinenler 30 gün daha geri alınabilir. Ben göz kulak olurum.
+358	Silinenler burada 30 güne kadar durur, sonra Android onları kendisi kaldırır. Kalıcı olarak silersen yer hemen açılır. Dokunmak tek tek dosya seçer.
+359	Şimdiden {0}! Sıcaklık için teşekkürler!
+360	Geç oldu. Dinlenmeyi unutma.
+361	Gülümse! Gülümseyince her şey daha sıcak.
+362	Yaşasın! Her şey düzenli!
+363	Yaşasın! Daha sıcak oldu.
+364	Yaşasıııın!
+365	Sabah küçük işler için iyidir.
+366	Vay canına!
+367	Vay, ne hızlı! Gerçek bir usta.
+368	Dosyalar telefonun çöp kutusunda 30 gün kalır ve geri alınabilir. Yeri hemen boşaltmak için ana ekranda «Telefonun çöp kutusu»nu aç ve kalıcı olarak sil.
+369	Havai fişek!
+370	Sihirbazlık numarası!
+371	Fotoğraf
+372	Fotoğraf yerinde
+373	Fotoğraflar telefondan çıkmaz — her şey onda kontrol edilir. Onayın olmadan hiçbir şey silinmez; silinenler 30 gün boyunca «Son Silinenler» albümünden geri alınabilir.
+374	Fotoğraflar telefondan çıkmaz — her şey onda kontrol edilir. Onayın olmadan hiçbir şey silinmez; silinenler 30 gün boyunca telefonun çöp kutusundan geri alınabilir.
+375	Of! Mola!
+376	Of, soğudum. Haydi!
+377	Ha-ha!
+378	He-he!
+379	Hi-hi, buldun beni!
+380	Hi-hi, gıdıklanıyorum!
+381	Hi-hi-hi!
+382	Hop!
+383	İyi günler dilerim!
+384	Güzel fotoğraflar yaşamaya devam etsin.
+385	İyi hafta sonları!
+386	Harika görünüyorsun!
+387	Peki, bir saat şekerleme yapayım. Gerekirse çağır!
+388	Ellerini ısıtayım mı?
+389	Temiz, aydınlık ve sıcak. Teşekkürler!
+390	Galeri okunuyor…
+391	Bu ne?
+392	Yeri hemen boşaltmak için Fotoğraflar → «Son Silinenler»i aç ve albümü boşalt. Yoksa dosyalar orada 30 güne kadar kalır.
+393	Gıdı gıdı!
+394	Bu senin için!
+395	Bu henüz silme değil: fotoğraflar sen aşağıdaki «Sil»e dokunana kadar burada bekler.
+396	Bu bizim sırrımız.
+397	Bu sadece eğlence için bir oyun. Ogonek'in dünyası dondu. Gereksizleri silip telefonda yer açtıkça ısınır: her {0} bir yeri eritir.
+398	Bu fotoğraf çöpte; «Sil»e dokunduğunda silinecek.
+399	Rahatsız mı ediyorum? Sessizim.
+400	Sana zor yetişiyorum!
+401	Jöle gibiyim!
+402	Neye baktığını hatırlıyorum. Yenilerden başlıyoruz.
+403	Daha iyi görmen için ışık tutuyorum.
+404	Alevleniyorum!
+405	Buradayım, sakince kaydır.
+406	Bugün özellikle sıcağım.
+407	Güneş gibi parlıyorum!
+408	Parlıyorum!
+409	Ben de seni gördüğüme sevindim!
+410	Sadece nasılsın diye bakmaya geldim.
+411	Buradayım! Şimdi de burada!
+412	Buradayım! Ne oldu?
+413	Hemen yanındayım. Gerekirse çağır.
+414	Dil
+415	neredeyse aynı
+416	daha boş
+417	— silme, yerine koy. Büyük görmek için bir fotoğrafa dokun.
+418	← Çöpe
+419	← çöpe · sakla →
+420	other={0} dokunuş
+421	other={0} kez
+422	other={0} dosya

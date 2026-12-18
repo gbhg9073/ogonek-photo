@@ -91,7 +91,15 @@ total = count()
 copies = count("width=852")
 check("учебная галерея на месте", total >= 26 and copies == 3, f"фото {total}, копий {copies}")
 
+# Эмулятор иногда показывает «Pixel Launcher не отвечает»: закрыть, чтобы окно не перекрыло программу
+adb("shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS")
 adb("shell", "am", "start", "-n", f"{APP}/.MainActivity")
+# Первый запуск: выбор языка. Сначала английский — проверить, что экран переводится, затем русский
+check("экран выбора языка", find("langDone") is not None)
+tap("lang_en")
+check("язык меняется сразу", find("Choose a language") is not None or find("Continue") is not None)
+tap("lang_ru")
+tap("langDone")
 # Инструкция при первом запуске: пролистать до конца
 for _ in range(4):
     tap("nextGuide")

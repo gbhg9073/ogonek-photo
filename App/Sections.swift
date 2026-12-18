@@ -25,9 +25,9 @@ struct VideosView: View {
         let rows = self.rows
         List {
             if let progress = model.sizeProgress {
-                ProgressView(value: progress) { Text("Считаю размеры…").font(.og(.body)) }
+                ProgressView(value: progress) { Text(t("Считаю размеры…")).font(.og(.body)) }
             }
-            Toggle(isOn: $onlyRecordings) { Text("Только записи экрана").font(.og(.body)) }.tint(.sage)
+            Toggle(isOn: $onlyRecordings) { Text(t("Только записи экрана")).font(.og(.body)) }.tint(.sage)
             ForEach(rows) { row in
                 let id = row.id, asset = row.asset
                 HStack(spacing: 12) {
@@ -54,9 +54,9 @@ struct VideosView: View {
             }
         }
         .overlay {
-            if rows.isEmpty { OgonekNote(title: "Здесь пусто", mood: .sleepy) }
+            if rows.isEmpty { OgonekNote(title: t("Здесь пусто"), mood: .sleepy) }
         }
-        .navigationTitle("Тяжёлые видео")
+        .navigationTitle(t("Тяжёлые видео"))
         .paper()
         .modifier(TrashBar())
         .sheet(item: $preview) { PreviewScreen(asset: $0) }
@@ -90,7 +90,7 @@ struct GroupsView: View {
             LazyVStack(alignment: .leading, spacing: 24) {
                 scanPanel
                 if groups.isEmpty && scanner.ready && !scanner.running && scanner.done > 0 {
-                    OgonekNote(title: "Всё разобрано", text: "Здесь тепло и порядок.", mood: .cheer)
+                    OgonekNote(title: t("Всё разобрано"), text: t("Здесь тепло и порядок."), mood: .cheer)
                 }
                 ForEach(groups) { group in
                     GroupCard(group: group, copies: kind == .copies, preview: $preview)
@@ -98,7 +98,7 @@ struct GroupsView: View {
             }
             .padding(.vertical)
         }
-        .navigationTitle(kind == .similar ? "Похожие кадры" : "Копии")
+        .navigationTitle(kind == .similar ? t("Похожие кадры") : t("Копии"))
         .paper()
         .modifier(TrashBar())
         .sheet(item: $preview) { PreviewScreen(asset: $0) }
@@ -110,33 +110,33 @@ struct GroupsView: View {
             if scanner.running {
                 Ogonek(mood: .busy).frame(width: 130, height: 130).frame(maxWidth: .infinity)
                 ProgressView(value: Double(scanner.done), total: Double(max(scanner.total, 1))) {
-                    Text("Проверено \(scanner.done) из \(scanner.total)")
+                    Text(t("Проверено {0} из {1}", scanner.done, scanner.total))
                 }
-                Text("Держите программу открытой. Можно остановить и продолжить позже.")
+                Text(t("Держите программу открытой. Можно остановить и продолжить позже."))
                     .font(.og(.footnote)).foregroundStyle(.secondary)
-                Button("Остановить") { scanner.stop() }.buttonStyle(.bordered)
+                Button(t("Остановить")) { scanner.stop() }.buttonStyle(.bordered)
             } else if scanner.done < scanner.total {
                 Text(scanner.done == 0
-                     ? "Программа один раз просмотрит все фото прямо на телефоне. На большой галерее это займёт время, лучше поставить телефон на зарядку."
-                     : "Проверено \(scanner.done) из \(scanner.total).")
+                     ? t("Программа один раз просмотрит все фото прямо на телефоне. На большой галерее это займёт время, лучше поставить телефон на зарядку.")
+                     : t("Проверено {0} из {1}.", scanner.done, scanner.total))
                 if scanner.skipped > 0 {
-                    Text("Пропущено \(files(scanner.skipped)): их не удалось прочитать. Они остаются на месте.")
+                    Text(t("Пропущено {0}: их не удалось прочитать. Они остаются на месте.", files(scanner.skipped)))
                         .font(.og(.footnote)).foregroundStyle(.secondary)
                 }
-                Button(scanner.done == 0 ? "Начать проверку" : "Продолжить проверку") {
+                Button(scanner.done == 0 ? t("Начать проверку") : t("Продолжить проверку")) {
                     scanner.start(model.assets)
                 }
                 .buttonStyle(.borderedProminent)
             }
             if kind == .similar && scanner.done > 0 {
                 VStack(alignment: .leading) {
-                    Text("Насколько похожие искать").font(.og(.subheadline))
+                    Text(t("Насколько похожие искать")).font(.og(.subheadline))
                     Slider(value: $scanner.limit, in: 0.2...0.5) {
-                        Text("Насколько похожие искать")
+                        Text(t("Насколько похожие искать"))
                     } minimumValueLabel: {
-                        Text("почти одно").font(.og(.caption))
+                        Text(t("почти одно")).font(.og(.caption))
                     } maximumValueLabel: {
-                        Text("свободнее").font(.og(.caption))
+                        Text(t("свободнее")).font(.og(.caption))
                     } onEditingChanged: { editing in
                         if !editing { Task { await scanner.refresh(model.assets) } }
                     }
@@ -161,7 +161,7 @@ struct GroupCard: View {
         let anyMarked = free.count < group.assets.count
 
         VStack(alignment: .leading, spacing: 10) {
-            Text("\(group.assets.first?.dateText ?? "") · \(group.assets.count) шт.")
+            Text(t("{0} · {1} шт.", group.assets.first?.dateText ?? "", group.assets.count))
                 .font(.og(.subheadline)).foregroundStyle(.secondary)
                 .padding(.horizontal)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -181,7 +181,7 @@ struct GroupCard: View {
             .frame(height: 150)
             HStack {
                 // Число на кнопке честно говорит, сколько уйдёт в корзину.
-                Button("Лучший, \(group.assets.count - 1) в корзину") {
+                Button(t("Лучший, {0} в корзину", group.assets.count - 1)) {
                     guard let best else { return }
                     withAnimation {
                         model.keepBest(best.localIdentifier, of: group.ids)
@@ -189,14 +189,14 @@ struct GroupCard: View {
                 }
                 .accessibilityIdentifier("keepBest")
                 .buttonStyle(.borderedProminent)
-                Button(anyMarked ? "Готово" : "Оставить все") {
+                Button(anyMarked ? t("Готово") : t("Оставить все")) {
                     withAnimation { model.keepUnmarked(of: group.ids) }
                 }
                 .buttonStyle(.bordered)
                 .disabled(free.isEmpty)
             }
             .padding(.horizontal)
-            Text("Касание отмечает на удаление, долгое нажатие открывает крупно.")
+            Text(t("Касание отмечает на удаление, долгое нажатие открывает крупно."))
                 .font(.og(.caption)).foregroundStyle(.secondary).padding(.horizontal)
         }
     }
@@ -211,18 +211,18 @@ struct ScreenshotsView: View {
     var body: some View {
         Group {
             if model.screenshots.isEmpty {
-                OgonekNote(title: "Скриншотов нет")
+                OgonekNote(title: t("Скриншотов нет"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if grid {
                 ScreenshotsGrid()
             } else {
                 SwipeDeck(source: { model.screenshots }, resetKey: "shots",
-                          doneTitle: "Все скриншоты просмотрены",
-                          doneText: "Отмеченное ждёт в корзине. Сеткой можно выбрать сразу много.")
+                          doneTitle: t("Все скриншоты просмотрены"),
+                          doneText: t("Отмеченное ждёт в корзине. Сеткой можно выбрать сразу много."))
             }
         }
         .background(Color.paper.ignoresSafeArea())
-        .navigationTitle("Скриншоты")
+        .navigationTitle(t("Скриншоты"))
         .navigationBarTitleDisplayMode(grid ? .automatic : .inline)
         .toolbar {
             if !grid { ToolbarItem(placement: .topBarTrailing) { TrashButton() } }
@@ -231,7 +231,7 @@ struct ScreenshotsView: View {
                     Button {
                         grid.toggle()
                     } label: {
-                        Label(grid ? "Крупно" : "Сеткой", systemImage: grid ? "rectangle.portrait" : "square.grid.3x3")
+                        Label(grid ? t("Крупно") : t("Сеткой"), systemImage: grid ? "rectangle.portrait" : "square.grid.3x3")
                             .labelStyle(.titleAndIcon)
                             .font(.og(.subheadline, .medium))
                     }
@@ -262,7 +262,7 @@ struct ScreenshotsGrid: View {
                     }
                 }
             }
-            Text("Касание отмечает на удаление, долгое нажатие открывает крупно.")
+            Text(t("Касание отмечает на удаление, долгое нажатие открывает крупно."))
                 .font(.og(.footnote)).foregroundStyle(.secondary).padding()
         }
         .scrollContentBackground(.hidden)
@@ -277,7 +277,7 @@ struct ScreenshotsGrid: View {
         return HStack {
             Text(month.title).font(.og(.headline))
             Spacer()
-            Button(all ? "Снять" : "Отметить все") {
+            Button(all ? t("Снять") : t("Отметить все")) {
                 if all { model.unmark(ids) } else { model.mark(ids) }
             }
             .font(.og(.subheadline, .medium))
@@ -343,11 +343,11 @@ struct TrashView: View {
         ScrollView {
             if !list.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Это ещё не удаление: фото лежат здесь, пока вы не нажмёте «Удалить» внизу.")
+                    Text(t("Это ещё не удаление: фото лежат здесь, пока вы не нажмёте «Удалить» внизу."))
                         .font(.og(.body))
                     HStack(spacing: 8) {
                         RestoreBadge()
-                        Text("— не удалять, вернуть на место. Нажмите на фото, чтобы рассмотреть крупно.")
+                        Text(t("— не удалять, вернуть на место. Нажмите на фото, чтобы рассмотреть крупно."))
                             .font(.og(.footnote)).foregroundStyle(.secondary)
                     }
                 }
@@ -355,8 +355,8 @@ struct TrashView: View {
                 .padding(.horizontal, 20).padding(.top, 8)
             }
             Toggle(isOn: $model.trial) {
-                Text("Пробный режим").font(.og(.body))
-                Text("За один раз удаляется не больше \(AppModel.trialLimit) файлов").font(.og(.footnote))
+                Text(t("Пробный режим")).font(.og(.body))
+                Text(t("За один раз удаляется не больше {0} файлов", AppModel.trialLimit)).font(.og(.footnote))
             }
             .tint(.sage)
             .padding(16)
@@ -376,31 +376,31 @@ struct TrashView: View {
                                 RestoreBadge()
                             }
                             .padding(4)
-                            .accessibilityLabel("Не удалять")
+                            .accessibilityLabel(t("Не удалять"))
                             .accessibilityIdentifier("restoreOne")
                         }
                 }
             }
         }
-        .overlay { if list.isEmpty { OgonekNote(title: "Корзина пуста", mood: .sleepy) } }
+        .overlay { if list.isEmpty { OgonekNote(title: t("Корзина пуста"), mood: .sleepy) } }
         .paper()
-        .navigationTitle("Корзина")
+        .navigationTitle(t("Корзина"))
         .safeAreaInset(edge: .bottom) {
             if !list.isEmpty {
                 VStack(spacing: 10) {
                 if working {
-                    ProgressView("Подтвердите удаление в окне iOS…").font(.og(.footnote))
+                    ProgressView(t("Подтвердите удаление в окне iOS…")).font(.og(.footnote))
                     if slow {
-                        Text("Окно не появилось? Так бывает из-за ошибки iOS. Закройте «Огонёк» совсем и откройте снова: отметки сохранены. Если после этого появится окно удаления, оно про эти же файлы.")
+                        Text(t("Окно не появилось? Так бывает из-за ошибки iOS. Закройте «Огонёк» совсем и откройте снова: отметки сохранены. Если после этого появится окно удаления, оно про эти же файлы."))
                             .font(.og(.footnote)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                             .accessibilityIdentifier("slowHelp")
                     }
                 } else if model.rawWaits {
-                    Text("Снимки RAW удаляются отдельно, следующим нажатием.")
+                    Text(t("Снимки RAW удаляются отдельно, следующим нажатием."))
                         .font(.og(.footnote)).foregroundStyle(.secondary)
                 }
                 Button(role: .destructive, action: delete) {
-                    Label("Удалить \(files(model.nextBatch.count))\(model.nextBatchBytes.sizeSuffix)", systemImage: "trash")
+                    Label(t("Удалить {0}{1}", files(model.nextBatch.count), model.nextBatchBytes.sizeSuffix), systemImage: "trash")
                         .font(.og(.headline))
                         .frame(maxWidth: .infinity)
                 }
@@ -416,8 +416,8 @@ struct TrashView: View {
         .sheet(isPresented: Binding(get: { result != nil }, set: { if !$0 { result = nil } })) {
             if let result { DeletedSheet(count: result.count, bytes: result.bytes, exact: result.exact) }
         }
-        .alert("Корзина", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
-            Button("Понятно") {}
+        .alert(t("Корзина"), isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
+            Button(t("Понятно")) {}
         } message: {
             Text(message ?? "")
         }
@@ -436,7 +436,7 @@ struct TrashView: View {
             } catch let error as PHPhotosError where error.code == .userCancelled {
                 // Отмена в системном окне: всё остаётся в корзине.
             } catch {
-                message = "Не получилось удалить: \(error.localizedDescription)"
+                message = t("Не получилось удалить: {0}", error.localizedDescription)
             }
             hint.cancel()
             working = false

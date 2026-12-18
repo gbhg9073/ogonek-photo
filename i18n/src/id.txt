@@ -1,0 +1,423 @@
+0	 Hanya di ponselmu
+1	{0} · {1} item
+2	{0} · {1} kosong dari {2}
+3	{0} KB
+4	{0} byte
+5	{0} dari {1}
+6	{0} dari {1} · {2}
+7	Ini aku!
+8	Ha-a-acih!
+9	Wah, percikan api!
+10	Hacih!
+11	Aku tidak pernah menghapus apa pun tanpa «ya» darimu. Janji.
+12	Tanpa tanggal
+13	Brrr!
+14	Bum! Indahnya!
+15	Desa menyalakan jendelanya
+16	Di sampah: {0}{1}
+17	Di sampah: bisa dipulihkan
+18	Ke sampah
+19	Lentera kembali ke langit
+20	Suasana hati yang baik cocok untukmu.
+21	Galerimu seperti album penuh cerita.
+22	Kembalikan {0} ke galeri
+23	Kembalikan semua ke galeri
+24	Pulihkan atau hapus permanen
+25	Musim semi! Semua mencair, kita juga.
+26	Di musim semi ingin serba ringan. Di ponsel juga.
+27	Seluruh dunia Ogonek sudah hangat!
+28	Seluruh dunia hangat
+29	Malam untuk selimut dan hal-hal yang tenang.
+30	Wus!
+31	Hore-e-e!
+32	Wus! Semua rapi.
+33	Menimbang foto dan video…
+34	Video
+35	Video bisa memakan banyak ruang. Lihat di «Video besar».
+36	Aku lihat momen-momen ini penting bagimu.
+37	Ke kiri — ke sampah, ke kanan — simpan. Kalau menggeser kurang nyaman, di bawah ada tombol berlabel. Begitulah cara kerja «Semua foto berurutan», «Per bulan», dan «Tangkapan layar».
+38	Kiri — sampah, kanan — simpan. Gampang!
+39	Enaknya minum secangkir cokelat panas…
+40	Wah!
+41	Ini baru rapi! Aku sudah lebih hangat.
+42	Semua tangkapan layar sudah dipilah
+43	Semua foto
+44	Semua foto berurutan
+45	Total sentuhan: {0}. Aku hitung semuanya!
+46	Total dikosongkan: {0}
+47	Semua akan baik-baik saja.
+48	Semua sudah dilihat
+49	Semua rapi
+50	Nah, aku kembali bugar!
+51	Kamu penyihir, ya?
+52	Kamu menggeser, aku jadi hangat.
+53	Kamu hebat sekali.
+54	Pilih «Izinkan Akses Penuh». Semua foto diproses di ponsel dan tidak dikirim ke mana pun. Tidak ada yang dihapus tanpa konfirmasimu.
+55	Pilih «Izinkan semua». Semua foto diproses di ponsel dan tidak dikirim ke mana pun. Tidak ada yang dihapus tanpa konfirmasimu.
+56	Pilih bahasa
+57	Lebih tinggi, lebih tinggi!
+58	Akhir pekan! Tidak perlu buru-buru.
+59	GB
+60	Galeri berubah bukan hanya karena penghapusan. Lihat «Sampah ponsel».
+61	Galeri berubah bukan hanya karena penghapusan. Lihat «Baru Dihapus».
+62	Aku di mana? Cari aku!
+63	Di suatu tempat, satu tempat lagi sedang mencair. Terasa?
+64	Matamu juga butuh istirahat. Selamat tidur!
+65	Mata lelah? Lihat ke luar jendela semenit.
+66	Kepalaku pusing… tapi seru!
+67	Kota di atas awan
+68	Panas, panas!
+69	Siap untuk percikan baru!
+70	Selesai
+71	Selesai! Bagus.
+72	Ya, ya? Aku mendengarkan.
+73	Sedikit lagi, lalu kita istirahat.
+74	Berikutnya
+75	Aku bagi kehangatanku!
+76	Biarkan aplikasi terbuka. Kamu bisa berhenti dan lanjut nanti.
+77	Sampai ke awan!
+78	Selamat pagi! Matahari sudah bangun, aku juga.
+79	Selamat pagi! Sudah minum teh?
+80	Selamat malam! Semoga malammu nyaman.
+81	Selamat malam! Aku menyala khusus untukmu.
+82	Selamat siang!
+83	Lembah bintang jatuh
+84	Aku gemetar karena senang!
+85	Bisa diganti nanti di pengaturan.
+86	Kalau lelah, tutup aplikasinya. Semua akan diingat.
+87	Sedikit lagi dan semua rapi.
+88	Sedikit lagi dan tempat berikutnya akan mencair.
+89	Lagi!
+90	Lagi, lagi, lagi!
+91	Paling banyak {0} file sekaligus
+92	Di luar musim dingin, tapi di sini hangat.
+93	Buat permintaan!
+94	Memuat video…
+95	Tutup
+96	Hutan beku
+97	Terpakai {0}%
+98	Tidak ada yang tersisa di sini.
+99	Kosong di sini
+100	Di sini hangat dan rapi.
+101	Nyaman sekali. Terima kasih.
+102	Hebat! Lanjut?
+103	Di musim dingin kita ingin kehangatan. Aku bantu.
+104	Tahu apa yang aku suka? Saat hangat dan nyaman.
+105	Percikan emas! Jarang sekali terjadi.
+106	Percikan emas! Sudah {0}.
+107	Sesekali ia mengintip dari tepi layar dan mengatakan sesuatu yang baik. Sentuh agar ia beristirahat.
+108	Kadang satu foto bagus sudah cukup.
+109	Setiap foto berlebih itu seperti kepingan salju. Kita lelehkan?
+110	Setiap foto di tempatnya.
+111	Setiap 5 GB yang dikosongkan mencairkan satu dari delapan tempat. Ogonek di layar utama juga bisa dielus: sentuh dan lihat apa yang terjadi.
+112	Setiap langkah berarti.
+113	Ikuti ponsel
+114	Senangnya kita bersama.
+115	Banyak sekali kenangan indah!
+116	Cara pakai
+117	Hangatnya bersamamu!
+118	Senang kamu datang!
+119	Kenangan yang hangat!
+120	Sentuh untuk menandai hapus, tahan untuk membuka besar.
+121	Salinan
+122	Sampah
+123	Sampah belum berarti dihapus. Kamu bisa berubah pikiran.
+124	Sampah mulai penuh. Hapus kalau sudah siap.
+125	Sampah akan menunggu selama perlu.
+126	Sampah kosong
+127	Sampah ponsel
+128	Sampah ponsel kosong
+129	Sampah belum berarti dihapus
+130	Sampah, {0}
+131	Panduan singkat bergambar
+132	Indah! Lanjut.
+133	Aku berputar!
+134	Besar
+135	Cilukba!
+136	Baik, aku tidak mengganggu. Aku bisa dinyalakan lagi di pengaturan.
+137	Laut beku
+138	Hutan terbangun
+139	Musim panas! Waktu terbaik untuk foto baru.
+140	Banyak sekali matahari di musim panas! Hampir seperti aku.
+141	Lihat foto satu per satu
+142	Yang berlebih ke sampah, yang perlu di tempatnya.
+143	Tangkap komet!
+144	Tangkap, tangkap!
+145	Kamu pintar sekali!
+146	Terbaik
+147	Terbaik, {0} ke sampah
+148	La-la-la!
+149	MB
+150	Mercusuar
+151	Mercusuar bersinar lagi
+152	Kincir berputar lagi
+153	Aku tidak di sini…
+154	Ruang dikosongkan! Terasa makin hangat?
+155	Bulan
+156	Bulan sudah dilihat
+157	Dunia Ogonek
+158	Aku suka merapikan foto bersamamu.
+159	Aku suka!
+160	Aku hangat saat kamu di dekatku.
+161	Kamu boleh bangga!
+162	Tidak perlu sekaligus. Sedikit demi sedikit.
+163	Boleh aku di sini sebentar?
+164	Musik kehangatan!
+165	Sudah lama kita merapikan foto. Istirahat?
+166	Musim semi kembali ke laut
+167	Ayo rapikan, nanti jadi lebih hangat
+168	Fajar di atas lembah
+169	Sentuh aku!
+170	Sentuh foto, aku tunjukkan besar.
+171	Sentuh untuk melihat besar
+172	Kembali
+173	Seberapa mirip
+174	Pengaturan
+175	Mulai
+176	Mulai pemeriksaan
+177	Kamu menemukanku!
+178	Tenang, semua yang ditandai ada di sampah.
+179	Jangan lepaskan aku!
+180	Jangan datang lagi
+181	Gagal menghapus: {0}
+182	Tidak perlu buru-buru. Kerapian suka ketenangan.
+183	Santai saja, aku tunggu.
+184	Jangan hapus
+185	Tangga ke langit
+186	Tidak ada yang dihapus tanpa «ya» darimu.
+187	Sudah ada foto Tahun Baru? Simpan yang terbaik!
+188	Tahun baru, foto baru. Kita beri ruang?
+189	Belum ada foto baru. Yang ditandai menunggu di sampah.
+190	Sudah malam… Waktunya tidur?
+191	Di malam hari aku bersinar pelan.
+192	Peluk!
+193	Oh, sentuhan! Main, yuk?
+194	Ogonek
+195	Ogonek datang berkunjung
+196	Ogonek menemukan foto dan video berlebih: salinan, foto mirip, tangkapan layar, video besar. Semua diperiksa di ponsel itu sendiri; foto tidak dikirim ke mana pun.
+197	Ogonek menghangatkan dunianya: tempat {0} dari {1}
+198	Ogonek. Sentuh agar ia bersinar
+199	Ogonek. Sentuh untuk mengobrol
+200	Hanya sekali di ponsel — setelah itu cepat.
+201	Foto identik
+202	Oh! Kamu menemukanku! Terus sentuh — aku bisa memercikkan api.
+203	Aduh! Geli!
+204	Oh, kamu melihatku!
+205	Aduh, lagi!
+206	Oh, foto yang bagus! Aku juga akan menyimpannya.
+207	Ups, aku ketiduran. Kamu malah bekerja!
+208	Aduh, aku kepanasan! Biar aku dingin dulu…
+209	Jendelanya tidak muncul? Itu karena galat iOS. Tutup Ogonek sepenuhnya lalu buka lagi — tanda tersimpan. Jika kemudian muncul jendela penghapusan, itu untuk file yang sama.
+210	Hup-la!
+211	Ayo kosongkan ruang di ponselmu
+212	Kosongkan {0} lagi dan tempat ini akan mencair
+213	Kosongkan ruang
+214	Memberi ruang untuk yang baru!
+215	Dikosongkan {0} · {1}
+216	Musim gugur. Pakai baju hangat, aku yang menerangi.
+217	Di musim gugur secangkir teh terasa begitu nyaman.
+218	Simpan
+219	Biarkan di sampah
+220	Simpan semua
+221	Simpan yang terbaik dari seri
+222	Simpan →
+223	Sisa {0} dari {1}
+224	Berhenti
+225	Aku sudah dingin. Lanjut?
+226	Istirahat satu jam
+227	Istirahat juga bagian dari pekerjaan.
+228	Istirahat sampai {0}
+229	Aku beri tahu rahasia: salju mencair karena kebaikan.
+230	Akses hanya ke sebagian foto. Sentuh di sini dan pilih «Izinkan semua». Jika jendela tidak muncul: Setelan → Aplikasi → Ogonek → Izin → «Foto dan video».
+231	Akses hanya ke sebagian foto. Pengaturan → Aplikasi → Ogonek → Foto → «Akses Penuh».
+232	Buka sampah
+233	Buka sampah ponsel
+234	Buka pengaturan
+235	Kerja bagus! Kamu bisa istirahat.
+236	Urungkan
+237	Urungkan yang terakhir
+238	Tandai semua
+239	Yang ditandai menunggu di sampah.
+240	Yang ditandai menunggu di sampah. Di kisi kamu bisa memilih banyak sekaligus.
+241	Ditandai untuk dihapus
+242	Tampilan
+243	Fiuh, sudah malam… Hoaaam.
+244	Salah? Ada tombol «Urungkan».
+245	Jarimu tidak capek?
+246	Berubah pikiran? Sentuh panah hijau dan foto kembali. Penghapusan baru terjadi setelah tombol «Hapus» dan «ya» darimu di jendela iPhone. Selama 30 hari masih bisa dipulihkan dari album «Baru Dihapus».
+247	Berubah pikiran? Sentuh panah hijau dan foto kembali. Penghapusan baru terjadi setelah tombol «Hapus» dan «ya» darimu di jendela ponsel. Selama 30 hari masih bisa dipulihkan dari sampah ponsel.
+248	Istirahat? Saat yang pas untuk merapikan beberapa foto.
+249	Pirouette!
+250	Per bulan
+251	Elus
+252	Aku mengedipkan mata!
+253	Petunjuk «cara menggeser»
+254	Konfirmasi di jendela Android…
+255	Konfirmasi penghapusan di jendela iOS…
+256	Akan ditampilkan
+257	Tampilkan lagi
+258	Mengerti
+259	Minum air dulu. Aku tunggu.
+260	Waktunya peregangan! Ayo meregang bersamaku.
+261	Urutan
+262	Ponsel rapi, pikiran rapi.
+263	Foto mirip
+264	Foto mirip dan salinan
+265	Foto yang mirip aku cari sendiri. Kamu cukup pilih yang terbaik.
+266	Aku bernyanyi untukmu!
+267	Halo! Ada yang bisa kubantu?
+268	Halo! Aku Ogonek
+269	Halo! Aku gampang geli… tapi sentuh saja!
+270	Hai, hai!
+271	Mode uji coba
+272	Geser jari di atas foto
+273	Diperiksa {0} dari {1}
+274	Diperiksa {0} dari {1}.
+275	Sudah dicek: hanya yang ditandai yang dihapus
+276	Pemeriksaan terhenti: {0}
+277	Aplikasi akan memeriksa semua foto sekali, di ponsel itu sendiri. Kalau galerinya besar, ini butuh waktu; sebaiknya ponsel sambil diisi daya.
+278	Lanjutkan
+279	Lanjutkan pemeriksaan
+280	Lewati
+281	Dilewati {0}: tidak bisa dibaca. Tetap di tempatnya.
+282	Periksa lagi
+283	Lompat!
+284	Semoga ponselmu punya ruang untuk kebahagiaan baru.
+285	Biarkan saja — mereka menghangatkan.
+286	Hacih! Percikan masuk ke hidung.
+287	Pssst, saljunya mencair!
+288	Pssst… Terlalu panas!
+289	Puf!
+290	Puf, puf, enaknya!
+291	Pelangi!
+292	Satu, dua… hilang!
+293	Bangunkan
+294	Sudah dilihat
+295	Pilah satu per satu
+296	Izin → «Foto dan video» → akses ke semua foto dan video
+297	Izinkan akses
+298	Aku melelehkan kepingan salju!
+299	Selamat Tahun Baru! Semoga hangat.
+300	Bersamamu dunia jadi lebih hangat.
+301	Selamat pagi! Tidurmu nyenyak?
+302	Selamat hari raya! Semoga penuh kehangatan dan keajaiban.
+303	Kembang api untukmu!
+304	Kita simpan yang berharga dan relakan sisanya.
+305	Terbesar dulu
+306	Terang
+307	Hari ini kamu menyentuhku {0}!
+308	Hari yang bagus untuk merapikan.
+309	Skor hari ini: {0}. Lumayan!
+310	Tujuh warna kehangatan!
+311	Hati!
+312	Ogonek hanya menemukan seri foto mirip dan salinan identik, lalu menandai yang terbaik. Satu sentuhan: yang terbaik tetap, sisanya ke sampah.
+313	Kisi
+314	Bilang sesuatu lagi
+315	Hari raya sudah dekat! Semoga ponsel punya ruang untuk foto baru.
+316	Tidak ada tangkapan layar
+317	Tangkapan layar
+318	Tangkapan layar menumpuk tanpa disadari. Kita lihat?
+319	Lihat besar, satu per satu
+320	Lihat apa yang bisa kulakukan!
+321	Lihat betapa aku bisa bersinar!
+322	Lihat, pelangi!
+323	Lihat, saljunya sudah mencair.
+324	Pilih bulan dulu
+325	Terbaru dulu
+326	Terlama dulu
+327	Terberat dulu
+328	Kepingan salju indah di balik jendela, bukan di ponsel.
+329	Bola salju meleleh!
+330	Foto RAW dihapus terpisah, pada sentuhan berikutnya.
+331	Hapus dari daftar
+332	Terima kasih! Salju mencair di depan matamu.
+333	Terima kasih, Ogonek
+334	Tidur, tidur… Aduh, sentuhan lagi!
+335	Aku sembunyi!
+336	Desa yang tertidur
+337	Makin hangat
+338	Kincir tua
+339	Menghitung ukuran…
+340	Pertahankan!
+341	Sekarang ponselmu punya ruang sebanyak di musim semi.
+342	Hangat, hangat!
+343	Hanya rekaman layar
+344	Hanya di ponselmu
+345	Tra-la-la!
+346	Sst… Semua tidur. Kita lakukan pelan-pelan.
+347	Tok, tok! Ini aku, Ogonek.
+348	Video besar
+349	Gelap
+350	Semoga harimu hangat!
+351	Pelukan hangat!
+352	Fotomu indah-indah.
+353	Dihapus
+354	Hapus {0}{1}
+355	Hapus semua permanen
+356	Hapus permanen {0}
+357	Yang dihapus masih bisa dipulihkan selama 30 hari. Aku berjaga.
+358	Yang dihapus disimpan di sini hingga 30 hari, lalu Android menghapusnya sendiri. Ruang langsung kosong jika kamu menghapus permanen. Sentuhan memilih file satu per satu.
+359	Sudah {0}! Terima kasih atas kehangatannya!
+360	Sudah larut. Jangan lupa istirahat.
+361	Tersenyumlah! Dengan senyum semua lebih hangat.
+362	Hore! Semua rapi!
+363	Hore! Makin hangat.
+364	Horeee!
+365	Pagi cocok untuk hal-hal kecil.
+366	Wah!
+367	Wah, cepat sekali! Benar-benar ahli.
+368	File tetap 30 hari di sampah ponsel dan bisa dipulihkan. Untuk segera mengosongkan ruang, buka «Sampah ponsel» di layar utama dan hapus permanen.
+369	Kembang api!
+370	Trik sulap!
+371	Foto
+372	Foto ada di tempatnya
+373	Foto tidak meninggalkan ponsel — semua diperiksa di sana. Tidak ada yang dihapus tanpa konfirmasimu, dan yang dihapus masih bisa dipulihkan selama 30 hari dari album «Baru Dihapus».
+374	Foto tidak meninggalkan ponsel — semua diperiksa di sana. Tidak ada yang dihapus tanpa konfirmasimu, dan yang dihapus masih bisa dipulihkan selama 30 hari dari sampah ponsel.
+375	Fiuh! Jeda!
+376	Fiuh, sudah dingin. Ayo!
+377	Ha-ha!
+378	He-he!
+379	Hi-hi, kamu menemukanku!
+380	Hi-hi, geli!
+381	Hi-hi-hi!
+382	Hup!
+383	Semoga harimu menyenangkan!
+384	Semoga foto-foto indah tetap hidup.
+385	Selamat berakhir pekan!
+386	Kamu terlihat hebat!
+387	Baik, aku tidur sejam. Panggil kalau perlu!
+388	Mau kuhangatkan tanganmu?
+389	Bersih, terang, dan hangat. Terima kasih!
+390	Membaca galeri…
+391	Apa ini?
+392	Untuk segera mengosongkan ruang, buka Foto → «Baru Dihapus» dan kosongkan albumnya. Jika tidak, file tetap di sana hingga 30 hari.
+393	Kitik-kitik!
+394	Ini untukmu!
+395	Ini belum dihapus: foto menunggu di sini sampai kamu menyentuh «Hapus» di bawah.
+396	Ini rahasia kita.
+397	Ini hanya permainan untuk bersenang-senang. Dunia Ogonek membeku. Saat kamu menghapus yang tidak perlu dan ruang di ponsel kosong, dunia jadi hangat: setiap {0} mencairkan satu tempat.
+398	Foto ini ada di sampah dan akan dihapus saat kamu menyentuh «Hapus».
+399	Aku mengganggu? Aku diam saja.
+400	Aku hampir tak bisa mengikutimu!
+401	Aku seperti agar-agar!
+402	Aku ingat apa yang sudah kamu lihat. Kita mulai dari yang baru.
+403	Aku terangi supaya lebih jelas.
+404	Aku menyala!
+405	Aku di sini, geser dengan tenang.
+406	Hari ini aku sangat hangat.
+407	Aku bersinar seperti matahari!
+408	Aku bersinar!
+409	Aku juga senang melihatmu!
+410	Aku cuma mampir untuk melihat kabarmu.
+411	Aku di sini! Sekarang di sini!
+412	Aku di sini! Ada apa?
+413	Aku di dekatmu. Panggil kalau perlu.
+414	Bahasa
+415	hampir sama
+416	lebih longgar
+417	— jangan hapus, kembalikan. Sentuh foto untuk melihatnya besar.
+418	← Ke sampah
+419	← sampah · simpan →
+420	other={0} sentuhan
+421	other={0} kali
+422	other={0} file

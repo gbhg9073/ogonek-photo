@@ -117,11 +117,11 @@ class Buddy(private val prefs: SharedPreferences, private val scope: CoroutineSc
     fun sleepHour() {
         sleepUntil = System.currentTimeMillis() + 3_600_000
         prefs.edit().putLong("buddySleep", sleepUntil).apply()
-        say("Хорошо, посплю часок. Зовите, если что!", Mood.Sleepy, force = true, ignoreSleep = true)
+        say(t("Хорошо, посплю часок. Зовите, если что!"), Mood.Sleepy, force = true, ignoreSleep = true)
     }
 
     fun turnOff() {
-        say("Ладно, не буду мешать. Включить меня можно в настройках.", Mood.Sleepy, force = true, ignoreSleep = true)
+        say(t("Ладно, не буду мешать. Включить меня можно в настройках."), Mood.Sleepy, force = true, ignoreSleep = true)
         enabled = false
         prefs.edit().putBoolean("buddy", false).apply()
     }
@@ -224,7 +224,7 @@ class Buddy(private val prefs: SharedPreferences, private val scope: CoroutineSc
         recent.addLast(text)
         while (recent.size > 40) recent.removeFirst()
         prefs.edit().putString("buddyRecent", recent.joinToString("\n")).apply()
-        return text
+        return t(text)
     }
 }
 
@@ -510,7 +510,7 @@ private fun VisitView(buddy: Buddy, v: Visit) {
                 .graphicsLayer { rotationZ = tilt; scaleX = scale; scaleY = scale }
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { buddy.tapped() }
                 .testTag("buddy")
-                .semantics { contentDescription = "Огонёк. Нажмите, чтобы поговорить" },
+                .semantics { contentDescription = t("Огонёк. Нажмите, чтобы поговорить") },
             mood = v.mood, glow = 0.5f,
         )
         val bubble = p > 0.85f && (v.text != null)
@@ -547,12 +547,12 @@ private fun VisitView(buddy: Buddy, v: Visit) {
                 ) {
                     Text(v.text ?: "", fontSize = 16.sp, color = P.text)
                     if (buddy.menu) {
-                        TextButton(onClick = { buddy.another() }) { Text("Скажи ещё что-нибудь", color = P.clay, fontSize = 15.sp) }
+                        TextButton(onClick = { buddy.another() }) { Text(t("Скажи ещё что-нибудь"), color = P.clay, fontSize = 15.sp) }
                         TextButton(onClick = { buddy.sleepHour() }, modifier = Modifier.testTag("buddySleep")) {
-                            Text("Отдохни часок", color = P.clay, fontSize = 15.sp)
+                            Text(t("Отдохни часок"), color = P.clay, fontSize = 15.sp)
                         }
                         TextButton(onClick = { buddy.turnOff() }, modifier = Modifier.testTag("buddyOff")) {
-                            Text("Не показывайся больше", color = P.secondary, fontSize = 15.sp)
+                            Text(t("Не показывайся больше"), color = P.secondary, fontSize = 15.sp)
                         }
                     }
                 }

@@ -22,7 +22,11 @@ enum class Access { None, Partial, Full }
 enum class ThemeMode { System, Light, Dark }
 
 /** Порядок в «Все фото подряд». */
-enum class Order(val title: String) { Newest("Сначала новые"), Oldest("Сначала старые"), Biggest("Сначала тяжёлые") }
+enum class Order(private val ru: String) {
+    Newest("Сначала новые"), Oldest("Сначала старые"), Biggest("Сначала тяжёлые");
+
+    val title: String get() = t(ru)
+}
 
 sealed interface Route {
     data object Videos : Route
@@ -48,6 +52,18 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private var disk = Disk(app)
     private val resolver get() = getApplication<Application>().contentResolver
     private val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    init { I18n.init(app, prefs.getString("lang", null) ?: I18n.systemLanguage()) }
+
+    /** Язык уже выбран. При первом запуске программа сначала спрашивает язык. */
+    var langChosen by mutableStateOf(prefs.contains("lang"))
+        private set
+
+    fun changeLanguage(code: String) {
+        I18n.use(code)
+        langChosen = true
+        prefs.edit().putString("lang", I18n.lang).apply()
+    }
 
     var access by mutableStateOf(Access.None)
     var loading by mutableStateOf(false); private set
@@ -202,7 +218,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         screenshots = shots
         screenshotMonths = all.mapNotNull { m ->
             val list = m.items.filter { it.screenshot }
-            if (list.isEmpty()) null else Month(m.id, m.title, list)
+            if (list.isEmpty()) null else Month(m.id, list)
         }
         // Отметки чистим только при полном доступе: при частичном
         // список неполный, и можно потерять всё отмеченное.

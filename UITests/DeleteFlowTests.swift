@@ -75,11 +75,11 @@ final class DeleteFlowTests: XCTestCase {
         let month = app.cells.firstMatch
         XCTAssertTrue(month.waitForExistence(timeout: 30))
         month.tap()
-        tap("В корзину")
-        tap("В корзину")
-        tap("В корзину")
-        tap("Отменить")
-        tap("Оставить")
+        tap("swipeDelete")
+        tap("swipeDelete")
+        tap("swipeDelete")
+        tap("swipeUndo")
+        tap("swipeKeep")
         shot("1-свайпы")
 
         app.buttons["openTrash"].firstMatch.tap()
@@ -113,7 +113,7 @@ final class DeleteFlowTests: XCTestCase {
         let month = app.cells.firstMatch
         XCTAssertTrue(month.waitForExistence(timeout: 30))
         month.tap()
-        tap("В корзину")
+        tap("swipeDelete")
         Thread.sleep(forTimeInterval: 2)
         launch("trash", reset: false)
         let delete = app.buttons["deleteButton"]

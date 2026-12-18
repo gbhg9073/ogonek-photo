@@ -26,8 +26,10 @@ enum Disk {
 
 struct Month: Identifiable {
     let id: String
-    let title: String
     let assets: [PHAsset]
+
+    /// Название в текущем языке: «Декабрь 2026», «December 2026».
+    var title: String { I18n.monthTitle(Int(id) ?? 0) }
 }
 
 /// Порядок для «Все фото подряд».
@@ -36,9 +38,9 @@ enum Order: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .newest: "Сначала новые"
-        case .oldest: "Сначала старые"
-        case .biggest: "Сначала тяжёлые"
+        case .newest: t("Сначала новые")
+        case .oldest: t("Сначала старые")
+        case .biggest: t("Сначала тяжёлые")
         }
     }
 }
@@ -176,20 +178,12 @@ final class AppModel: ObservableObject {
             buckets[key, default: []].append(asset)
         }
 
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ru_RU")
-        formatter.dateFormat = "LLLL yyyy"
         out.months = order.map { key in
-            let list = buckets[key] ?? []
-            var title = "Без даты"
-            if key != 0, let date = list.first?.creationDate {
-                title = formatter.string(from: date).capitalizedFirst
-            }
-            return Month(id: String(key), title: title, assets: list)
+            Month(id: String(key), assets: buckets[key] ?? [])
         }
         out.screenshotMonths = out.months.compactMap { month in
             let shots = month.assets.filter { $0.mediaSubtypes.contains(.photoScreenshot) }
-            return shots.isEmpty ? nil : Month(id: month.id, title: month.title, assets: shots)
+            return shots.isEmpty ? nil : Month(id: month.id, assets: shots)
         }
         return out
     }
@@ -408,15 +402,7 @@ extension String {
 extension Int64 {
     /// Пока размер не посчитан, лучше промолчать, чем показать 0 кБ.
     var sizeSuffix: String { self > 0 ? " · " + fileSize : "" }
-    var fileSize: String { formatted(.byteCount(style: .file).locale(Locale(identifier: "ru_RU"))) }
-}
-
-/// 1 файл, 2 файла, 5 файлов
-func plural(_ n: Int, _ one: String, _ few: String, _ many: String) -> String {
-    let a = n % 10, b = n % 100
-    if a == 1 && b != 11 { return "\(n) \(one)" }
-    if (2...4).contains(a) && !(12...14).contains(b) { return "\(n) \(few)" }
-    return "\(n) \(many)"
+    var fileSize: String { formatted(.byteCount(style: .file).locale(I18n.locale)) }
 }
 
 func files(_ n: Int) -> String { plural(n, "файл", "файла", "файлов") }
