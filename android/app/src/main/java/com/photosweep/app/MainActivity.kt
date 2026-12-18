@@ -1,0 +1,489 @@
+package com.photosweep.app
+
+import android.Manifest
+import android.app.Activity
+import android.app.PendingIntent
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.FilterNone
+import androidx.compose.material.icons.filled.PanTool
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
+
+/** Настройки запуска для проверок: --ez reset true, --es screen similar, --ef warm 0.6 */
+object Launch {
+    var screen: String? = null
+    var warm = 0f
+}
+
+class MainActivity : ComponentActivity() {
+    private val model: AppModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        // Настройки запуска для проверок работают только в отладочной сборке:
+        // чужая программа не сможет сбросить отметки, открыв «Огонёк» с параметром.
+        val debug = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (savedInstanceState == null && debug) {
+            if (intent.getBooleanExtra("reset", false)) model.resetAll()
+            Launch.screen = intent.getStringExtra("screen")
+            Launch.warm = intent.getFloatExtra("warm", 0f)
+        }
+        model.keepAwake = { on ->
+            if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        setContent { OgonekTheme { Root(model) } }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        model.saveNow()
+        model.scanner.saveNow()
+    }
+}
+
+// MARK: Доступ к фото
+
+val readPermissions: Array<String>
+    get() = when {
+        Build.VERSION.SDK_INT >= 34 -> arrayOf(
+            Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO,
+            Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED,
+        )
+        Build.VERSION.SDK_INT >= 33 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO)
+        else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+    }
+
+fun currentAccess(activity: Activity): Access {
+    fun has(p: String) = ContextCompat.checkSelfPermission(activity, p) == PackageManager.PERMISSION_GRANTED
+    return when {
+        Build.VERSION.SDK_INT >= 33 && has(Manifest.permission.READ_MEDIA_IMAGES) && has(Manifest.permission.READ_MEDIA_VIDEO) -> Access.Full
+        Build.VERSION.SDK_INT < 33 && has(Manifest.permission.READ_EXTERNAL_STORAGE) -> Access.Full
+        Build.VERSION.SDK_INT >= 34 && has(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) -> Access.Partial
+        Build.VERSION.SDK_INT >= 33 && has(Manifest.permission.READ_MEDIA_IMAGES) -> Access.Partial
+        else -> Access.None
+    }
+}
+
+/** Системное окно Android: удалить, вернуть из корзины и т. п. Возвращает true, если человек согласился. */
+@Composable
+fun rememberSystemRequest(): suspend (PendingIntent) -> Boolean {
+    val waiting = remember { mutableStateOf<CompletableDeferred<Boolean>?>(null) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+        waiting.value?.complete(it.resultCode == Activity.RESULT_OK)
+    }
+    return remember {
+        val ask: suspend (PendingIntent) -> Boolean = { intent ->
+            val done = CompletableDeferred<Boolean>()
+            waiting.value = done
+            launcher.launch(IntentSenderRequest.Builder(intent.intentSender).build())
+            done.await()
+        }
+        ask
+    }
+}
+
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+fun Root(model: AppModel) {
+    val activity = LocalContext.current as Activity
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        model.access = currentAccess(activity)
+        model.refreshAfterResume()
+    }
+    Box(Modifier.fillMaxSize().background(P.paper).semantics { testTagsAsResourceId = true }) {
+        if (model.access == Access.None) AccessScreen(model) else Navigation(model)
+        model.deleted?.let { DeletedDialog(model, it) { model.deleted = null } }
+        model.preview?.let { PreviewDialog(model, it) { model.preview = null } }
+    }
+}
+
+@Composable
+fun AccessScreen(model: AppModel) {
+    val activity = LocalContext.current as Activity
+    val prefs = remember { activity.getSharedPreferences("settings", Activity.MODE_PRIVATE) }
+    var asked by remember { mutableStateOf(prefs.getBoolean("asked", false)) }
+    val scope = rememberCoroutineScope()
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        prefs.edit().putBoolean("asked", true).apply()
+        asked = true
+        model.access = currentAccess(activity)
+        scope.launch { model.reload() }
+    }
+    // Если Android больше не показывает окно запроса, остаются только настройки.
+    val blocked = asked && readPermissions.none { activity.shouldShowRequestPermissionRationale(it) }
+    Column(
+        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
+    ) {
+        Ogonek(Modifier.size(190.dp))
+        Text("Привет! Я Огонёк", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 32.sp)
+        Text("Наведём порядок и станет теплее", fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+        Text(
+            "Выберите «Разрешить все». Все снимки обрабатываются на телефоне и никуда не отправляются. " +
+                "Без вашего подтверждения ничего не удаляется.",
+            color = P.secondary, textAlign = TextAlign.Center,
+        )
+        if (!blocked) {
+            BigButton("Разрешить доступ", Modifier.testTag("allow")) { launcher.launch(readPermissions) }
+        } else {
+            BigButton("Открыть настройки") {
+                activity.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", activity.packageName, null)),
+                )
+            }
+            Text("Разрешения → «Фото и видео» → доступ ко всем фото и видео", color = P.secondary, fontSize = 13.sp, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+// MARK: Навигация
+
+@Composable
+fun Navigation(model: AppModel) {
+    val top = model.stack.lastOrNull()
+    BackHandler(enabled = top != null || model.preview != null || model.deleted != null) { model.back() }
+    LaunchedEffect(Unit) { model.reload() }
+    LaunchedEffect(model.items.size, model.loadedOnce) {
+        if (!model.loadedOnce) return@LaunchedEffect
+        model.scanner.refresh(model.items)
+        // Для проверок: запуск сразу на нужном экране.
+        val name = Launch.screen ?: return@LaunchedEffect
+        Launch.screen = null
+        val route = when (name) {
+            "videos" -> Route.Videos
+            "similar" -> Route.Similar
+            "copies" -> Route.Copies
+            "screenshots" -> Route.Screenshots
+            "months" -> Route.Months
+            "trash" -> Route.Trash
+            "phonetrash" -> Route.PhoneTrash
+            else -> null
+        } ?: return@LaunchedEffect
+        model.open(route)
+        if (route == Route.Similar || route == Route.Copies) model.startScan()
+    }
+    when (top) {
+        null -> HomeScreen(model)
+        Route.Videos -> VideosScreen(model)
+        Route.Similar -> GroupsScreen(model, copies = false)
+        Route.Copies -> GroupsScreen(model, copies = true)
+        Route.Screenshots -> ScreenshotsScreen(model)
+        Route.Months -> MonthsScreen(model)
+        Route.Trash -> TrashScreen(model)
+        Route.PhoneTrash -> PhoneTrashScreen(model)
+        is Route.OneMonth -> {
+            val month = model.months.firstOrNull { it.id == top.id }
+            if (month != null) SwipeScreen(model, month)
+            else Page(model, "Месяц", trashBar = false) {
+                OgonekNote("Месяц разобран", text = "Здесь больше ничего нет.", mood = Mood.Cheer)
+            }
+        }
+    }
+}
+
+// MARK: Общие части экранов
+
+/** Экран с заголовком, кнопкой «назад» и корзиной внизу. */
+@Composable
+fun Page(
+    model: AppModel,
+    title: String,
+    trashBar: Boolean = true,
+    actions: @Composable () -> Unit = {},
+    bottom: (@Composable () -> Unit)? = null,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    Column(Modifier.fillMaxSize().background(P.paper)) {
+        Row(
+            Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(start = 4.dp, end = 12.dp, top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = { model.back() }, modifier = Modifier.testTag("back")) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Назад", tint = P.clay)
+            }
+            Text(
+                title, fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 26.sp,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+            )
+            actions()
+        }
+        // Пустые экраны рисуются поверх списка, а не под ним.
+        Box(Modifier.weight(1f).fillMaxWidth(), content = content)
+        if (bottom != null) bottom()
+        else if (trashBar) TrashBar(model)
+        else Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars))
+    }
+}
+
+@Composable
+fun TrashBar(model: AppModel) {
+    if (model.marked.isEmpty()) {
+        Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars))
+        return
+    }
+    BottomPanel {
+        BigButton(
+            "В корзине ${files(model.marked.size)}${sizeSuffix(model.markedBytes)}",
+            Modifier.fillMaxWidth().testTag("trashBar"), icon = Icons.Filled.Delete,
+        ) { model.open(Route.Trash) }
+    }
+}
+
+@Composable
+fun BottomPanel(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxWidth()
+            .background(Brush.verticalGradient(0f to P.paper.copy(alpha = 0f), 0.3f to P.paper))
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        content = content,
+    )
+}
+
+@Composable
+fun BigButton(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = P.clay,
+    icon: ImageVector? = null,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    Button(
+        onClick = onClick, enabled = enabled, modifier = modifier.height(54.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Color.White),
+    ) {
+        if (icon != null) Icon(icon, null, Modifier.padding(end = 8.dp))
+        Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(P.card), content = content)
+}
+
+// MARK: Главный экран
+
+@Composable
+fun HomeScreen(model: AppModel) {
+    val scanner = model.scanner
+    LaunchedEffect(model.loadedOnce) { if (model.loadedOnce) model.loadPhoneTrash() }
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            WorldHero(model)
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
+                if (model.access == Access.Partial) {
+                    Card {
+                        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.Warning, null, tint = P.clay, modifier = Modifier.padding(end = 12.dp))
+                            Text(
+                                "Открыта только часть фото. Настройки → Приложения → Огонёк → Разрешения → " +
+                                    "«Фото и видео» → доступ ко всем.",
+                                fontSize = 15.sp,
+                            )
+                        }
+                    }
+                }
+                Section("Освободить место") {
+                    MenuRow("Тяжёлые видео", "Самые большие сверху", Icons.Filled.Videocam, P.plum, model.videos.size, "videos") {
+                        model.open(Route.Videos)
+                    }
+                    Line()
+                    MenuRow(
+                        "Похожие кадры", "Оставить лучший из серии", Icons.Filled.FilterNone, P.clay,
+                        if (scanner.ready && scanner.done > 0) scanner.similar.size else null, "similar",
+                    ) { model.open(Route.Similar) }
+                    Line()
+                    MenuRow(
+                        "Копии", "Одинаковые снимки", Icons.Filled.ContentCopy, P.sky,
+                        if (scanner.ready && scanner.done > 0) scanner.copies.size else null, "copies",
+                    ) { model.open(Route.Copies) }
+                    Line()
+                    MenuRow("Скриншоты", "Целыми месяцами", Icons.Filled.PhoneAndroid, P.sage, model.screenshots.size, "screenshots") {
+                        model.open(Route.Screenshots)
+                    }
+                }
+                Section("Разобрать не спеша") {
+                    MenuRow("По месяцам", "Влево удалить, вправо оставить", Icons.Filled.PanTool, P.clay, null, "months") {
+                        model.open(Route.Months)
+                    }
+                    if (model.phoneTrash.isNotEmpty()) {
+                        Line()
+                        MenuRow(
+                            "Корзина телефона", "Вернуть или удалить навсегда", Icons.Filled.DeleteSweep, P.secondary,
+                            model.phoneTrash.size, "phonetrash",
+                        ) { model.open(Route.PhoneTrash) }
+                    }
+                }
+            }
+        }
+        TrashBar(model)
+    }
+}
+
+@Composable
+private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(title, fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 21.sp, modifier = Modifier.padding(start = 4.dp))
+        Card(content = content)
+    }
+}
+
+@Composable
+private fun Line() = HorizontalDivider(Modifier.padding(start = 68.dp), color = P.line)
+
+@Composable
+private fun MenuRow(
+    title: String, hint: String, icon: ImageVector, color: Color, count: Int?, tag: String, onClick: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).testTag("row_$tag").padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(38.dp).background(color.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = color, modifier = Modifier.size(20.dp))
+        }
+        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+            Text(title, fontSize = 17.sp)
+            Text(hint, fontSize = 13.sp, color = P.secondary)
+        }
+        if (count != null) Text(number(count.toLong()), color = P.secondary)
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = P.secondary.copy(alpha = 0.6f))
+    }
+}
+
+/** Мир Огонька: чем больше места освобождено, тем теплее пейзаж. */
+@Composable
+fun WorldHero(model: AppModel) {
+    val journey = Journey(if (Launch.warm > 0) (Launch.warm * Place.STEP).toLong() else model.freed)
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth().height(380.dp), contentAlignment = Alignment.BottomCenter) {
+            Scenery(
+                journey.place, journey.warmth.toFloat(),
+                Modifier.fillMaxSize()
+                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            Brush.verticalGradient(0.72f to Color.Black, 1f to Color.Transparent),
+                            blendMode = BlendMode.DstIn,
+                        )
+                    },
+            )
+            Ogonek(Modifier.size(150.dp), glow = 0.45f + 0.4f * journey.warmth.toFloat())
+        }
+        Column(
+            Modifier.padding(horizontal = 24.dp, vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                if (journey.finished) journey.place.thawed else journey.place.name,
+                fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 32.sp, textAlign = TextAlign.Center,
+            )
+            if (!journey.finished) {
+                LinearProgressIndicator(
+                    progress = { journey.warmth.toFloat() }, color = Coral, trackColor = P.line,
+                    modifier = Modifier.width(190.dp), drawStopIndicator = {},
+                )
+                Text("Освободите ${fileSize(journey.left)}, и здесь станет тепло", color = P.secondary, fontSize = 15.sp,
+                    textAlign = TextAlign.Center)
+            }
+            Text(
+                if (model.loading && !model.loadedOnce) "Читаю галерею…"
+                else "${files(model.items.size)} · свободно ${fileSize(model.freeSpace)} из ${fileSize(model.totalSpace)}",
+                color = P.secondary, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.testTag("summary"),
+            )
+        }
+    }
+}

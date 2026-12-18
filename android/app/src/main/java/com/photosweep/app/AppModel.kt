@@ -1,0 +1,270 @@
+package com.photosweep.app
+
+import android.app.Application
+import android.content.Context
+import android.os.Environment
+import android.os.StatFs
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+enum class Access { None, Partial, Full }
+
+sealed interface Route {
+    data object Videos : Route
+    data object Similar : Route
+    data object Copies : Route
+    data object Screenshots : Route
+    data object Months : Route
+    data object Trash : Route
+    data object PhoneTrash : Route
+    data class OneMonth(val id: String) : Route
+}
+
+/** Итог удаления. exact: галерея сверена до и после, исчезли отмеченные файлы и только они. */
+data class Deletion(val count: Int = 0, val bytes: Long = 0, val exact: Boolean = true)
+
+class AppModel(app: Application) : AndroidViewModel(app) {
+    /** Приставка к именам файлов: у тестов свои отметки. */
+    var store = ""
+        set(value) { field = value; disk = Disk(getApplication(), value); restore() }
+    private var disk = Disk(app)
+    private val resolver get() = getApplication<Application>().contentResolver
+    private val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    var access by mutableStateOf(Access.None)
+    var loading by mutableStateOf(false); private set
+    var loadedOnce by mutableStateOf(false); private set
+    /** Все фото и видео, новые сверху. */
+    var items by mutableStateOf<List<Media>>(emptyList()); private set
+    var months by mutableStateOf<List<Month>>(emptyList()); private set
+    var videos by mutableStateOf<List<Media>>(emptyList()); private set
+    var screenshots by mutableStateOf<List<Media>>(emptyList()); private set
+    var screenshotMonths by mutableStateOf<List<Month>>(emptyList()); private set
+    var byId by mutableStateOf<Map<Long, Media>>(emptyMap()); private set
+
+    /** Внутренняя корзина: отмечено, но ещё не удалено. */
+    var marked by mutableStateOf<Set<Long>>(emptySet()); private set
+    /** Просмотрено и оставлено. */
+    var kept by mutableStateOf<Set<Long>>(emptySet()); private set
+    /** Группы похожих, по которым решение уже принято. */
+    var settled by mutableStateOf<Set<Long>>(emptySet()); private set
+    /** Сколько всего освобождено за всё время: это тепло для мира Огонька. */
+    var freed by mutableStateOf(0L); private set
+    var freeSpace by mutableStateOf(0L); private set
+    var totalSpace by mutableStateOf(0L); private set
+
+    /** Пробный режим: за один раз удаляется не больше 10 файлов. */
+    var trial by mutableStateOf(prefs.getBoolean("trial", true))
+        private set
+
+    fun changeTrial(on: Boolean) {
+        trial = on
+        prefs.edit().putBoolean("trial", on).apply()
+    }
+
+    val stack = mutableStateListOf<Route>()
+    /** Снимок, открытый на весь экран, и итог последнего удаления: рисуются поверх всех экранов. */
+    var preview by mutableStateOf<Media?>(null)
+    var deleted by mutableStateOf<Deletion?>(null)
+    fun open(route: Route) { stack.add(route) }
+    fun back(): Boolean = when {
+        preview != null -> { preview = null; true }
+        deleted != null -> { deleted = null; true }
+        stack.isEmpty() -> false
+        else -> { stack.removeAt(stack.lastIndex); true }
+    }
+
+    private var saveJob: Job? = null
+
+    val scanner = Scanner(app, viewModelScope)
+    /** Экран не гаснет, пока идёт проверка снимков. */
+    var keepAwake: (Boolean) -> Unit = {}
+
+    fun startScan() = scanner.start(items) { keepAwake(it) }
+
+    init { restore() }
+
+    /** Для проверок: начать без прежних отметок. */
+    fun resetAll() {
+        marked = emptySet(); kept = emptySet(); settled = emptySet(); freed = 0
+        saveNow()
+    }
+
+    fun refreshAfterResume() {
+        viewModelScope.launch {
+            reload()
+            if (access != Access.None) loadPhoneTrash()
+        }
+    }
+
+    private fun restore() {
+        marked = disk.loadSet("marked")
+        kept = disk.loadSet("kept")
+        settled = disk.loadSet("settled")
+        freed = disk.loadLong("freed")
+    }
+
+    // MARK: Загрузка
+
+    suspend fun reload() {
+        if (access == Access.None || loading) return
+        loading = true
+        val found = withContext(Dispatchers.IO) { Gallery.load(resolver) }
+        val map = HashMap<Long, Media>(found.size * 2)
+        for (m in found) map[m.id] = m
+        byId = map
+        items = found
+        val all = Gallery.months(found)
+        months = all
+        videos = found.filter { it.video }
+        val shots = found.filter { it.screenshot }
+        screenshots = shots
+        screenshotMonths = all.mapNotNull { m ->
+            val list = m.items.filter { it.screenshot }
+            if (list.isEmpty()) null else Month(m.id, m.title, list)
+        }
+        // Отметки чистим только при полном доступе: при частичном
+        // список неполный, и можно потерять всё отмеченное.
+        if (access == Access.Full && found.isNotEmpty()) {
+            val alive = marked.filterTo(HashSet()) { it in map }
+            if (alive.size != marked.size) { marked = alive; scheduleSave() }
+        }
+        readSpace()
+        loading = false
+        loadedOnce = true
+    }
+
+    private fun readSpace() {
+        runCatching {
+            val stat = StatFs(Environment.getDataDirectory().path)
+            freeSpace = stat.availableBytes
+            totalSpace = stat.totalBytes
+        }
+    }
+
+    // MARK: Отметки
+
+    fun mark(ids: Collection<Long>) {
+        marked = marked + ids
+        kept = kept - ids.toSet()
+        scheduleSave()
+    }
+
+    fun unmark(ids: Collection<Long>) {
+        marked = marked - ids.toSet()
+        scheduleSave()
+    }
+
+    fun toggle(id: Long) = if (id in marked) unmark(listOf(id)) else mark(listOf(id))
+
+    fun keep(ids: Collection<Long>) {
+        kept = kept + ids
+        marked = marked - ids.toSet()
+        scheduleSave()
+    }
+
+    /** Один снимок группы остаётся всегда, остальные - в корзину. */
+    fun keepBest(best: Long, of: List<Long>) {
+        mark(of.filter { it != best })
+        keep(listOf(best))
+        settled = settled + of
+    }
+
+    /** Всё, что в группе не отмечено, остаётся. */
+    fun keepUnmarked(of: List<Long>) {
+        keep(of.filter { it !in marked })
+        settled = settled + of
+    }
+
+    /** Вернуть в состояние «ещё не просмотрено». */
+    fun reset(ids: Collection<Long>) {
+        val set = ids.toSet()
+        kept = kept - set
+        marked = marked - set
+        scheduleSave()
+    }
+
+    fun isNew(m: Media) = m.id !in kept && m.id !in marked
+
+    val markedItems: List<Media>
+        get() = marked.mapNotNull { byId[it] }.sortedWith(compareByDescending<Media> { it.date }.thenByDescending { it.id })
+
+    val markedBytes: Long get() = marked.sumOf { byId[it]?.size ?: 0L }
+
+    private fun scheduleSave() {
+        saveJob?.cancel()
+        saveJob = viewModelScope.launch {
+            delay(1000)
+            saveNow()
+        }
+    }
+
+    fun saveNow() {
+        disk.saveSet("marked", marked)
+        disk.saveSet("kept", kept)
+        disk.saveSet("settled", settled)
+        disk.saveLong("freed", freed)
+    }
+
+    // MARK: Удаление
+
+    /** Что удалится следующим нажатием. */
+    val nextBatch: List<Media> get() = nextBatch(markedItems, { it.raw }, if (trial) TRIAL_LIMIT else Int.MAX_VALUE)
+
+    val nextBatchBytes: Long get() = nextBatch.sumOf { it.size }
+
+    /** В корзине есть и обычные файлы, и RAW: RAW останутся на следующий раз. */
+    val rawWaits: Boolean
+        get() {
+            val count = marked.count { byId[it]?.raw == true }
+            return count in 1 until marked.size
+        }
+
+    /**
+     * Единственное место, где что-то удаляется из галереи.
+     * confirm показывает системное окно Android и возвращает true, если человек согласился.
+     * Возвращает null, если удаление отменили.
+     */
+    suspend fun deleteMarked(confirm: suspend (List<Media>) -> Boolean): Deletion? {
+        val list = nextBatch
+        if (list.isEmpty()) return Deletion()
+        // Если что-то пойдёт не так и программу закроют, отметки уже на диске.
+        saveNow()
+        val ids = list.mapTo(HashSet()) { it.id }
+        val before = withContext(Dispatchers.IO) { Gallery.ids(resolver) }
+
+        if (!confirm(list)) return null
+
+        val after = withContext(Dispatchers.IO) { Gallery.ids(resolver) }
+        val gone = list.filter { it.id !in after }
+        marked = marked - gone.mapTo(HashSet()) { it.id }
+        val bytes = gone.sumOf { it.size }
+        freed += bytes
+        saveNow()
+        while (loading) delay(50)
+        reload()
+        val exact = (before - ids).all { it in after } && ids.none { it in after }
+        return Deletion(gone.size, bytes, exact)
+    }
+
+    // MARK: Корзина телефона
+
+    var phoneTrash by mutableStateOf<List<Media>>(emptyList()); private set
+
+    suspend fun loadPhoneTrash() {
+        phoneTrash = withContext(Dispatchers.IO) { Gallery.load(resolver, trashed = true) }
+    }
+
+    companion object {
+        const val TRIAL_LIMIT = 10
+    }
+}
