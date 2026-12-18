@@ -223,7 +223,7 @@ struct HomeView: View {
                 }
                 Spacer()
                 if let count { Text(count, format: .number).font(.og(.body)).foregroundStyle(.secondary).monospacedDigit() }
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
             }
             .padding(.horizontal, 16).padding(.vertical, 12)
             .contentShape(Rectangle())

@@ -21,7 +21,7 @@ struct SettingsView: View {
                             Text(t("Короткая инструкция с картинками")).font(.og(.footnote)).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                        Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
                     }
                     .padding(16)
                     .background(Color.card, in: RoundedRectangle(cornerRadius: 22))
@@ -36,7 +36,7 @@ struct SettingsView: View {
                             Image(systemName: "globe").font(.title3).foregroundStyle(Color.clay)
                             Text(I18n.language.name).font(.og(.body)).foregroundStyle(.primary)
                             Spacer()
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
                         }
                         .padding(16)
                         .contentShape(Rectangle())
