@@ -73,6 +73,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -247,8 +248,8 @@ fun AccessScreen(model: AppModel) {
         verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
     ) {
         Ogonek(Modifier.size(190.dp))
-        Text(t("Привет! Я Огонёк"), fontFamily = Display, fontWeight = FontWeight.SemiBold, fontSize = 26.sp)
-        Text(t("Наведём порядок и станет теплее"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+        Text(t("Привет! Я Огонёк"), fontFamily = Display, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, textAlign = TextAlign.Center)
+        Text(t("Наведём порядок и станет теплее"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp, textAlign = TextAlign.Center)
         Text(
             t("Выберите «Разрешить все». Все снимки обрабатываются на телефоне и никуда не отправляются. Без вашего подтверждения ничего не удаляется."),
             color = P.secondary, textAlign = TextAlign.Center,
@@ -340,9 +341,12 @@ fun Page(
             IconButton(onClick = { model.back() }, modifier = Modifier.testTag("back")) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, t("Назад"), tint = P.clay)
             }
+            // Длинный заголовок (немецкий, турецкий…) сначала уменьшается до 15 sp, и лишь потом обрезается.
+            var size by remember(title) { mutableFloatStateOf(21f) }
             Text(
-                title, fontFamily = Display, fontWeight = FontWeight.Medium, fontSize = 21.sp,
+                title, fontFamily = Display, fontWeight = FontWeight.Medium, fontSize = size.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                onTextLayout = { if (it.hasVisualOverflow && size > 15f) size -= 1.5f },
             )
             actions()
         }

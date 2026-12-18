@@ -80,8 +80,8 @@ struct AccessView: View {
     var body: some View {
         VStack(spacing: 20) {
             Ogonek().frame(width: 190, height: 190)
-            Text(t("Привет! Я Огонёк")).font(.display(.largeTitle))
-            Text(t("Наведём порядок и станет теплее")).font(.og(.headline))
+            Text(t("Привет! Я Огонёк")).font(.display(.largeTitle)).multilineTextAlignment(.center)
+            Text(t("Наведём порядок и станет теплее")).font(.og(.headline)).multilineTextAlignment(.center)
             Text(t("Выберите «Полный доступ». Все снимки обрабатываются на телефоне и никуда не отправляются. Без вашего подтверждения ничего не удаляется."))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
