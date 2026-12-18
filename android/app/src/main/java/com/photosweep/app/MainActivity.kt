@@ -95,6 +95,8 @@ import kotlinx.coroutines.launch
 /** Настройки запуска для проверок: --ez reset true, --es screen similar, --ef warm 0.6 */
 object Launch {
     var screen: String? = null
+    /** Отметить все файлы, чьё имя начинается так (только для проверок). */
+    var mark: String? = null
     var warm = 0f
 }
 
@@ -110,6 +112,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null && debug) {
             if (intent.getBooleanExtra("reset", false)) model.resetAll()
             Launch.screen = intent.getStringExtra("screen")
+            Launch.mark = intent.getStringExtra("mark")
             Launch.warm = intent.getFloatExtra("warm", 0f)
         }
         model.keepAwake = { on ->
@@ -232,6 +235,8 @@ fun Navigation(model: AppModel) {
     LaunchedEffect(model.items.size, model.loadedOnce) {
         if (!model.loadedOnce) return@LaunchedEffect
         model.scanner.refresh(model.items)
+        Launch.mark?.let { prefix -> model.mark(model.items.filter { it.name.startsWith(prefix) }.map { it.id }) }
+        Launch.mark = null
         // Для проверок: запуск сразу на нужном экране.
         val name = Launch.screen ?: return@LaunchedEffect
         Launch.screen = null
@@ -357,18 +362,24 @@ fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> U
 @Composable
 fun HomeScreen(model: AppModel) {
     val scanner = model.scanner
+    val activity = LocalContext.current as Activity
+    val askAgain = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        model.access = currentAccess(activity)
+        model.refreshAfterResume()
+    }
     LaunchedEffect(model.loadedOnce) { if (model.loadedOnce) model.loadPhoneTrash() }
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             WorldHero(model)
             Column(Modifier.padding(horizontal = 20.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
                 if (model.access == Access.Partial) {
-                    Card {
+                    // Android снова покажет окно доступа: там можно выбрать «Разрешить все».
+                    Card(Modifier.clickable { askAgain.launch(readPermissions) }.testTag("partial")) {
                         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.Warning, null, tint = P.clay, modifier = Modifier.padding(end = 12.dp))
                             Text(
-                                "Открыта только часть фото. Настройки → Приложения → Огонёк → Разрешения → " +
-                                    "«Фото и видео» → доступ ко всем.",
+                                "Открыта только часть фото. Нажмите сюда и выберите «Разрешить все». Если окно не появится: " +
+                                    "Настройки → Приложения → Огонёк → Разрешения → «Фото и видео».",
                                 fontSize = 15.sp,
                             )
                         }

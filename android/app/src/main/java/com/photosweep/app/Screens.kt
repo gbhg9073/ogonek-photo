@@ -66,6 +66,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -482,6 +485,19 @@ fun DeletedDialog(model: AppModel, result: Deletion, onClose: () -> Unit) {
 
 @Composable
 fun PreviewDialog(model: AppModel, m: Media, onClose: () -> Unit) {
+    // На чёрном фоне значки строки состояния - светлые.
+    val view = LocalView.current
+    DisposableEffect(Unit) {
+        val window = (view.context as android.app.Activity).window
+        val bars = WindowCompat.getInsetsController(window, view)
+        val light = bars.isAppearanceLightStatusBars
+        bars.isAppearanceLightStatusBars = false
+        bars.isAppearanceLightNavigationBars = false
+        onDispose {
+            bars.isAppearanceLightStatusBars = light
+            bars.isAppearanceLightNavigationBars = light
+        }
+    }
     run {
         Column(Modifier.fillMaxSize().background(Color.Black).blockTouches()) {
             Row(

@@ -333,7 +333,7 @@ class Scanner(private val context: Context, private val scope: CoroutineScope) {
                                 done += found.size
                                 skipped += range.count() - found.size
                                 finished++
-                                if (finished % 60 == 0) {
+                                if (finished % 10 == 0) {
                                     saveCache()
                                     rebuild(list)
                                 }
