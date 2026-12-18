@@ -321,7 +321,7 @@ struct RoundButton: View {
 struct SwipeHint: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
+            let tm = timeline.date.timeIntervalSinceReferenceDate
             VStack(spacing: 18) {
                 Text(t("Проведите пальцем по фото"))
                     .font(.og(.title3, .semibold))
@@ -329,7 +329,7 @@ struct SwipeHint: View {
                 Image(systemName: "hand.point.up.left.fill")
                     .font(.system(size: 54))
                     .foregroundStyle(.white)
-                    .offset(x: sin(t * 2.2) * 70)
+                    .offset(x: sin(tm * 2.2) * 70)
                 HStack(spacing: 12) {
                     pill(t("← В корзину"), .clay)
                     pill(t("Оставить →"), .sage)

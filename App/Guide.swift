@@ -114,8 +114,8 @@ struct GuideView: View {
 
 /// Плавный шаг от 0 до 1 между a и b.
 private func step(_ x: Double, _ a: Double, _ b: Double) -> Double {
-    let t = min(max((x - a) / (b - a), 0), 1)
-    return t * t * (3 - 2 * t)
+    let tm = min(max((x - a) / (b - a), 0), 1)
+    return tm * tm * (3 - 2 * tm)
 }
 
 /// Секунды для анимации картинок.
@@ -171,8 +171,8 @@ private struct FakePhoto: View {
 /// Телефон, у которого память освобождается, и Огонёк рядом.
 private struct StoragePicture: View {
     var body: some View {
-        Clock { t in
-            let c = t.truncatingRemainder(dividingBy: 5)
+        Clock { tm in
+            let c = tm.truncatingRemainder(dividingBy: 5)
             let freed = step(c, 1.2, 3.2) * (1 - step(c, 4.4, 5))
             let used = 0.92 - 0.42 * freed
             HStack(spacing: 18) {
@@ -224,8 +224,8 @@ private struct TintedIcon: LabelStyle {
 /// Карточка улетает влево в корзину, следующая — вправо и остаётся.
 private struct SwipePicture: View {
     var body: some View {
-        Clock { t in
-            let c = t.truncatingRemainder(dividingBy: 4.4)
+        Clock { tm in
+            let c = tm.truncatingRemainder(dividingBy: 4.4)
             let left = step(c, 0.5, 1.3)
             let right = step(c, 2.7, 3.5)
             let top = c < 2.2 ? 0 : 1
@@ -275,8 +275,8 @@ private struct SwipePicture: View {
 /// Три похожих кадра: лучший получает звезду, остальные уходят в корзину.
 private struct SimilarPicture: View {
     var body: some View {
-        Clock { t in
-            let c = t.truncatingRemainder(dividingBy: 5)
+        Clock { tm in
+            let c = tm.truncatingRemainder(dividingBy: 5)
             let star = step(c, 0.8, 1.2)
             let away = step(c, 2.0, 2.8) * (1 - step(c, 4.4, 4.9))
             HStack(spacing: 10) {
@@ -320,8 +320,8 @@ private struct SimilarPicture: View {
 /// Фото падает в корзину и возвращается по зелёной стрелке.
 private struct TrashPicture: View {
     var body: some View {
-        Clock { t in
-            let c = t.truncatingRemainder(dividingBy: 5.2)
+        Clock { tm in
+            let c = tm.truncatingRemainder(dividingBy: 5.2)
             let down = step(c, 0.6, 1.5) * (1 - step(c, 3.0, 3.9))
             let undo = step(c, 2.4, 2.7) * (1 - step(c, 3.9, 4.2))
             VStack(spacing: 10) {
@@ -357,8 +357,8 @@ private struct TrashPicture: View {
 /// Пейзаж оттаивает, Огонёк сияет.
 private struct WorldPicture: View {
     var body: some View {
-        Clock { t in
-            let warmth = 0.5 - 0.5 * cos(t * 2 * .pi / 6)
+        Clock { tm in
+            let warmth = 0.5 - 0.5 * cos(tm * 2 * .pi / 6)
             ZStack(alignment: .bottom) {
                 SceneryView(place: Place.all[0], warmth: warmth)
                 Ogonek(mood: warmth > 0.7 ? .cheer : .happy, glow: 0.4 + 0.5 * warmth)

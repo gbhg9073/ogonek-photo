@@ -87,8 +87,8 @@ private final class Channel {
 
     init(_ value: Double) { from = value; to = value }
 
-    func value(_ t: Double) -> Double {
-        let x = t - start
+    func value(_ tm: Double) -> Double {
+        let x = tm - start
         if x >= duration { return to }
         switch curve {
         case .linear: return from + (to - from) * x / duration
@@ -102,12 +102,12 @@ private final class Channel {
         }
     }
 
-    func moving(_ t: Double) -> Bool { t - start < duration }
+    func moving(_ tm: Double) -> Bool { tm - start < duration }
 
-    func animate(_ target: Double, _ seconds: Double, _ curve: Curve = .ease, now t: Double) {
-        from = value(t)
+    func animate(_ target: Double, _ seconds: Double, _ curve: Curve = .ease, now tm: Double) {
+        from = value(tm)
         to = target
-        start = t
+        start = tm
         self.curve = curve
         if case .spring(let damping, let stiffness) = curve {
             duration = log(500) / (damping * stiffness.squareRoot())
@@ -116,8 +116,8 @@ private final class Channel {
         }
     }
 
-    func spring(_ target: Double, damping: Double, stiffness: Double, now t: Double) {
-        animate(target, 0, .spring(damping: damping, stiffness: stiffness), now: t)
+    func spring(_ target: Double, damping: Double, stiffness: Double, now tm: Double) {
+        animate(target, 0, .spring(damping: damping, stiffness: stiffness), now: tm)
     }
 
     func snap(_ v: Double) { from = v; to = v; duration = 0 }
@@ -231,21 +231,21 @@ private final class HeroEngine: ObservableObject {
     // MARK: Кадр
 
     /// Сдвигает искры, остужает Огонька и выполняет отложенные шаги трюков.
-    func step(_ t: Double) {
-        let dt = min(max(t - lastFrame, 0), 0.1)
-        lastFrame = t
+    func step(_ tm: Double) {
+        let dt = min(max(tm - lastFrame, 0), 0.1)
+        lastFrame = tm
         for i in sparks.indices {
             sparks[i].vy += sparks[i].gravity * dt
             sparks[i].x += sparks[i].vx * dt
             sparks[i].y += sparks[i].vy * dt
         }
-        sparks.removeAll { t - $0.born > $0.life }
-        let due = pending.filter { $0.0 <= t }
-        pending.removeAll { $0.0 <= t }
+        sparks.removeAll { tm - $0.born > $0.life }
+        let due = pending.filter { $0.0 <= tm }
+        pending.removeAll { $0.0 <= tm }
         for (_, action) in due { action() }
 
-        let hot = t < overheatUntil
-        if hot && t - lastSteam > 0.14 { lastSteam = t; steam(1) }
+        let hot = tm < overheatUntil
+        if hot && tm - lastSteam > 0.14 { lastSteam = tm; steam(1) }
         if wasHot && !hot {
             heat = 0
             combo = 0
@@ -254,21 +254,21 @@ private final class HeroEngine: ObservableObject {
             say(Say.cool.randomElement()!)
         }
         wasHot = hot
-        if !hot && t - lastTap > 0.5 { heat = max(0, heat - dt * 0.45) }
-        if !hot && t - lastTap > 1.5 && combo > 0 { combo = 0; nextTrick = Int.random(in: 5...10) }
+        if !hot && tm - lastTap > 0.5 { heat = max(0, heat - dt * 0.45) }
+        if !hot && tm - lastTap > 1.5 && combo > 0 { combo = 0; nextTrick = Int.random(in: 5...10) }
         spinAcc = (spinAcc + dt * (hot ? 520 : heat * 260)).truncatingRemainder(dividingBy: 360)
-        if bubble != nil && t > bubbleUntil { bubble = nil }
+        if bubble != nil && tm > bubbleUntil { bubble = nil }
 
         // Всё затихло: перестаём перерисовывать каждый кадр. Проверяем ещё раз перед остановкой:
         // между кадром и остановкой могло прийти новое касание.
-        if live && quiet(t) { Task { if self.quiet(HeroEngine.clock()) { self.live = false } } }
+        if live && quiet(tm) { Task { if self.quiet(HeroEngine.clock()) { self.live = false } } }
     }
 
-    private func quiet(_ t: Double) -> Bool {
+    private func quiet(_ tm: Double) -> Bool {
         let channels = [squash, hop, shift, twirl, shrink, wobble]
-        return sparks.isEmpty && pending.isEmpty && heat == 0 && t >= overheatUntil && bubble == nil
-            && t - lastTap > 2.6 && t > goldUntil && t - rainbowAt > 2.3 && t > cheerUntil
-            && !channels.contains { $0.moving(t) }
+        return sparks.isEmpty && pending.isEmpty && heat == 0 && tm >= overheatUntil && bubble == nil
+            && tm - lastTap > 2.6 && tm > goldUntil && tm - rainbowAt > 2.3 && tm > cheerUntil
+            && !channels.contains { $0.moving(tm) }
     }
 }
 
@@ -313,9 +313,9 @@ struct PlayfulOgonek: View {
 
     var body: some View {
         TimelineView(.animation(paused: !e.live)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
-            let _ = e.live ? e.step(t) : ()
-            content(t)
+            let tm = timeline.date.timeIntervalSinceReferenceDate
+            let _ = e.live ? e.step(tm) : ()
+            content(tm)
         }
         .task {
             // Кто ещё ни разу не трогал Огонька, тому он сам подпрыгивает и подсказывает.
@@ -332,27 +332,27 @@ struct PlayfulOgonek: View {
     }
 
     @ViewBuilder
-    private func content(_ t: Double) -> some View {
-        let hot = t < e.overheatUntil
-        let mood: Ogonek.Mood = hot ? .busy : t < e.cheerUntil ? .cheer : .happy
+    private func content(_ tm: Double) -> some View {
+        let hot = tm < e.overheatUntil
+        let mood: Ogonek.Mood = hot ? .busy : tm < e.cheerUntil ? .cheer : .happy
         let h = min(e.heat, 1.6)
         let grow = 1 + 0.04 * h
-        let s = e.squash.value(t) * grow * e.shrink.value(t)
-        let sy = (2 - e.squash.value(t)) * grow * e.shrink.value(t)
+        let s = e.squash.value(tm) * grow * e.shrink.value(tm)
+        let sy = (2 - e.squash.value(tm)) * grow * e.shrink.value(tm)
 
         Ogonek(mood: mood, glow: min(1, glow + 0.4 * min(e.heat, 1)), turn: e.spinAcc, boost: 7 * h)
             .scaleEffect(x: max(0.001, s), y: max(0.001, sy))
-            .rotationEffect(.degrees(e.twirl.value(t) + e.wobble.value(t)))
-            .offset(x: e.shift.value(t), y: e.hop.value(t))
+            .rotationEffect(.degrees(e.twirl.value(tm) + e.wobble.value(tm)))
+            .offset(x: e.shift.value(tm), y: e.hop.value(tm))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
                 // Ореол, радуга и искры рисуются и за пределами Огонька, но места в раскладке не занимают.
                 Canvas { context, size in
                     let c = CGPoint(x: size.width / 2, y: size.height / 2)
-                    drawHalo(&context, c, t, hot: hot)
-                    let age = (t - e.rainbowAt) / 2.2
+                    drawHalo(&context, c, tm, hot: hot)
+                    let age = (tm - e.rainbowAt) / 2.2
                     if age >= 0 && age <= 1 { drawRainbow(&context, c, age) }
-                    for spark in e.sparks { drawSpark(&context, spark, c, t) }
+                    for spark in e.sparks { drawSpark(&context, spark, c, tm) }
                 }
                 .frame(width: 420, height: 420)
                 .allowsHitTesting(false)
@@ -365,20 +365,20 @@ struct PlayfulOgonek: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { tap() }
             .accessibilityIdentifier("heroOgonek")
-            .overlay(alignment: .trailing) { counter(t) }
+            .overlay(alignment: .trailing) { counter(tm) }
             .overlay(alignment: .top) { bubbleView }
     }
 
     /// Счётчик касаний: виден, пока играют, потом тает.
     @ViewBuilder
-    private func counter(_ t: Double) -> some View {
-        let since = t - e.lastTap
+    private func counter(_ tm: Double) -> some View {
+        let since = tm - e.lastTap
         if taps > 0 && since < 2.5 {
             Text("✦ \(taps.formatted())")
                 .font(.og(.subheadline, .semibold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 10).padding(.vertical, 4)
-                .background(t < e.goldUntil ? Color(red: 0.85, green: 0.64, blue: 0) : Color.ember.opacity(0.88), in: Capsule())
+                .background(tm < e.goldUntil ? Color(red: 0.85, green: 0.64, blue: 0) : Color.ember.opacity(0.88), in: Capsule())
                 .fixedSize()
                 .opacity(since < 1.8 ? 1 : 1 - (since - 1.8) / 0.7)
                 .alignmentGuide(.trailing) { d in d[.leading] - 4 }
@@ -405,21 +405,21 @@ struct PlayfulOgonek: View {
 
     private func tap() {
         buddy.playing()
-        let t = HeroEngine.clock()
+        let tm = HeroEngine.clock()
         e.wakeUp()
-        if t < e.overheatUntil { e.steam(3); return }
-        if t < e.busyUntil { return }
-        e.combo = t - e.lastTap < 0.8 ? e.combo + 1 : 1
+        if tm < e.overheatUntil { e.steam(3); return }
+        if tm < e.busyUntil { return }
+        e.combo = tm - e.lastTap < 0.8 ? e.combo + 1 : 1
         if e.combo == 1 { e.palette = palettes.randomElement()! }
-        e.lastTap = t
+        e.lastTap = tm
         taps += 1
         let total = taps
         Stats.tap()
         e.heat = min(1.6, e.heat + 0.06 + Double.random(in: 0..<0.05))
-        e.cheerUntil = t + 0.45
+        e.cheerUntil = tm + 0.45
         e.squash.snap(0.8 + Double.random(in: 0..<0.08))
-        e.squash.spring(1, damping: 0.3, stiffness: 700, now: t)
-        e.hop.animate(-8 - 8 * min(e.heat, 1) - Double.random(in: 0..<6), 0.09, now: t)
+        e.squash.spring(1, damping: 0.3, stiffness: 700, now: tm)
+        e.hop.animate(-8 - 8 * min(e.heat, 1) - Double.random(in: 0..<6), 0.09, now: tm)
         e.after(0.09) { e.hop.spring(0, damping: 0.4, stiffness: 500, now: HeroEngine.clock()) }
         e.tapBurst()
         buzz(.light)
@@ -431,14 +431,14 @@ struct PlayfulOgonek: View {
             e.say(t("Уже {0}! Спасибо за тепло!", plural(total, "касание", "касания", "касаний")), 3.2)
             buzz(.heavy)
         } else if Int.random(in: 0..<120) == 0 {
-            jackpot(t)
+            jackpot(tm)
         } else if e.combo >= e.heatLimit || (e.combo > 30 && e.heat >= 1.55 && Int.random(in: 0..<8) == 0) {
-            e.overheatUntil = t + 2.6 + Double.random(in: 0..<1.2)
+            e.overheatUntil = tm + 2.6 + Double.random(in: 0..<1.2)
             e.say(Say.overheat.randomElement()!, 3)
             e.steam(8)
             buzz(.heavy)
         } else if e.combo >= e.nextTrick || Int.random(in: 0..<25) == 0 {
-            randomTrick(t)
+            randomTrick(tm)
             e.nextTrick = e.combo + Int.random(in: 6...14)
         } else if e.bubble == nil && e.combo > 2 && Int.random(in: 0..<7) == 0 {
             e.say(Say.tickle.randomElement()!, 1.8)
@@ -447,27 +447,27 @@ struct PlayfulOgonek: View {
 
     private func hug() {
         buddy.playing()
-        let t = HeroEngine.clock()
-        if t < e.overheatUntil || t < e.busyUntil { return }
-        e.cheerUntil = t + 1.5
+        let tm = HeroEngine.clock()
+        if tm < e.overheatUntil || tm < e.busyUntil { return }
+        e.cheerUntil = tm + 1.5
         e.hearts(7 + Int.random(in: 0..<6))
         e.ring(rose)
         e.say(Say.hug.randomElement()!)
         buzz(.heavy)
-        e.squash.animate(1.15, 0.22, now: t)
+        e.squash.animate(1.15, 0.22, now: tm)
         e.after(0.22) { e.squash.spring(1, damping: 0.35, stiffness: 300, now: HeroEngine.clock()) }
     }
 
-    private func jackpot(_ t: Double) {
+    private func jackpot(_ tm: Double) {
         let n = Stats.addGold()
-        e.goldUntil = t + 2.5
+        e.goldUntil = tm + 2.5
         e.ring(goldColor)
         e.emit(60, speed: 320, [.gold, .star], [goldColor, lightGold, .white], life: 1.6, gravity: 140)
         e.say(n == 1 ? t("Золотая искорка! Такое бывает очень редко.") : t("Золотая искорка! Это уже {0}-я.", n), 3.2)
         buzz(.heavy)
     }
 
-    private func randomTrick(_ t: Double) {
+    private func randomTrick(_ tm: Double) {
         let hour = Calendar.current.component(.hour, from: Date())
         let night = hour >= 22 || hour < 6
         let pool = Trick.allCases.filter {
@@ -484,20 +484,20 @@ struct PlayfulOgonek: View {
         var r = Int.random(in: 0..<weights.reduce(0, +))
         for (i, trick) in pool.enumerated() {
             r -= weights[i]
-            if r < 0 { perform(trick, t); return }
+            if r < 0 { perform(trick, tm); return }
         }
     }
 
-    private func perform(_ trick: Trick, _ t: Double) {
+    private func perform(_ trick: Trick, _ tm: Double) {
         let e = self.e
         let now = { HeroEngine.clock() }
-        e.cheerUntil = t + 0.9
+        e.cheerUntil = tm + 0.9
         switch trick {
         case .spin:
             e.say(Say.spin.randomElement()!)
             let turns: Double = Bool.random() ? 360 : 720
             let dir: Double = Bool.random() ? 1 : -1
-            e.twirl.animate(e.twirl.value(t) + turns * dir, turns > 400 ? 1.1 : 0.75, now: t)
+            e.twirl.animate(e.twirl.value(tm) + turns * dir, turns > 400 ? 1.1 : 0.75, now: tm)
             e.emit(14, speed: 200, [.star], e.palette)
         case .firework:
             e.say(Say.firework.randomElement()!)
@@ -508,9 +508,9 @@ struct PlayfulOgonek: View {
             e.ring(rose)
         case .hide:
             e.say(Say.hide.randomElement()!, 1.4)
-            e.busyUntil = t + 1.8
-            e.shrink.animate(0.15, 0.26, now: t)
-            e.hop.animate(46, 0.26, now: t)
+            e.busyUntil = tm + 1.8
+            e.shrink.animate(0.15, 0.26, now: tm)
+            e.hop.animate(46, 0.26, now: tm)
             e.after(0.26 + 0.9 + Double.random(in: 0..<0.5)) {
                 e.shrink.spring(1, damping: 0.4, stiffness: 380, now: now())
                 e.hop.spring(0, damping: 0.4, stiffness: 380, now: now())
@@ -520,7 +520,7 @@ struct PlayfulOgonek: View {
         case .sneeze:
             e.say(Say.sneeze.randomElement()!)
             let side: Double = Bool.random() ? 0 : .pi
-            e.squash.animate(1.2, 0.26, now: t)
+            e.squash.animate(1.2, 0.26, now: tm)
             e.after(0.26) {
                 e.squash.snap(0.75)
                 e.emit(36, speed: 340, [.dot, .star], e.palette, gravity: 90, angle: side, spread: 1.1)
@@ -528,7 +528,7 @@ struct PlayfulOgonek: View {
             }
         case .jump:
             e.say(Say.jump.randomElement()!)
-            e.hop.animate(-70 - Double.random(in: 0..<25), 0.26, now: t)
+            e.hop.animate(-70 - Double.random(in: 0..<25), 0.26, now: tm)
             e.after(0.26) {
                 e.emit(10, speed: 90, [.star], e.palette, life: 0.7, gravity: 300)
                 e.hop.spring(0, damping: 0.35, stiffness: 260, now: now())
@@ -569,15 +569,15 @@ struct PlayfulOgonek: View {
             }
         case .rainbow:
             e.say(Say.rainbow.randomElement()!)
-            e.rainbowAt = t
+            e.rainbowAt = tm
         case .wink:
             e.say(Say.wink.randomElement()!)
             e.spark(14, -10, 30, -40, life: 0.9, .white, size: 9, .star, gravity: 0)
         case .teleport:
             e.say(Say.teleport.randomElement()!, 2.2)
-            e.busyUntil = t + 1.4
+            e.busyUntil = tm + 1.4
             let to = (Bool.random() ? 1.0 : -1.0) * (70 + Double.random(in: 0..<30))
-            e.shrink.animate(0, 0.16, now: t)
+            e.shrink.animate(0, 0.16, now: tm)
             e.after(0.16) {
                 e.shift.snap(to)
                 e.emit(10, speed: 150, [.star], e.palette, from: 0)
@@ -598,7 +598,7 @@ struct PlayfulOgonek: View {
         case .yawn:
             e.say(Say.yawn.randomElement()!, 3)
             e.cheerUntil = 0
-            e.squash.animate(0.9, 0.5, now: t)
+            e.squash.animate(0.9, 0.5, now: tm)
             e.after(0.5) { e.squash.animate(1, 0.5, now: now()) }
         }
         e.recentTricks.append(trick)
@@ -607,9 +607,9 @@ struct PlayfulOgonek: View {
 
     // MARK: Рисование
 
-    private func drawHalo(_ context: inout GraphicsContext, _ c: CGPoint, _ t: Double, hot: Bool) {
+    private func drawHalo(_ context: inout GraphicsContext, _ c: CGPoint, _ tm: Double, hot: Bool) {
         let h = min(e.heat, 1.6)
-        let golden = t < e.goldUntil
+        let golden = tm < e.goldUntil
         guard h > 0.02 || hot || golden else { return }
         let r = 150 * (0.55 + 0.35 * h + (golden ? 0.3 : 0))
         let tone = hot ? Color(red: 1, green: 0.48, blue: 0.24) : golden ? Color(red: 1, green: 0.84, blue: 0.29) : goldColor
@@ -631,8 +631,8 @@ struct PlayfulOgonek: View {
         }
     }
 
-    private func drawSpark(_ context: inout GraphicsContext, _ s: Spark, _ c: CGPoint, _ t: Double) {
-        let age = (t - s.born) / s.life
+    private func drawSpark(_ context: inout GraphicsContext, _ s: Spark, _ c: CGPoint, _ tm: Double) {
+        let age = (tm - s.born) / s.life
         guard age >= 0 && age <= 1 else { return }
         let p = CGPoint(x: c.x + s.x, y: c.y + s.y)
         let fade = 1 - age
