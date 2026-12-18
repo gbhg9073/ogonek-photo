@@ -92,6 +92,11 @@ copies = count("width=852")
 check("учебная галерея на месте", total >= 26 and copies == 3, f"фото {total}, копий {copies}")
 
 adb("shell", "am", "start", "-n", f"{APP}/.MainActivity")
+# Инструкция при первом запуске: пролистать до конца
+for _ in range(4):
+    tap("nextGuide")
+check("инструкция дошла до конца", find("Начать") is not None)
+tap("nextGuide")
 tap("allow")
 tap(*ALLOW_ALL)
 check("главный экран после доступа", find("summary") is not None)

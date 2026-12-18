@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
@@ -34,6 +38,17 @@ fun SettingsScreen(model: AppModel) {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
+            Card(Modifier.clickable { model.open(Route.Guide) }.testTag("openGuide")) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.AutoMirrored.Filled.HelpOutline, null, tint = P.clay, modifier = Modifier.padding(end = 14.dp).size(26.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Как пользоваться", fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                        Text("Короткая инструкция с картинками", fontSize = 13.sp, color = P.secondary)
+                    }
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = P.secondary.copy(alpha = 0.6f))
+                }
+            }
+
             Group("Оформление") {
                 val names = mapOf(
                     ThemeMode.System to "Как в телефоне",

@@ -34,6 +34,7 @@ sealed interface Route {
     data object PhoneTrash : Route
     data object AllPhotos : Route
     data object Settings : Route
+    data object Guide : Route
     data class OneMonth(val id: String) : Route
 }
 
@@ -102,6 +103,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun changeShotsGrid(on: Boolean) {
         shotsGrid = on
         prefs.edit().putBoolean("shotsGrid", on).apply()
+    }
+
+    /** Инструкция уже показана при первом запуске. */
+    var guided by mutableStateOf(prefs.getBoolean("guided", false))
+        private set
+
+    fun finishGuide() {
+        guided = true
+        prefs.edit().putBoolean("guided", true).apply()
     }
 
     /** Подсказка со стрелками показывается, пока человек ни разу не разобрал фото свайпом. */

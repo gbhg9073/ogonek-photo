@@ -123,6 +123,7 @@ class MainActivity : ComponentActivity() {
         val debug = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
         if (savedInstanceState == null && debug) {
             if (intent.getBooleanExtra("reset", false)) model.resetAll()
+            if (intent.getBooleanExtra("skipGuide", true)) model.finishGuide()
             Launch.screen = intent.getStringExtra("screen")
             Launch.mark = intent.getStringExtra("mark")
             Launch.warm = intent.getFloatExtra("warm", 0f)
@@ -195,9 +196,14 @@ fun Root(model: AppModel) {
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { model.buddy.foreground = false }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.buddy.foreground = true }
     Box(Modifier.fillMaxSize().background(P.paper).semantics { testTagsAsResourceId = true }) {
-        if (model.access == Access.None) AccessScreen(model) else Navigation(model)
+        when {
+            !model.guided -> GuideScreen { model.finishGuide() }
+            model.access == Access.None -> AccessScreen(model)
+            else -> Navigation(model)
+        }
         // Огонёк гуляет поверх экранов, но не поверх крупного просмотра и итога удаления.
-        if (model.access != Access.None && model.preview == null && model.deleted == null) {
+        if (model.guided && model.access != Access.None && model.preview == null && model.deleted == null &&
+            model.stack.lastOrNull() != Route.Guide) {
             val top = model.stack.lastOrNull()
             val swiping = top is Route.OneMonth || top == Route.AllPhotos || (top == Route.Screenshots && !model.shotsGrid)
             BuddyLayer(model, onSwipeScreen = swiping)
@@ -273,6 +279,7 @@ fun Navigation(model: AppModel) {
             "phonetrash" -> Route.PhoneTrash
             "all" -> Route.AllPhotos
             "settings" -> Route.Settings
+            "guide" -> Route.Guide
             else -> null
         } ?: return@LaunchedEffect
         model.open(route)
@@ -289,6 +296,7 @@ fun Navigation(model: AppModel) {
         Route.PhoneTrash -> PhoneTrashScreen(model)
         Route.AllPhotos -> AllPhotosScreen(model)
         Route.Settings -> SettingsScreen(model)
+        Route.Guide -> GuideScreen { model.back() }
         is Route.OneMonth -> {
             val month = model.months.firstOrNull { it.id == top.id }
             if (month != null) SwipeScreen(model, month)
