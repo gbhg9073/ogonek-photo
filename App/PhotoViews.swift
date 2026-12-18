@@ -69,7 +69,7 @@ struct Tile: View {
             .overlay(alignment: .topLeading) {
                 if best {
                     Label("Лучший", systemImage: "star.fill")
-                        .font(.caption2.bold())
+                        .font(.og(.caption2, .bold))
                         .padding(.horizontal, 6).padding(.vertical, 3)
                         .background(.yellow, in: Capsule())
                         .foregroundStyle(.black)
@@ -82,7 +82,7 @@ struct Tile: View {
             .overlay(alignment: .bottomTrailing) {
                 if asset.mediaType == .video {
                     Text(asset.durationText)
-                        .font(.caption2.bold()).foregroundStyle(.white).shadow(radius: 2).padding(5)
+                        .font(.og(.caption2, .bold)).foregroundStyle(.white).shadow(radius: 2).padding(5)
                 }
             }
             .contentShape(Rectangle())
@@ -141,20 +141,51 @@ struct PreviewScreen: View {
             .navigationTitle(asset.dateText)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { Button("Готово") { dismiss() } }
-                ToolbarItem(placement: .bottomBar) {
-                    let on = model.marked.contains(asset.localIdentifier)
-                    Button(on ? "Убрать из корзины" : "В корзину", systemImage: on ? "arrow.uturn.backward" : "trash") {
-                        model.toggle(asset.localIdentifier)
-                        dismiss()
-                    }
-                    .labelStyle(.titleAndIcon)
-                    .tint(on ? .blue : .red)
-                }
+                ToolbarItem(placement: .topBarTrailing) { Button("Готово") { dismiss() }.font(.og(.headline)) }
             }
+            .safeAreaInset(edge: .bottom) { actions }
         }
         .onAppear(perform: loadVideo)
         .onDisappear { player?.pause() }
+    }
+
+    /// Внизу понятные кнопки: что будет с этим фото.
+    @ViewBuilder
+    private var actions: some View {
+        let on = model.marked.contains(asset.localIdentifier)
+        VStack(spacing: 10) {
+            if on {
+                Text("Это фото в корзине и будет удалено, когда вы нажмёте «Удалить».")
+                    .font(.og(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Button {
+                    model.unmark([asset.localIdentifier])
+                    dismiss()
+                } label: {
+                    Label("Не удалять", systemImage: "arrow.uturn.backward")
+                        .font(.og(.headline)).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent).tint(.sage).controlSize(.large)
+                .accessibilityIdentifier("previewRestore")
+                Button {
+                    dismiss()
+                } label: {
+                    Text("Оставить в корзине").font(.og(.body)).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered).controlSize(.large)
+            } else {
+                Button {
+                    model.mark([asset.localIdentifier])
+                    dismiss()
+                } label: {
+                    Label("В корзину", systemImage: "trash")
+                        .font(.og(.headline)).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent).tint(.clay).controlSize(.large)
+                .accessibilityIdentifier("previewMark")
+            }
+        }
+        .padding(16)
+        .background(.bar)
     }
 
     private func loadVideo() {

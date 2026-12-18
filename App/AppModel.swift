@@ -30,6 +30,19 @@ struct Month: Identifiable {
     let assets: [PHAsset]
 }
 
+/// Порядок для «Все фото подряд».
+enum Order: String, CaseIterable {
+    case newest, oldest, biggest
+
+    var title: String {
+        switch self {
+        case .newest: "Сначала новые"
+        case .oldest: "Сначала старые"
+        case .biggest: "Сначала тяжёлые"
+        }
+    }
+}
+
 // MARK: - Основная модель
 
 @MainActor
@@ -53,7 +66,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var screenRecordings: Set<String> = []
     /// Снимки RAW: на некоторых из них системное удаление зависает, поэтому они идут отдельно.
     @Published private(set) var raw: Set<String> = []
-    @Published private(set) var videoProgress: Double?
+    /// Идёт подсчёт размеров (для видео или для сортировки «Сначала тяжёлые»).
+    @Published private(set) var sizeProgress: Double?
     /// Сколько всего освобождено за всё время: это тепло для мира Огонька.
     @Published private(set) var freed: Int64 = 0
 
@@ -289,11 +303,16 @@ final class AppModel: ObservableObject {
     }
 
     /// Узнаёт размеры всех видео, чтобы отсортировать их по весу.
-    func scanVideos() async {
-        guard videoProgress == nil else { return }
-        let need = videos.filter { sizes[$0.localIdentifier] == nil }
+    func scanVideos() async { await scanSizes(videos) }
+
+    /// Узнаёт размеры всех файлов: нужно для порядка «Сначала тяжёлые».
+    func scanAllSizes() async { await scanSizes(assets) }
+
+    private func scanSizes(_ list: [PHAsset]) async {
+        guard sizeProgress == nil else { return }
+        let need = list.filter { sizes[$0.localIdentifier] == nil }
         guard !need.isEmpty else { return }
-        videoProgress = 0
+        sizeProgress = 0
         let step = 200
         var start = 0
         while start < need.count {
@@ -305,12 +324,22 @@ final class AppModel: ObservableObject {
             for (id, info) in found {
                 merged[id] = info.bytes
                 if info.isScreenRecording { screenRecordings.insert(id) }
+                if info.isRaw { raw.insert(id) }
             }
             sizes = merged
             start += step
-            videoProgress = min(1, Double(start) / Double(need.count))
+            sizeProgress = min(1, Double(start) / Double(need.count))
         }
-        videoProgress = nil
+        sizeProgress = nil
+    }
+
+    /// Все фото и видео в выбранном порядке.
+    func ordered(_ order: Order) -> [PHAsset] {
+        switch order {
+        case .newest: assets
+        case .oldest: Array(assets.reversed())
+        case .biggest: assets.sorted { (sizes[$0.localIdentifier] ?? 0) > (sizes[$1.localIdentifier] ?? 0) }
+        }
     }
 
     // MARK: Удаление

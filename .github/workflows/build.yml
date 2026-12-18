@@ -94,7 +94,7 @@ jobs:
         if: always()
         run: |
           mkdir -p shots
-          for s in home videos similar copies screenshots months trash; do
+          for s in home all videos similar copies screenshots months trash settings guide; do
             xcrun simctl launch --terminate-running-process "$UDID" com.photosweep.app -screen $s -warm 0.6
             sleep 12
             xcrun simctl io "$UDID" screenshot shots/$s.png

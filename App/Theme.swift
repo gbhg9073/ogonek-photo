@@ -27,16 +27,96 @@ extension Color {
 }
 
 enum Theme {
-    /// Крупные заголовки экранов - шрифтом с засечками.
+    /// Заголовки экранов - шрифтом Unbounded, как на Android.
     @MainActor static func apply() {
-        func serif(_ style: UIFont.TextStyle, _ weight: UIFont.Weight) -> UIFont {
-            let size = UIFont.preferredFont(forTextStyle: style).pointSize
-            let base = UIFont.systemFont(ofSize: size, weight: weight)
-            guard let descriptor = base.fontDescriptor.withDesign(.serif) else { return base }
-            return UIFont(descriptor: descriptor, size: size)
+        func display(_ size: CGFloat, _ style: UIFont.TextStyle) -> UIFont {
+            let base = UIFont(name: "Unbounded-Medium", size: size) ?? .systemFont(ofSize: size, weight: .semibold)
+            return UIFontMetrics(forTextStyle: style).scaledFont(for: base)
         }
-        UINavigationBar.appearance().largeTitleTextAttributes = [.font: serif(.largeTitle, .semibold)]
-        UINavigationBar.appearance().titleTextAttributes = [.font: serif(.headline, .semibold)]
+        UINavigationBar.appearance().largeTitleTextAttributes = [.font: display(26, .largeTitle)]
+        UINavigationBar.appearance().titleTextAttributes = [.font: display(16, .headline)]
+    }
+}
+
+// MARK: - Шрифты
+
+/// Начертания Onest, которые есть в программе.
+enum Ink: String {
+    case regular = "Regular", medium = "Medium", semibold = "SemiBold", bold = "Bold"
+}
+
+extension Font.TextStyle {
+    /// Размеры по умолчанию, как у системного шрифта. Дальше их растягивает «Крупный текст».
+    var points: CGFloat {
+        switch self {
+        case .largeTitle: 34
+        case .title: 28
+        case .title2: 22
+        case .title3: 20
+        case .headline, .body: 17
+        case .callout: 16
+        case .subheadline: 15
+        case .footnote: 13
+        case .caption: 12
+        case .caption2: 11
+        default: 17
+        }
+    }
+}
+
+extension Font {
+    /// Основной текст: Onest. Подписи растут вместе с системным размером текста.
+    static func og(_ style: Font.TextStyle = .body, _ ink: Ink? = nil) -> Font {
+        let ink = ink ?? (style == .headline ? .semibold : .regular)
+        return .custom("Onest-" + ink.rawValue, size: style.points, relativeTo: style)
+    }
+
+    /// Заголовки: Unbounded. Он широкий, поэтому мельче системного.
+    static func display(_ style: Font.TextStyle = .title, _ ink: Ink = .medium) -> Font {
+        let size: CGFloat
+        switch style {
+        case .largeTitle: size = 26
+        case .title: size = 23
+        case .title2: size = 20
+        case .title3: size = 18
+        default: size = 16
+        }
+        return .custom(ink == .semibold ? "Unbounded-SemiBold" : "Unbounded-Medium", size: size, relativeTo: style)
+    }
+}
+
+/// Маленький заголовок раздела прописными буквами с разрядкой.
+struct Overline: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text.uppercased())
+            .font(.og(.footnote, .semibold))
+            .tracking(1.6)
+            .foregroundStyle(.secondary)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Светлое или тёмное оформление.
+enum ThemeMode: String, CaseIterable {
+    case system, light, dark
+
+    var title: String {
+        switch self {
+        case .system: "Как в телефоне"
+        case .light: "Светлое"
+        case .dark: "Тёмное"
+        }
+    }
+
+    var scheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
     }
 }
 
@@ -53,6 +133,10 @@ struct Ogonek: View {
     enum Mood { case happy, busy, sleepy, cheer }
     var mood: Mood = .happy
     var glow: Double = 0.6
+    /// Дополнительный поворот лучей (градусы): Огонёк раскручивается, когда его гладят.
+    var turn: Double = 0
+    /// Насколько вытянуть лучи.
+    var boost: Double = 0
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -89,9 +173,9 @@ struct Ogonek: View {
         }
         for i in 0..<8 {
             var ray = context
-            ray.rotate(by: .degrees(Double(i) * 45 + turn))
+            ray.rotate(by: .degrees(Double(i) * 45 + turn + self.turn))
             let wave = mood == .sleepy ? -4 : sin(time * 2.2 + Double(i)) * 1.8
-            let long = (i % 2 == 0 ? 66.0 : 57.0) + wave + (mood == .cheer ? 5 : 0)
+            let long = (i % 2 == 0 ? 66.0 : 57.0) + wave + (mood == .cheer ? 5 : 0) + boost
             var shape = Path()
             shape.move(to: CGPoint(x: -19, y: -20))
             shape.addLine(to: CGPoint(x: -10.5, y: -long))
@@ -234,8 +318,8 @@ struct OgonekNote<Actions: View>: View {
     var body: some View {
         VStack(spacing: 14) {
             Ogonek(mood: mood).frame(width: 150, height: 150)
-            Text(title).font(.system(.title2, design: .serif).weight(.semibold))
-            if let text { Text(text).foregroundStyle(.secondary) }
+            Text(title).font(.display(.title2))
+            if let text { Text(text).font(.og(.body)).foregroundStyle(.secondary) }
             actions
         }
         .multilineTextAlignment(.center)
@@ -255,6 +339,7 @@ struct DeletedSheet: View {
     let bytes: Int64
     let exact: Bool
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var buddy: Buddy
     @Environment(\.dismiss) private var dismiss
     @State private var shown: Int64 = 0
 
@@ -274,16 +359,19 @@ struct DeletedSheet: View {
 
             VStack(spacing: 12) {
                 Text(moved ? before.place.thawed : "Стало теплее")
-                    .font(.system(.title, design: .serif).weight(.semibold))
-                Text("Освобождено \(bytes.fileSize) · \(files(count))").font(.headline)
+                    .font(.display(.title))
+                Text("Освобождено \(bytes.fileSize) · \(files(count))").font(.og(.headline))
                 Label(exact ? "Проверено: удалено только отмеченное"
                             : "Галерея изменилась не только из-за удаления. Загляните в «Недавно удалённые».",
                       systemImage: exact ? "checkmark.shield" : "exclamationmark.triangle")
-                    .font(.subheadline)
+                    .font(.og(.subheadline))
                     .accessibilityIdentifier(exact ? "exact" : "notExact")
                 Text("Чтобы место освободилось сразу, откройте «Фото» → «Недавно удалённые» и очистите альбом. Иначе файлы хранятся там до 30 дней.")
                     .foregroundStyle(.secondary)
-                Button("Спасибо, Огонёк") { dismiss() }
+                Button("Спасибо, Огонёк") {
+                    dismiss()
+                    buddy.later(.freed, after: 1.5)
+                }
                     .buttonStyle(.borderedProminent).controlSize(.large).padding(.top, 8)
             }
             .multilineTextAlignment(.center)

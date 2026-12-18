@@ -24,10 +24,10 @@ struct VideosView: View {
     var body: some View {
         let rows = self.rows
         List {
-            if let progress = model.videoProgress {
-                ProgressView("Считаю размеры…", value: progress)
+            if let progress = model.sizeProgress {
+                ProgressView(value: progress) { Text("Считаю размеры…").font(.og(.body)) }
             }
-            Toggle("Только записи экрана", isOn: $onlyRecordings)
+            Toggle(isOn: $onlyRecordings) { Text("Только записи экрана").font(.og(.body)) }.tint(.sage)
             ForEach(rows) { row in
                 let id = row.id, asset = row.asset
                 HStack(spacing: 12) {
@@ -38,8 +38,8 @@ struct VideosView: View {
                     Button { model.toggle(id) } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(model.sizes[id]?.fileSize ?? "…").font(.headline)
-                                Text(asset.dateText).font(.caption).foregroundStyle(.secondary)
+                                Text(model.sizes[id]?.fileSize ?? "…").font(.og(.headline))
+                                Text(asset.dateText).font(.og(.caption)).foregroundStyle(.secondary)
                             }
                             Spacer()
                             Image(systemName: model.marked.contains(id) ? "trash.circle.fill" : "circle")
@@ -113,7 +113,7 @@ struct GroupsView: View {
                     Text("Проверено \(scanner.done) из \(scanner.total)")
                 }
                 Text("Держите программу открытой. Можно остановить и продолжить позже.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.og(.footnote)).foregroundStyle(.secondary)
                 Button("Остановить") { scanner.stop() }.buttonStyle(.bordered)
             } else if scanner.done < scanner.total {
                 Text(scanner.done == 0
@@ -121,7 +121,7 @@ struct GroupsView: View {
                      : "Проверено \(scanner.done) из \(scanner.total).")
                 if scanner.skipped > 0 {
                     Text("Пропущено \(files(scanner.skipped)): их не удалось прочитать. Они остаются на месте.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.og(.footnote)).foregroundStyle(.secondary)
                 }
                 Button(scanner.done == 0 ? "Начать проверку" : "Продолжить проверку") {
                     scanner.start(model.assets)
@@ -130,13 +130,13 @@ struct GroupsView: View {
             }
             if kind == .similar && scanner.done > 0 {
                 VStack(alignment: .leading) {
-                    Text("Насколько похожие искать").font(.subheadline)
+                    Text("Насколько похожие искать").font(.og(.subheadline))
                     Slider(value: $scanner.limit, in: 0.2...0.5) {
                         Text("Насколько похожие искать")
                     } minimumValueLabel: {
-                        Text("почти одно").font(.caption)
+                        Text("почти одно").font(.og(.caption))
                     } maximumValueLabel: {
-                        Text("свободнее").font(.caption)
+                        Text("свободнее").font(.og(.caption))
                     } onEditingChanged: { editing in
                         if !editing { Task { await scanner.refresh(model.assets) } }
                     }
@@ -162,7 +162,7 @@ struct GroupCard: View {
 
         VStack(alignment: .leading, spacing: 10) {
             Text("\(group.assets.first?.dateText ?? "") · \(group.assets.count) шт.")
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(.og(.subheadline)).foregroundStyle(.secondary)
                 .padding(.horizontal)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 8) {
@@ -197,7 +197,7 @@ struct GroupCard: View {
             }
             .padding(.horizontal)
             Text("Касание отмечает на удаление, долгое нажатие открывает крупно.")
-                .font(.caption2).foregroundStyle(.secondary).padding(.horizontal)
+                .font(.og(.caption)).foregroundStyle(.secondary).padding(.horizontal)
         }
     }
 }
@@ -205,6 +205,45 @@ struct GroupCard: View {
 // MARK: - Скриншоты
 
 struct ScreenshotsView: View {
+    @EnvironmentObject private var model: AppModel
+    @AppStorage("shotsGrid") private var grid = false
+
+    var body: some View {
+        Group {
+            if model.screenshots.isEmpty {
+                OgonekNote(title: "Скриншотов нет")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if grid {
+                ScreenshotsGrid()
+            } else {
+                SwipeDeck(source: { model.screenshots }, resetKey: "shots",
+                          doneTitle: "Все скриншоты просмотрены",
+                          doneText: "Отмеченное ждёт в корзине. Сеткой можно выбрать сразу много.")
+            }
+        }
+        .background(Color.paper.ignoresSafeArea())
+        .navigationTitle("Скриншоты")
+        .navigationBarTitleDisplayMode(grid ? .automatic : .inline)
+        .toolbar {
+            if !grid { ToolbarItem(placement: .topBarTrailing) { TrashButton() } }
+            if !model.screenshots.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        grid.toggle()
+                    } label: {
+                        Label(grid ? "Крупно" : "Сеткой", systemImage: grid ? "rectangle.portrait" : "square.grid.3x3")
+                            .labelStyle(.titleAndIcon)
+                            .font(.og(.subheadline, .medium))
+                    }
+                    .accessibilityIdentifier("shotsMode")
+                }
+            }
+        }
+    }
+}
+
+/// Сеткой по месяцам: удобно отметить сразу много.
+struct ScreenshotsGrid: View {
     @EnvironmentObject private var model: AppModel
     @State private var preview: PHAsset?
 
@@ -223,12 +262,10 @@ struct ScreenshotsView: View {
                     }
                 }
             }
+            Text("Касание отмечает на удаление, долгое нажатие открывает крупно.")
+                .font(.og(.footnote)).foregroundStyle(.secondary).padding()
         }
-        .overlay {
-            if model.screenshots.isEmpty { OgonekNote(title: "Скриншотов нет") }
-        }
-        .navigationTitle("Скриншоты")
-        .paper()
+        .scrollContentBackground(.hidden)
         .modifier(TrashBar())
         .sheet(item: $preview) { PreviewScreen(asset: $0) }
     }
@@ -238,12 +275,12 @@ struct ScreenshotsView: View {
         let ids = month.assets.filter { !$0.isFavorite }.map(\.localIdentifier)
         let all = !ids.isEmpty && ids.allSatisfy { model.marked.contains($0) }
         return HStack {
-            Text(month.title).font(.headline)
+            Text(month.title).font(.og(.headline))
             Spacer()
             Button(all ? "Снять" : "Отметить все") {
                 if all { model.unmark(ids) } else { model.mark(ids) }
             }
-            .font(.subheadline)
+            .font(.og(.subheadline, .medium))
             .disabled(ids.isEmpty)
         }
         .padding(.horizontal).padding(.top, 14).padding(.bottom, 4)
@@ -280,6 +317,19 @@ struct BarShade: View {
     }
 }
 
+/// Значок «вернуть»: зелёный кружок со стрелкой назад.
+struct RestoreBadge: View {
+    var body: some View {
+        Image(systemName: "arrow.uturn.backward")
+            .font(.system(size: 15, weight: .bold))
+            .foregroundStyle(.white)
+            .frame(width: 32, height: 32)
+            .background(Color.sage, in: Circle())
+            .shadow(color: .black.opacity(0.2), radius: 2)
+            .accessibilityHidden(true)
+    }
+}
+
 struct TrashView: View {
     @EnvironmentObject private var model: AppModel
     @State private var preview: PHAsset?
@@ -291,24 +341,44 @@ struct TrashView: View {
     var body: some View {
         let list = model.markedAssets
         ScrollView {
-            Text("Пока ничего не удалено. Касание возвращает файл, долгое нажатие открывает крупно.")
-                .font(.footnote).foregroundStyle(.secondary).padding(.horizontal)
-            Toggle(isOn: $model.trial) {
-                Text("Пробный режим")
-                Text("За один раз удаляется не больше \(AppModel.trialLimit) файлов")
+            if !list.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Это ещё не удаление: фото лежат здесь, пока вы не нажмёте «Удалить» внизу.")
+                        .font(.og(.body))
+                    HStack(spacing: 8) {
+                        RestoreBadge()
+                        Text("— не удалять, вернуть на место. Нажмите на фото, чтобы рассмотреть крупно.")
+                            .font(.og(.footnote)).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20).padding(.top, 8)
             }
+            Toggle(isOn: $model.trial) {
+                Text("Пробный режим").font(.og(.body))
+                Text("За один раз удаляется не больше \(AppModel.trialLimit) файлов").font(.og(.footnote))
+            }
+            .tint(.sage)
             .padding(16)
             .background(Color.card, in: RoundedRectangle(cornerRadius: 22))
             .padding(.horizontal, 20).padding(.vertical, 8)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 4), spacing: 2) {
                 ForEach(list, id: \.localIdentifier) { asset in
                     Tile(asset: asset)
-                        .onTapGesture {
-                            // Пока открыт запрос к iOS, список менять нельзя: запрос уже отправлен.
-                            guard !working else { return }
-                            withAnimation { model.unmark([asset.localIdentifier]) }
+                        .onTapGesture { preview = asset }
+                        .accessibilityIdentifier("trashTile")
+                        .overlay(alignment: .bottomTrailing) {
+                            Button {
+                                // Пока открыт запрос к iOS, список менять нельзя: запрос уже отправлен.
+                                guard !working else { return }
+                                withAnimation { model.unmark([asset.localIdentifier]) }
+                            } label: {
+                                RestoreBadge()
+                            }
+                            .padding(4)
+                            .accessibilityLabel("Не удалять")
+                            .accessibilityIdentifier("restoreOne")
                         }
-                        .onLongPressGesture { preview = asset }
                 }
             }
         }
@@ -319,18 +389,19 @@ struct TrashView: View {
             if !list.isEmpty {
                 VStack(spacing: 10) {
                 if working {
-                    ProgressView("Подтвердите удаление в окне iOS…").font(.footnote)
+                    ProgressView("Подтвердите удаление в окне iOS…").font(.og(.footnote))
                     if slow {
                         Text("Окно не появилось? Так бывает из-за ошибки iOS. Закройте «Огонёк» совсем и откройте снова: отметки сохранены. Если после этого появится окно удаления, оно про эти же файлы.")
-                            .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                            .font(.og(.footnote)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                             .accessibilityIdentifier("slowHelp")
                     }
                 } else if model.rawWaits {
                     Text("Снимки RAW удаляются отдельно, следующим нажатием.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.og(.footnote)).foregroundStyle(.secondary)
                 }
                 Button(role: .destructive, action: delete) {
                     Label("Удалить \(files(model.nextBatch.count))\(model.nextBatchBytes.sizeSuffix)", systemImage: "trash")
+                        .font(.og(.headline))
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent).tint(.red).controlSize(.large)

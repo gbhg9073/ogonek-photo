@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.4.0"
+    CURRENT_PROJECT_VERSION: "5"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   PhotoSweep:
@@ -28,6 +28,7 @@ targets:
         NSPhotoLibraryUsageDescription: Доступ нужен, чтобы показать ваши фото и видео и удалить те, которые вы выберете. Ничего не отправляется в интернет.
         PHPhotoLibraryPreventAutomaticLimitedAccessAlert: true
         UILaunchScreen: {}
+        UIAppFonts: [Onest-Regular.ttf, Onest-Medium.ttf, Onest-SemiBold.ttf, Onest-Bold.ttf, Unbounded-Medium.ttf, Unbounded-SemiBold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
   PhotoSweepTests:
     type: bundle.unit-test

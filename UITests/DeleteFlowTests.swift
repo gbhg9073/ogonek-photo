@@ -75,9 +75,9 @@ final class DeleteFlowTests: XCTestCase {
         let month = app.cells.firstMatch
         XCTAssertTrue(month.waitForExistence(timeout: 30))
         month.tap()
-        tap("Удалить")
-        tap("Удалить")
-        tap("Удалить")
+        tap("В корзину")
+        tap("В корзину")
+        tap("В корзину")
         tap("Отменить")
         tap("Оставить")
         shot("1-свайпы")
@@ -113,7 +113,7 @@ final class DeleteFlowTests: XCTestCase {
         let month = app.cells.firstMatch
         XCTAssertTrue(month.waitForExistence(timeout: 30))
         month.tap()
-        tap("Удалить")
+        tap("В корзину")
         Thread.sleep(forTimeInterval: 2)
         launch("trash", reset: false)
         let delete = app.buttons["deleteButton"]
@@ -129,7 +129,7 @@ final class DeleteFlowTests: XCTestCase {
 
     func testEverySectionOpensFromHome() {
         launch("home", reset: true)
-        for title in ["Тяжёлые видео", "Похожие кадры", "Копии", "Скриншоты", "По месяцам"] {
+        for title in ["Тяжёлые видео", "Похожие кадры", "Копии", "Скриншоты", "По месяцам", "Все фото"] {
             let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: 30), "Нет строки \(title)")
             if !row.isHittable { app.swipeUp() }
@@ -157,6 +157,11 @@ final class DeleteFlowTests: XCTestCase {
 
     func testScreenshotsAreMarkedByMonth() {
         launch("screenshots", reset: true)
+        // По умолчанию скриншоты листаются крупно; сетка - по кнопке.
+        let mode = app.buttons["shotsMode"]
+        XCTAssertTrue(mode.waitForExistence(timeout: 40), "Нет кнопки «Сеткой»")
+        shot("скриншоты-крупно")
+        mode.tap()
         let all = app.buttons["Отметить все"].firstMatch
         XCTAssertTrue(all.waitForExistence(timeout: 40), "Скриншоты не распознаны")
         all.tap()
@@ -190,7 +195,7 @@ final class DeleteFlowTests: XCTestCase {
         Thread.sleep(forTimeInterval: 2)
         shot("крупно")
         done.tap()
-        XCTAssertTrue(app.buttons["Удалить"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["swipeDelete"].waitForExistence(timeout: 20))
         // Свайп пальцем влево кладёт в корзину, вправо - нет.
         card.swipeLeft(velocity: .fast)
         XCTAssertTrue(app.buttons["openTrash"].firstMatch.waitForExistence(timeout: 10), "Свайп влево не сработал")
@@ -202,6 +207,73 @@ final class DeleteFlowTests: XCTestCase {
         let delete = app.buttons["deleteButton"]
         XCTAssertTrue(delete.waitForExistence(timeout: 20))
         XCTAssertTrue(delete.label.contains("1 файл"), delete.label)
+    }
+
+    /// Все фото подряд: два в корзину, в корзине касание открывает фото, «Не удалять» возвращает одно.
+    func testAllPhotosAndTrashPreview() {
+        launch("all", reset: true)
+        tap("swipeDelete")
+        tap("swipeDelete")
+        tap("swipeKeep")
+        shot("все-фото")
+        app.buttons["openTrash"].firstMatch.tap()
+        let delete = app.buttons["deleteButton"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 20))
+        XCTAssertTrue(delete.label.contains("2 файла"), delete.label)
+        shot("корзина-пояснение")
+        let tile = app.descendants(matching: .any)["trashTile"].firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 10))
+        tile.tap()
+        let restore = app.buttons["previewRestore"]
+        XCTAssertTrue(restore.waitForExistence(timeout: 20), "Фото из корзины не открылось")
+        shot("корзина-просмотр")
+        restore.tap()
+        let one = expectation(for: NSPredicate(format: "label CONTAINS '1 файл'"), evaluatedWith: delete)
+        wait(for: [one], timeout: 20)
+        // Зелёная стрелка на плитке тоже возвращает.
+        app.buttons["restoreOne"].firstMatch.tap()
+        XCTAssertTrue(delete.waitForNonExistence(timeout: 20), "Корзина не опустела")
+    }
+
+    /// Инструкция листается до конца, настройки открываются и меняют тему.
+    func testGuideAndSettings() {
+        app.terminate()
+        app.launchArguments = ["-screen", "guide"]
+        app.launch()
+        let next = app.buttons["nextGuide"]
+        XCTAssertTrue(next.waitForExistence(timeout: 20), "Нет инструкции")
+        for i in 1...4 {
+            shot("инструкция-\(i)")
+            next.tap()
+            Thread.sleep(forTimeInterval: 1.5)
+        }
+        shot("инструкция-5")
+        XCTAssertEqual(next.label, "Начать")
+
+        launch("settings", reset: false)
+        XCTAssertTrue(app.descendants(matching: .any)["buddySwitch"].waitForExistence(timeout: 30), "Нет настроек")
+        shot("настройки")
+        app.buttons["theme_dark"].tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        shot("настройки-тёмные")
+        app.buttons["theme_system"].tap()
+        app.buttons["openGuide"].tap()
+        XCTAssertTrue(app.buttons["skipGuide"].waitForExistence(timeout: 10), "Инструкция из настроек не открылась")
+        app.buttons["skipGuide"].tap()
+    }
+
+    /// Огонька на главном экране можно гладить: он считает касания.
+    func testHeroOgonekCountsTaps() {
+        launch("home", reset: false)
+        let hero = app.descendants(matching: .any)["heroOgonek"].firstMatch
+        XCTAssertTrue(hero.waitForExistence(timeout: 30), "Нет Огонька")
+        for _ in 0..<12 { hero.tap() }
+        XCTAssertTrue(app.descendants(matching: .any)["heroCount"].firstMatch.waitForExistence(timeout: 5), "Нет счётчика")
+        shot("огонёк-игра")
+        app.buttons["whatIsIt"].tap()
+        XCTAssertTrue(app.buttons["Понятно"].waitForExistence(timeout: 10), "Нет объяснения мира")
+        shot("мир-огонька")
+        app.buttons["Понятно"].tap()
     }
 
     func testDarkThemeAndLargeText() {
