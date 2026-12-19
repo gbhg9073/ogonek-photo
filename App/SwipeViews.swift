@@ -388,7 +388,7 @@ struct ZoomBadge: View {
     let reset: () -> Void
 
     private var label: String {
-        let times: String = Double(scale).formatted(.number.precision(.fractionLength(0...1)))
+        let times: String = Double(scale).formatted(.number.precision(.fractionLength(0...1)).locale(I18n.locale))
         let hint: String = t("два касания — обратно")
         return "×\(times)  ·  \(hint)"
     }

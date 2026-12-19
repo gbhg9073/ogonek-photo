@@ -421,7 +421,7 @@ struct PlayfulOgonek: View {
                 }
             }
             .fixedSize()
-            .alignmentGuide(.top) { d in d[.bottom] + 12 }
+            .alignmentGuide(.top) { d in d[.bottom] + 22 }
             .allowsHitTesting(false)
         }
     }
