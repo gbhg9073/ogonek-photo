@@ -6,7 +6,7 @@ import SwiftUI
  * пороги серий и перегрева каждый раз другие, иногда выпадает редкая золотая искорка.
  */
 
-private enum Bit { case dot, star, heart, steam, ring, confetti, flake, note, comet, gold }
+private enum Bit { case dot, star, heart, steam, ring, confetti, flake, note, comet, gold, plus }
 
 /// Искра: координаты и скорость в точках от центра Огонька, время в секундах.
 private struct Spark {
@@ -151,6 +151,8 @@ private final class HeroEngine: ObservableObject {
     var wasHot = false
     var lastFrame = 0.0
     let squash = Channel(1), hop = Channel(0), shift = Channel(0), twirl = Channel(0), shrink = Channel(1), wobble = Channel(0)
+    /// Счётчик подпрыгивает при каждом касании.
+    let pop = Channel(1)
     private var pending: [(Double, () -> Void)] = []
 
     nonisolated static func clock() -> Double { Date().timeIntervalSinceReferenceDate }
@@ -193,6 +195,12 @@ private final class HeroEngine: ObservableObject {
             spark((Double.random(in: 0..<1) - 0.5) * 60, -20, (Double.random(in: 0..<1) - 0.5) * 60, -70 - Double.random(in: 0..<70),
                   life: 1.6, [pink, .coral, .blush].randomElement()!, size: 7 + Double.random(in: 0..<4), .heart, gravity: -10)
         }
+    }
+
+    /// «+1» вылетает над головой Огонька и уплывает вверх, туда, где его не закрывает палец.
+    func plusOne(gold: Bool) {
+        spark((Double.random(in: 0..<1) - 0.5) * 50, -62, (Double.random(in: 0..<1) - 0.5) * 70, -150 - Double.random(in: 0..<40),
+              life: 0.9, gold ? goldColor : palette.randomElement()!, size: 15, .plus, gravity: 90)
     }
 
     func ring(_ color: Color) { spark(0, 0, 0, 0, life: 0.7, color, size: 4, .ring, gravity: 0) }
@@ -365,39 +373,56 @@ struct PlayfulOgonek: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { tap() }
             .accessibilityIdentifier("heroOgonek")
-            .overlay(alignment: .trailing) { counter(tm) }
-            .overlay(alignment: .top) { bubbleView }
+            .overlay(alignment: .top) { header(tm) }
     }
 
-    /// Счётчик касаний: виден, пока играют, потом тает.
+    /// Счётчик и фразы стоят высоко над Огоньком, а не рядом с ним: палец их не закрывает.
     @ViewBuilder
-    private func counter(_ tm: Double) -> some View {
+    private func header(_ tm: Double) -> some View {
         let since = tm - e.lastTap
-        if taps > 0 && since < 2.5 {
-            Text("✦ \(taps.formatted())")
-                .font(.og(.subheadline, .semibold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 10).padding(.vertical, 4)
-                .background(tm < e.goldUntil ? Color(red: 0.85, green: 0.64, blue: 0) : Color.ember.opacity(0.88), in: Capsule())
-                .fixedSize()
-                .opacity(since < 1.8 ? 1 : 1 - (since - 1.8) / 0.7)
-                .alignmentGuide(.trailing) { d in d[.leading] - 4 }
-                .alignmentGuide(VerticalAlignment.center) { d in d[VerticalAlignment.center] + 30 }
-                .accessibilityIdentifier("heroCount")
-        }
-    }
-
-    @ViewBuilder
-    private var bubbleView: some View {
-        if let text = e.bubble {
-            MaxWidth(width: 250) {
-                Text(text).font(.og(.subheadline, .medium)).multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .modifier(Bubble())
+        let showCount = taps > 0 && since < 2.5
+        if showCount || e.bubble != nil {
+            VStack(spacing: 6) {
+                if showCount {
+                    let p = e.pop.value(tm)
+                    HStack(spacing: 6) {
+                        Text("✦ \(taps.formatted())").font(.og(.title3, .bold))
+                        if e.combo >= 3 {
+                            Text("×\(e.combo)").font(.og(.subheadline, .semibold)).opacity(0.85)
+                        }
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14).padding(.vertical, 5)
+                    .background(
+                        LinearGradient(colors: tm < e.goldUntil ? [Color(red: 1, green: 0.7, blue: 0), Color(red: 0.85, green: 0.64, blue: 0)]
+                                       : [.coral, .ember], startPoint: .leading, endPoint: .trailing),
+                        in: Capsule())
+                    .shadow(color: .black.opacity(0.18), radius: 4, y: 2)
+                    .fixedSize()
+                    .scaleEffect(p)
+                    .opacity(since < 1.8 ? 1 : max(0, 1 - (since - 1.8) / 0.7))
+                    .accessibilityIdentifier("heroCount")
+                }
+                if let text = e.bubble {
+                    VStack(spacing: 0) {
+                        MaxWidth(width: 320) {
+                            Text(text).font(.og(.body, .medium)).multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .modifier(Bubble())
+                        }
+                        // Хвостик облачка смотрит вниз, на Огонька.
+                        BubbleTail()
+                            .fill(scheme == .dark ? Color(red: 0.24, green: 0.22, blue: 0.2) : Color.card)
+                            .overlay(BubbleTail(open: true).stroke(Color.coral.opacity(0.55), lineWidth: 1.5))
+                            .frame(width: 18, height: 9)
+                            .offset(y: -1.5)
+                    }
+                    .accessibilityIdentifier("heroBubble")
+                }
             }
-            .alignmentGuide(.top) { d in d[.bottom] - 16 }
+            .fixedSize()
+            .alignmentGuide(.top) { d in d[.bottom] + 12 }
             .allowsHitTesting(false)
-            .accessibilityIdentifier("heroBubble")
         }
     }
 
@@ -422,6 +447,9 @@ struct PlayfulOgonek: View {
         e.hop.animate(-8 - 8 * min(e.heat, 1) - Double.random(in: 0..<6), 0.09, now: tm)
         e.after(0.09) { e.hop.spring(0, damping: 0.4, stiffness: 500, now: HeroEngine.clock()) }
         e.tapBurst()
+        e.plusOne(gold: tm < e.goldUntil)
+        e.pop.snap(1.22)
+        e.pop.spring(1, damping: 0.45, stiffness: 600, now: tm)
         buzz(.light)
 
         if total == 1 {
@@ -682,6 +710,12 @@ struct PlayfulOgonek: View {
             stem.addLine(to: CGPoint(x: p.x + r, y: p.y - r * 4))
             stem.addLine(to: CGPoint(x: p.x + r * 2.6, y: p.y - r * 3))
             context.stroke(stem, with: .color(color), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
+        case .plus:
+            let alpha = age < 0.6 ? 1 : 1 - (age - 0.6) / 0.4
+            var g = context
+            g.opacity = alpha
+            g.draw(Text("+1").font(.system(size: s.size * (1 + 0.25 * fade), weight: .bold, design: .rounded)).foregroundColor(s.color),
+                   at: p)
         case .comet:
             // Хвост тянется против движения.
             let a = atan2(s.vy, s.vx)
@@ -724,5 +758,19 @@ struct PlayfulOgonek: View {
                       control1: CGPoint(x: p.x + r * 0.7, y: p.y - r * 1.4), control2: CGPoint(x: p.x + r * 1.6, y: p.y - r * 0.2))
         path.closeSubpath()
         return path
+    }
+}
+
+/// Треугольный хвостик облачка. open — только две боковые стороны (для обводки).
+struct BubbleTail: Shape {
+    var open = false
+
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.midX, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
+        if !open { p.closeSubpath() }
+        return p
     }
 }

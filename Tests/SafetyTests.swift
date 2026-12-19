@@ -168,6 +168,29 @@ final class SafetyTests: XCTestCase {
         XCTAssertEqual(Journey(freed: Place.step * 100).index, 7)
     }
 
+    /// Сезоны: смена каждые три месяца, прошлый сезон становится звездой. Те же проверки, что в Android (SeasonTest.kt).
+    func testSeasons() {
+        func s(_ y: Int, _ m: Int, _ d: Int = 15) -> Season {
+            Season.of(Calendar(identifier: .gregorian).date(from: DateComponents(year: y, month: m, day: d, hour: 12))!)
+        }
+        XCTAssertEqual(s(2026, 12).kind, .winter)
+        XCTAssertEqual(s(2026, 12), s(2027, 2, 28))
+        XCTAssertEqual(s(2027, 3, 1).kind, .spring)
+        XCTAssertEqual(s(2027, 11, 30).kind, .autumn)
+        XCTAssertEqual(s(2027, 3).id, s(2027, 1).id + 1)
+        let (first, none) = SeasonState(id: 0, base: 0, stars: []).rolled(total: 12_000_000_000, now: s(2026, 12))
+        XCTAssertNil(none)
+        XCTAssertEqual(first.freed(12_000_000_000), 12_000_000_000)
+        let winter = SeasonState(id: s(2027, 1).id, base: 2_000_000_000, stars: [])
+        let (spring, star) = winter.rolled(total: 24_000_000_000, now: s(2027, 3))
+        XCTAssertEqual(star, SeasonStar(season: winter.id, freed: 22_000_000_000))
+        XCTAssertEqual(star?.places, 4)
+        XCTAssertEqual(spring.freed(24_000_000_000), 0)
+        XCTAssertEqual(spring.stars.count, 1)
+        let (_, empty) = SeasonState(id: s(2027, 1).id, base: 5, stars: []).rolled(total: 5, now: s(2027, 7))
+        XCTAssertNil(empty)
+    }
+
     func testSettledGroupsAreRemembered() {
         let group = Array(ids.prefix(3))
         model.mark([group[0]])

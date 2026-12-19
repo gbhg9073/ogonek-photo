@@ -4,7 +4,6 @@ import android.content.SharedPreferences
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -49,17 +48,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Calendar
-import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlin.math.sin
 import kotlin.random.Random
 
 /** Повод заглянуть. */
-enum class Moment { Greet, Idle, Swiping, Keeping, Marking, Done, Freed, Long, Tapped }
+enum class Moment { Greet, Idle, Swiping, Keeping, Marking, Done, Freed, Long, Tapped, NewSeason }
 
-/** Как Огонёк появляется: выглядывает слева, справа, снизу, пробегает или выпрыгивает в углу. */
-enum class Move { PeekLeft, PeekRight, PeekBottom, Run, Pop }
+/** Как Огонёк появляется: выглядывает из-за левого или правого края экрана. */
+enum class Move { PeekLeft, PeekRight }
 
 data class Visit(val id: Long, val move: Move, val text: String?, val mood: Mood, val at: Float)
 
@@ -92,8 +88,6 @@ class Buddy(private val prefs: SharedPreferences, private val scope: CoroutineSc
 
     /** Программа на экране (а не в фоне). */
     var foreground = true
-    /** Какие появления подходят текущему экрану: на экранах со свайпами только по бокам. */
-    var allowed: List<Move> = Move.entries
 
     private var lastVisit = 0L
     private val started = SystemClock.elapsedRealtime()
@@ -193,7 +187,7 @@ class Buddy(private val prefs: SharedPreferences, private val scope: CoroutineSc
         val silent = m == Moment.Idle && Random.nextFloat() < 0.15f
         val text = if (silent) null else pick(Phrases.forMoment(m))
         val mood = when (m) {
-            Moment.Done, Moment.Freed, Moment.Keeping -> Mood.Cheer
+            Moment.Done, Moment.Freed, Moment.Keeping, Moment.NewSeason -> Mood.Cheer
             else -> Mood.Happy
         }
         say(text, mood, force)
@@ -212,8 +206,7 @@ class Buddy(private val prefs: SharedPreferences, private val scope: CoroutineSc
             return
         }
         lastVisit = SystemClock.elapsedRealtime()
-        val moves = allowed.ifEmpty { listOf(Move.PeekLeft, Move.PeekRight) }
-        visit = Visit(++counter, moves.random(), text, mood, Random.nextFloat())
+        visit = Visit(++counter, Move.entries.random(), text, mood, Random.nextFloat())
         holdFor(text)
     }
 
@@ -343,6 +336,13 @@ object Phrases {
         "Отдых тоже часть работы.",
     )
 
+    val newSeason = listOf(
+        "Новый сезон, новое путешествие! Согреем мир заново?",
+        "Видели нашу звезду на небе? Она теперь всегда там.",
+        "Снова снег… Ничего, вместе мы его растопим!",
+        "Начинаем с первого места. Я в вас верю!",
+    )
+
     val tapped = listOf(
         "Ой! Щекотно!",
         "Да-да? Я слушаю.",
@@ -395,6 +395,18 @@ object Phrases {
             "Новый год, новые фото. Освободим для них место?",
             "С наступающим! Желаю тепла и чудес.",
         )
+        // Конец и начало сезона: мир скоро уснёт или только что уснул.
+        val today = java.time.LocalDate.of(now.get(Calendar.YEAR), month, date)
+        val season = Season.of(today)
+        if (season.daysLeft(today) <= 14) out += listOf(
+            "Сезон скоро кончится, и мир снова уснёт. Успеем отогреть ещё местечко?",
+            "Ещё чуть-чуть, и наш сезон станет звездой на небе. Пусть она будет яркой!",
+            "Скоро смена сезона! Каждый освобождённый гигабайт сделает звезду ярче.",
+        )
+        if (java.time.temporal.ChronoUnit.DAYS.between(season.start, today) < 10) out += listOf(
+            "Новый сезон только начался. Мир ждёт тепла!",
+            "Свежий снег, свежий сезон. Растопим?",
+        )
         if (month == 1 && date <= 10) out += listOf("С Новым годом! Пусть он будет тёплым.", "Новогодние фото уже есть? Оставьте самые лучшие!")
         val weekday = now.get(Calendar.DAY_OF_WEEK)
         if (weekday == Calendar.SATURDAY || weekday == Calendar.SUNDAY) out += listOf("Выходные! Можно никуда не спешить.", "Хороших выходных!")
@@ -418,10 +430,11 @@ object Phrases {
         Moment.Freed -> freed
         Moment.Long -> rest
         Moment.Tapped -> tapped
+        Moment.NewSeason -> newSeason
     }
 
     val count: Int get() = idle.size + swiping.size + keeping.size + marking.size + done.size + freed.size + rest.size +
-        tapped.size + morning.size + day.size + evening.size + night.size + 20
+        tapped.size + newSeason.size + morning.size + day.size + evening.size + night.size + 25
 }
 
 // MARK: Огонёк на экране
@@ -430,9 +443,6 @@ object Phrases {
 @Composable
 fun BuddyLayer(model: AppModel, onSwipeScreen: Boolean) {
     val buddy = model.buddy
-    buddy.allowed = if (onSwipeScreen) listOf(Move.PeekLeft, Move.PeekRight)
-    else if (model.marked.isEmpty()) Move.entries
-    else listOf(Move.PeekLeft, Move.PeekRight, Move.Run, Move.Pop)
     val swipeNow = onSwipeScreen
     LaunchedEffect(buddy.enabled, buddy.sleepUntil) {
         if (!buddy.enabled) return@LaunchedEffect
@@ -445,37 +455,22 @@ fun BuddyLayer(model: AppModel, onSwipeScreen: Boolean) {
         }
     }
     val v = buddy.visit ?: return
-    // Перешли на экран, где это место мешает (например, кнопки свайпов внизу): Огонёк сразу уходит.
-    if (v.move !in buddy.allowed) {
-        LaunchedEffect(v.id) { buddy.dismiss() }
-        return
-    }
     key(v.id) { VisitView(buddy, v) }
 }
 
 @Composable
 private fun VisitView(buddy: Buddy, v: Visit) {
     val show = remember { Animatable(0f) }
-    val run = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         // Ждём, пока прочитают: время продлевается, если Огонёк сказал новое или открыто меню.
         suspend fun stay() {
             while (SystemClock.uptimeMillis() < buddy.until) delay(200)
             buddy.closeMenu()
         }
-        if (v.move == Move.Run) {
-            run.animateTo(0.5f, tween(1_700, easing = LinearEasing))
-            show.snapTo(1f)
-            buddy.restart()
-            stay()
-            show.snapTo(0f)
-            run.animateTo(1f, tween(1_700, easing = LinearEasing))
-        } else {
-            show.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 220f))
-            buddy.restart()
-            stay()
-            show.animateTo(0f, tween(450, easing = FastOutSlowInEasing))
-        }
+        show.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 220f))
+        buddy.restart()
+        stay()
+        show.animateTo(0f, tween(450, easing = FastOutSlowInEasing))
         buddy.finished(v.id)
     }
 
@@ -485,29 +480,18 @@ private fun VisitView(buddy: Buddy, v: Visit) {
         val h = maxHeight.value
         val s = 88f
         val p = show.value
-        val r = run.value
-        val reverse = v.at > 0.5f
         // Где Огонёк и куда смотрит облачко (центр Огонька в dp).
         val x: Float
         val y: Float
-        var tilt = 0f
-        var scale = 1f
+        val tilt: Float
         when (v.move) {
             Move.PeekLeft -> { x = -s / 2 + p * s * 0.62f; y = h * (0.22f + v.at * 0.3f); tilt = 32f }
             Move.PeekRight -> { x = w + s / 2 - p * s * 0.62f; y = h * (0.22f + v.at * 0.3f); tilt = -32f }
-            Move.PeekBottom -> { x = w * (0.18f + v.at * 0.64f); y = h + s / 2 - p * s * 0.62f }
-            Move.Pop -> { x = w - s / 2 - 8f; y = 96f; scale = p }
-            Move.Run -> {
-                val k = if (reverse) 1f - r else r
-                x = -s / 2 + k * (w + s)
-                y = h * 0.62f - abs(sin(r * PI.toFloat() * 9f)) * 16f * (if (r == 0.5f) 0f else 1f)
-                tilt = if (r == 0.5f) 0f else sin(r * PI.toFloat() * 18f) * 8f
-            }
         }
         Ogonek(
             Modifier.offset { with(density) { IntOffset((x - s / 2).dp.roundToPx(), (y - s / 2).dp.roundToPx()) } }
                 .size(s.dp)
-                .graphicsLayer { rotationZ = tilt; scaleX = scale; scaleY = scale }
+                .graphicsLayer { rotationZ = tilt }
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { buddy.tapped() }
                 .testTag("buddy")
                 .semantics { contentDescription = t("Огонёк. Нажмите, чтобы поговорить") },
@@ -526,8 +510,6 @@ private fun VisitView(buddy: Buddy, v: Visit) {
                         val (bx, by) = when (v.move) {
                             Move.PeekLeft -> px(x) + reach to px(y) - bh / 2
                             Move.PeekRight -> px(x) - reach - bw to px(y) - bh / 2
-                            Move.Pop -> px(x - s / 2) - bw to px(y) - bh / 3
-                            else -> px(x) - bw / 2 to px(y - s / 2 + 6f) - bh
                         }
                         val maxX = constraints.maxWidth - bw - px(8f)
                         item.place(bx.coerceIn(px(8f), maxOf(px(8f), maxX)), by.coerceIn(px(8f), maxOf(px(8f), constraints.maxHeight - bh)))

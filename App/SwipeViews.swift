@@ -131,6 +131,12 @@ struct SwipeDeck: View {
     @State private var flying = false
     @State private var preview: PHAsset?
     @State private var started = false
+    // Приближение верхней карточки: двумя пальцами или двойным касанием.
+    @State private var zoom = Zoom()
+    @State private var zoomStart: Zoom?
+    @State private var panStart: CGSize?
+    @State private var pinched = false
+    @State private var dragging = false
 
     private var current: PHAsset? { position < queue.count ? queue[position] : nil }
 
@@ -178,6 +184,7 @@ struct SwipeDeck: View {
         }
         .onDisappear { buddy.onSwipeScreen = false }
         .onChange(of: resetKey) { start() }
+        .onChange(of: position) { zoom = Zoom() }
         .onChange(of: current == nil) { _, done in
             // Всё разобрано: Огонёк радуется вместе с человеком.
             if done && position > 0 { buddy.later(.done, after: 0.6) }
@@ -194,6 +201,7 @@ struct SwipeDeck: View {
         queue = source().filter { model.isNew($0) }
         position = 0
         offset = .zero
+        zoom = Zoom()
         started = true
     }
 
@@ -210,25 +218,73 @@ struct SwipeDeck: View {
                         .allowsHitTesting(top)
                         .accessibilityHidden(!top)
                 }
-                if swipeHint && offset == .zero { SwipeHint().allowsHitTesting(false) }
+                if swipeHint && offset == .zero && !zoom.zoomed { SwipeHint().allowsHitTesting(false) }
             }
+            .overlay(alignment: .top) {
+                if zoom.zoomed {
+                    ZoomBadge(scale: zoom.scale) { withAnimation(.spring) { zoom = Zoom() } }
+                        .padding(.top, 10)
+                }
+            }
+            // Приближенное фото одним пальцем двигается, а не улетает в корзину.
             .gesture(DragGesture(minimumDistance: 12)
-                .onChanged { if !flying { offset = $0.translation } }
-                .onEnded { value in
+                .onChanged { value in
                     guard !flying else { return }
+                    dragging = true
+                    if zoom.zoomed || pinched {
+                        let start = panStart ?? zoom.pan
+                        if panStart == nil { panStart = start }
+                        let moved = CGSize(width: start.width + value.translation.width, height: start.height + value.translation.height)
+                        zoom.pan = Zoom.clamp(moved, scale: zoom.scale, aspect: aspect, box: geo.size)
+                    } else {
+                        offset = value.translation
+                    }
+                }
+                .onEnded { value in
+                    dragging = false
+                    panStart = nil
+                    guard !flying else { return }
+                    if zoom.zoomed || pinched { pinched = false; return }
                     let x = value.predictedEndTranslation.width
                     let limit = geo.size.width * 0.3
                     if x < -limit { decide(delete: true) }
                     else if x > limit { decide(delete: false) }
                     else { withAnimation(.spring) { offset = .zero } }
                 })
+            .simultaneousGesture(MagnifyGesture()
+                .onChanged { value in
+                    guard !flying else { return }
+                    if !pinched {
+                        pinched = true
+                        withAnimation(.spring) { offset = .zero }
+                    }
+                    let start = zoomStart ?? zoom
+                    if zoomStart == nil { zoomStart = start }
+                    let scale = min(5, max(1, start.scale * value.magnification))
+                    zoom = Zoom.scaled(start, to: scale, around: value.startLocation, aspect: aspect, box: geo.size)
+                }
+                .onEnded { _ in
+                    zoomStart = nil
+                    // Чуть-чуть приблизили — возвращаем как было, чтобы не мешало свайпам.
+                    if zoom.scale < 1.15 { withAnimation(.spring) { zoom = Zoom() } }
+                    if !dragging { pinched = false }
+                })
         }
+    }
+
+    /// Соотношение сторон верхнего фото: по нему считаются границы сдвига.
+    private var aspect: CGFloat {
+        guard let a = current, a.pixelWidth > 0, a.pixelHeight > 0 else { return 0 }
+        return CGFloat(a.pixelWidth) / CGFloat(a.pixelHeight)
     }
 
     private func card(_ asset: PHAsset, top: Bool, size: CGSize) -> some View {
         ZStack {
             Color.card
-            AssetImage(asset: asset, size: CGSize(width: 1200, height: 1600), fill: false)
+            // Приближенное фото грузим крупнее, чтобы было видно детали.
+            AssetImage(asset: asset, size: top && zoom.scale > 1.3 ? CGSize(width: 2400, height: 3200) : CGSize(width: 1200, height: 1600), fill: false)
+                .scaleEffect(top ? zoom.scale : 1)
+                .offset(top ? zoom.pan : .zero)
             if asset.mediaType == .video {
                 Label(asset.durationText, systemImage: "play.fill")
                     .font(.og(.body, .semibold))
@@ -246,6 +302,12 @@ struct SwipeDeck: View {
         }
         .frame(width: size.width, height: size.height)
         .clipShape(RoundedRectangle(cornerRadius: 18))
+        .onTapGesture(count: 2) { point in
+            guard top, !flying else { return }
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                zoom = zoom.zoomed ? Zoom() : Zoom.scaled(Zoom(), to: 2.5, around: point, aspect: aspect, box: size)
+            }
+        }
         .onTapGesture { preview = asset }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(asset.mediaType == .video ? t("Видео") : t("Фото"))
@@ -265,6 +327,7 @@ struct SwipeDeck: View {
     private func decide(delete: Bool) {
         guard let asset = current, !flying else { return }
         flying = true
+        zoom = Zoom()
         if swipeHint { swipeHint = false }
         buddy.onSwipe(delete: delete)
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -284,6 +347,59 @@ struct SwipeDeck: View {
         guard model.byID[queue[position - 1].localIdentifier] != nil else { return }
         position -= 1
         model.reset([queue[position].localIdentifier])
+    }
+}
+
+/// Приближение фото: масштаб и сдвиг. Края фото не уходят внутрь рамки.
+struct Zoom: Equatable {
+    var scale: CGFloat = 1
+    var pan: CGSize = .zero
+
+    var zoomed: Bool { scale > 1.01 }
+
+    /// Размер фото, вписанного в рамку (aspect = ширина / высота; 0 — неизвестно).
+    static func fitted(_ aspect: CGFloat, in box: CGSize) -> CGSize {
+        guard aspect > 0, box.width > 0, box.height > 0 else { return box }
+        return box.width / box.height > aspect
+            ? CGSize(width: box.height * aspect, height: box.height)
+            : CGSize(width: box.width, height: box.width / aspect)
+    }
+
+    static func clamp(_ pan: CGSize, scale: CGFloat, aspect: CGFloat, box: CGSize) -> CGSize {
+        let f = fitted(aspect, in: box)
+        let mx = max(0, (f.width * scale - box.width) / 2)
+        let my = max(0, (f.height * scale - box.height) / 2)
+        return CGSize(width: min(mx, max(-mx, pan.width)), height: min(my, max(-my, pan.height)))
+    }
+
+    /// Масштаб вокруг точки рамки: то, что под пальцами, остаётся на месте.
+    static func scaled(_ start: Zoom, to scale: CGFloat, around point: CGPoint, aspect: CGFloat, box: CGSize) -> Zoom {
+        let cx = point.x - box.width / 2
+        let cy = point.y - box.height / 2
+        let k = scale / start.scale
+        let pan = CGSize(width: cx - (cx - start.pan.width) * k, height: cy - (cy - start.pan.height) * k)
+        return Zoom(scale: scale, pan: clamp(pan, scale: scale, aspect: aspect, box: box))
+    }
+}
+
+/// Значок приближения: во сколько раз и как вернуть. Касание возвращает фото целиком.
+struct ZoomBadge: View {
+    let scale: CGFloat
+    let reset: () -> Void
+
+    var body: some View {
+        Button(action: reset) {
+            HStack(spacing: 6) {
+                Image(systemName: "plus.magnifyingglass")
+                Text("×" + scale.formatted(.number.precision(.fractionLength(0...1))) + "  ·  " + t("два касания — обратно"))
+            }
+            .font(.og(.subheadline, .medium))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 14).padding(.vertical, 7)
+            .background(Color.black.opacity(0.55), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("zoomBadge")
     }
 }
 
@@ -334,6 +450,9 @@ struct SwipeHint: View {
                     pill(t("← В корзину"), .clay)
                     pill(t("Оставить →"), .sage)
                 }
+                Text(t("Двумя пальцами — приблизить"))
+                    .font(.og(.subheadline))
+                    .foregroundStyle(.white.opacity(0.9))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.black.opacity(0.38), in: RoundedRectangle(cornerRadius: 18))

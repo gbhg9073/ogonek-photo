@@ -273,6 +273,8 @@ struct Journey {
 struct SceneryView: View {
     let place: Place
     var warmth: Double
+    /// Сезонная жизнь поверх пейзажа (лепестки, светлячки, листья, иней) — только на главном экране.
+    var season: SeasonKind?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -287,6 +289,7 @@ struct SceneryView: View {
                     .colorMultiply(Color(red: 1 - 0.36 * cold, green: 1 - 0.20 * cold, blue: 1))
             }
             .overlay { if cold > 0.02 { snow(cold) } }
+            .overlay { if let season { SeasonLife(kind: season, warmth: warmth) } }
             .clipped()
             .accessibilityHidden(true)
     }
@@ -348,8 +351,8 @@ struct DeletedSheet: View {
 
     var body: some View {
         // Картинка начинает с прежнего тепла и теплеет на глазах.
-        let before = Journey(freed: max(0, model.freed - bytes))
-        let after = Journey(freed: model.freed)
+        let before = Journey(freed: max(0, model.seasonFreed - bytes))
+        let after = Journey(freed: model.seasonFreed)
         let moved = after.index > before.index || (after.finished && !before.finished)
         let target = moved ? 1 : after.warmth
 

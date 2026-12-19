@@ -421,3 +421,45 @@
 420	other={0} dokunuş
 421	other={0} kez
 422	other={0} dosya
+423	{0} · {1} kaldı
+424	{0}: {1} boşaltıldı
+425	İlkbahar
+426	Gökyüzündeki yıldızımızı gördün mü? Artık hep orada kalacak.
+427	İlkbaharı karşıla
+428	Kışı karşıla
+429	Yazı karşıla
+430	Sonbaharı karşıla
+431	Yakınlaştırmak için iki parmak
+432	Biraz daha, ve mevsimimiz gökyüzünde bir yıldız olacak. Parlak olsun!
+433	Yıldız
+434	Mevsimin yıldızı Ogonek'in gökyüzünde yandı ve sonsuza dek orada kalacak.
+435	Geçmiş mevsimlerin yıldızları
+436	Kış
+437	Kıvılcım
+438	Mevsimin kıvılcımı Ogonek'in gökyüzünde yandı ve sonsuza dek orada kalacak.
+439	Her üç ayda bir yeni mevsim gelir ve dünya yeniden karın altında uykuya dalar. Isıtılan kaybolmaz: geçen mevsim manzaranın üstündeki gökyüzünde bir yıldız olarak yanar. Ne kadar çok yer çözülürse yıldız o kadar parlak olur ve yıllar içinde koca bir takımyıldız oluşur.
+440	Yaz
+441	Ogonek'in dünyası yeniden karın altında uyudu — yeni bir yolculuk başlıyor. Her mevsim gökyüzüne yeni bir yıldız ekler.
+442	İlk yerden başlıyoruz. Sana inanıyorum!
+443	Yeni mevsim yeni başladı. Dünya sıcaklık bekliyor!
+444	Yeni mevsim, yeni yolculuk! Dünyayı yeniden ısıtalım mı?
+445	Boşaltılan
+446	Sonbahar
+447	Çözülen yerler
+448	İlkbahar geldi!
+449	Kış geldi!
+450	Sonbahar geldi!
+451	Yaz geldi!
+452	Taze kar, taze mevsim. Eritelim mi?
+453	Mevsim tamamlandı
+454	Mevsim yakında bitiyor ve dünya yeniden uyuyacak. Bir yer daha çözebilir miyiz?
+455	Işıl ışıl yıldız
+456	Mevsimin ışıl ışıl yıldızı Ogonek'in gökyüzünde yandı ve sonsuza dek orada kalacak.
+457	Yakında yeni mevsim geliyor ve dünya yeniden karın altında uyuyacak. Vakit varken bir yer daha çöz!
+458	Mevsim yakında değişiyor! Boşalttığın her gigabayt yıldızı daha parlak yapar.
+459	Yine kar… Olsun, birlikte eritiriz!
+460	Parlak yıldız
+461	Mevsimin parlak yıldızı Ogonek'in gökyüzünde yandı ve sonsuza dek orada kalacak.
+462	geri dönmek için iki kez dokun
+463	yerler: {0}/{1}
+464	other={0} gün

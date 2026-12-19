@@ -9,7 +9,12 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -48,7 +53,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,7 +79,7 @@ import kotlin.random.Random
  * пороги серий и перегрева каждый раз другие, иногда выпадает редкая золотая искорка.
  */
 
-private enum class Bit { Dot, Star, Heart, Steam, Ring, Confetti, Flake, Note, Comet, Gold }
+private enum class Bit { Dot, Star, Heart, Steam, Ring, Confetti, Flake, Note, Comet, Gold, Plus }
 
 /** Искра: координаты и скорость в dp от центра Огонька, время в мс. */
 private class Spark(
@@ -165,6 +176,7 @@ fun PlayfulOgonek(model: AppModel, glow: Float, modifier: Modifier = Modifier, e
     val twirl = remember { Animatable(0f) }
     val shrink = remember { Animatable(1f) }
     val wobble = remember { Animatable(0f) }
+    val pop = remember { Animatable(1f) }
 
     fun say(text: String, ms: Long = 2_600) {
         bubble = t(text)
@@ -194,6 +206,12 @@ fun PlayfulOgonek(model: AppModel, glow: Float, modifier: Modifier = Modifier, e
         spark((Random.nextFloat() - 0.5f) * 60f, -20f, (Random.nextFloat() - 0.5f) * 60f, -70f - Random.nextFloat() * 70f,
             1_600, listOf(Color(0xFFFF6B8A), Coral, Blush).random(), 7f + Random.nextFloat() * 4f, Bit.Heart, -10f)
     }
+
+    /** «+1» вылетает над головой Огонька и уплывает вверх, туда, где его не закрывает палец. */
+    fun plusOne() = spark(
+        (Random.nextFloat() - 0.5f) * 50f, -62f, (Random.nextFloat() - 0.5f) * 70f, -150f - Random.nextFloat() * 40f,
+        900, if (now < goldUntil) Gold else palette.random(), 15f, Bit.Plus, 90f,
+    )
 
     fun ring(color: Color) = spark(0f, 0f, 0f, 0f, 700, color, 4f, Bit.Ring, 0f)
 
@@ -394,6 +412,11 @@ fun PlayfulOgonek(model: AppModel, glow: Float, modifier: Modifier = Modifier, e
             hop.animateTo(0f, spring(dampingRatio = 0.4f, stiffness = 500f))
         }
         tapBurst()
+        plusOne()
+        scope.launch {
+            pop.snapTo(1.22f)
+            pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 600f))
+        }
         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         when {
             total == 1L -> say(Say.first.random(), 3_500)
@@ -497,6 +520,7 @@ fun PlayfulOgonek(model: AppModel, glow: Float, modifier: Modifier = Modifier, e
         contentAlignment = Alignment.Center,
     ) {
         // Ореол, радуга и искры рисуются и за пределами Огонька.
+        val measurer = rememberTextMeasurer()
         Canvas(Modifier.fillMaxSize()) {
             val c = Offset(size.width / 2, size.height / 2)
             val h = min(heat, 1.6f)
@@ -514,7 +538,7 @@ fun PlayfulOgonek(model: AppModel, glow: Float, modifier: Modifier = Modifier, e
             }
             val age = (now - rainbowAt) / 2_200f
             if (age in 0f..1f) drawRainbow(c, age)
-            for (s in sparks) drawSpark(s, c, now)
+            for (s in sparks) if (s.kind == Bit.Plus) drawPlus(s, c, now, measurer) else drawSpark(s, c, now)
         }
         Ogonek(
             Modifier.fillMaxSize().graphicsLayer {
@@ -530,41 +554,79 @@ fun PlayfulOgonek(model: AppModel, glow: Float, modifier: Modifier = Modifier, e
             turn = spinAcc,
             boost = 7f * min(heat, 1.6f),
         )
-        // Счётчик касаний: виден, пока играют, потом тает.
+        // Счётчик и фразы стоят высоко над Огоньком, а не рядом с ним: палец их не закрывает.
         val since = now - lastTap
-        if (model.heroTaps > 0 && since < 2_500) {
-            val a = if (since < 1_800) 1f else 1f - (since - 1_800) / 700f
-            Box(
-                Modifier.align(Alignment.CenterEnd).layout { m, _ ->
-                    val p = m.measure(Constraints())
-                    layout(0, 0) { p.place(4.dp.roundToPx(), -p.height / 2 - 30.dp.roundToPx()) }
-                }.graphicsLayer { alpha = a },
-            ) {
-                Text(
-                    "✦ ${number(model.heroTaps)}", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-                    fontFamily = Body,
-                    modifier = Modifier.background(if (now < goldUntil) Color(0xFFD9A400) else Ember.copy(alpha = 0.88f), RoundedCornerShape(50))
-                        .padding(horizontal = 10.dp, vertical = 4.dp).testTag("heroCount"),
-                )
-            }
-        }
-        bubble?.let { text ->
-            Box(
+        val showCount = model.heroTaps > 0 && since < 2_500
+        if (showCount || bubble != null) {
+            val a = if (since < 1_800) 1f else (1f - (since - 1_800) / 700f).coerceIn(0f, 1f)
+            Column(
                 Modifier.align(Alignment.TopCenter).layout { m, _ ->
-                    val p = m.measure(Constraints(maxWidth = 250.dp.roundToPx()))
-                    layout(0, 0) { p.place(-p.width / 2, 16.dp.roundToPx() - p.height) }
+                    val p = m.measure(Constraints(maxWidth = 320.dp.roundToPx()))
+                    layout(0, 0) { p.place(-p.width / 2, -12.dp.roundToPx() - p.height) }
                 },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(
-                    text, fontSize = 15.sp, color = P.text, fontFamily = Body, fontWeight = FontWeight.Medium,
-                    modifier = Modifier.shadow(6.dp, RoundedCornerShape(18.dp))
-                        .background(if (P === DarkPalette) Color(0xFF3D3833) else P.card, RoundedCornerShape(18.dp))
-                        .border(1.5.dp, Coral.copy(alpha = 0.55f), RoundedCornerShape(18.dp))
-                        .padding(horizontal = 14.dp, vertical = 8.dp).testTag("heroBubble"),
-                )
+                if (showCount) {
+                    Row(
+                        Modifier.graphicsLayer { alpha = a; scaleX = pop.value; scaleY = pop.value }
+                            .shadow(4.dp, RoundedCornerShape(50))
+                            .background(
+                                Brush.horizontalGradient(
+                                    if (now < goldUntil) listOf(Color(0xFFFFB300), Color(0xFFD9A400)) else listOf(Coral, Ember),
+                                ),
+                                RoundedCornerShape(50),
+                            )
+                            .padding(horizontal = 14.dp, vertical = 5.dp).testTag("heroCount"),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "✦ ${number(model.heroTaps)}", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold,
+                            fontFamily = Body,
+                        )
+                        if (combo >= 3) Text(
+                            "  ×$combo", color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                            fontFamily = Body,
+                        )
+                    }
+                }
+                bubble?.let { text ->
+                    val fill = if (P === DarkPalette) Color(0xFF3D3833) else P.card
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text, fontSize = 16.sp, color = P.text, fontFamily = Body, fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.shadow(6.dp, RoundedCornerShape(18.dp))
+                                .background(fill, RoundedCornerShape(18.dp))
+                                .border(1.5.dp, Coral.copy(alpha = 0.55f), RoundedCornerShape(18.dp))
+                                .padding(horizontal = 16.dp, vertical = 9.dp).testTag("heroBubble"),
+                        )
+                        // Хвостик облачка смотрит вниз, на Огонька.
+                        Canvas(Modifier.size(18.dp, 9.dp).offset(y = (-1.5).dp)) {
+                            val tail = Path().apply {
+                                moveTo(0f, 0f); lineTo(size.width / 2, size.height); lineTo(size.width, 0f); close()
+                            }
+                            drawPath(tail, fill)
+                            drawLine(Coral.copy(alpha = 0.55f), Offset(0f, 0f), Offset(size.width / 2, size.height), 1.5.dp.toPx())
+                            drawLine(Coral.copy(alpha = 0.55f), Offset(size.width, 0f), Offset(size.width / 2, size.height), 1.5.dp.toPx())
+                        }
+                    }
+                }
             }
         }
     }
+}
+
+private fun DrawScope.drawPlus(s: Spark, c: Offset, now: Long, measurer: TextMeasurer) {
+    val age = (now - s.born).toFloat() / s.life
+    if (age < 0f || age > 1f) return
+    val k = density
+    val text = measurer.measure(
+        "+1", TextStyle(color = s.color, fontSize = (s.size * (1f + 0.25f * (1f - age))).sp, fontWeight = FontWeight.Bold,
+            shadow = Shadow(Color.Black.copy(alpha = 0.35f), Offset(0f, 1.5f * k), 3f * k)),
+    )
+    val alpha = if (age < 0.6f) 1f else 1f - (age - 0.6f) / 0.4f
+    drawText(text, topLeft = Offset(c.x + s.x * k - text.size.width / 2, c.y + s.y * k - text.size.height / 2), alpha = alpha)
 }
 
 private fun DrawScope.drawRainbow(c: Offset, age: Float) {
@@ -619,6 +681,7 @@ private fun DrawScope.drawSpark(s: Spark, c: Offset, now: Long) {
             drawLine(col, Offset(p.x + r, p.y), Offset(p.x + r, p.y - r * 4f), 1.8f * k)
             drawLine(col, Offset(p.x + r, p.y - r * 4f), Offset(p.x + r * 2.6f, p.y - r * 3f), 1.8f * k, StrokeCap.Round)
         }
+        Bit.Plus -> {}
         Bit.Comet -> {
             // Хвост тянется против движения.
             val a = atan2(s.vy, s.vx)

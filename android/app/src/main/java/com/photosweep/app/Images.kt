@@ -8,6 +8,7 @@ import android.widget.MediaController
 import android.widget.VideoView
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -87,8 +88,9 @@ object Thumbs {
 fun MediaImage(m: Media, modifier: Modifier = Modifier, side: Int = 300, crop: Boolean = true) {
     val resolver = LocalContext.current.contentResolver
     // Крупный снимок: сразу показываем маленькую копию, затем подменяем чёткой.
+    // Пока грузится нужный размер, показываем любую уже готовую копию: сначала самую крупную.
     val image by produceState(
-        (Thumbs.cached("${m.id}:$side") ?: Thumbs.cached("${m.id}:300"))?.asImageBitmap(), m.id, side,
+        listOf(side, 3072, 2048, 1600, 300).firstNotNullOfOrNull { Thumbs.cached("${m.id}:$it") }?.asImageBitmap(), m.id, side,
     ) {
         if (Thumbs.cached("${m.id}:$side") != null) return@produceState
         if (side > 300 && value == null) value = Thumbs.load(resolver, m, 300)?.asImageBitmap()
@@ -146,20 +148,34 @@ fun Tile(m: Media, modifier: Modifier = Modifier, marked: Boolean = false, best:
     }
 }
 
-/** Снимок на весь экран, двумя пальцами можно приблизить. */
+/** Снимок на весь экран: двумя пальцами или двойным касанием можно приблизить. */
 @Composable
 fun ZoomImage(m: Media, modifier: Modifier = Modifier) {
     var scale by remember { mutableFloatStateOf(1f) }
     var dx by remember { mutableFloatStateOf(0f) }
     var dy by remember { mutableFloatStateOf(0f) }
     MediaImage(
-        m, side = 2048, crop = false,
+        m, side = if (scale > 1.3f) 3072 else 2048, crop = false,
         modifier = modifier
             .pointerInput(m.id) {
                 detectTransformGestures { _, pan, zoom, _ ->
                     scale = (scale * zoom).coerceIn(1f, 6f)
-                    if (scale > 1f) { dx += pan.x; dy += pan.y } else { dx = 0f; dy = 0f }
+                    val mx = (scale - 1f) * size.width / 2f
+                    val my = (scale - 1f) * size.height / 2f
+                    if (scale > 1f) { dx = (dx + pan.x).coerceIn(-mx, mx); dy = (dy + pan.y).coerceIn(-my, my) } else { dx = 0f; dy = 0f }
                 }
+            }
+            .pointerInput(m.id) {
+                detectTapGestures(onDoubleTap = { p ->
+                    if (scale > 1.01f) { scale = 1f; dx = 0f; dy = 0f }
+                    else {
+                        scale = 2.5f
+                        val mx = 1.5f * size.width / 2f
+                        val my = 1.5f * size.height / 2f
+                        dx = ((p.x - size.width / 2f) * -1.5f).coerceIn(-mx, mx)
+                        dy = ((p.y - size.height / 2f) * -1.5f).coerceIn(-my, my)
+                    }
+                })
             }
             .graphicsLayer { scaleX = scale; scaleY = scale; translationX = dx; translationY = dy },
     )

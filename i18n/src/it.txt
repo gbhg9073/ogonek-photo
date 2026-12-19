@@ -421,3 +421,45 @@
 420	one={0} tocco|other={0} tocchi
 421	one={0} volta|other={0} volte
 422	one={0} file|other={0} file
+423	{0} · ancora {1}
+424	{0}: liberati {1}
+425	Primavera
+426	Hai visto la nostra stella nel cielo? Ora resterà lì per sempre.
+427	Accogli la primavera
+428	Accogli l'inverno
+429	Accogli l'estate
+430	Accogli l'autunno
+431	Due dita per ingrandire
+432	Ancora un po' e la nostra stagione diventerà una stella nel cielo. Che sia luminosa!
+433	Stella
+434	La stella della stagione si è accesa nel cielo di Ogonek e resterà lì per sempre.
+435	Stelle delle stagioni passate
+436	Inverno
+437	Scintilla
+438	La scintilla della stagione si è accesa nel cielo di Ogonek e resterà lì per sempre.
+439	Ogni tre mesi arriva una nuova stagione e il mondo si riaddormenta sotto la neve. Il calore non va perso: la stagione passata si accende come una stella nel cielo sopra il paesaggio. Più luoghi si sono scongelati, più la stella brilla, e con gli anni nasce un'intera costellazione.
+440	Estate
+441	Il mondo di Ogonek si è riaddormentato sotto la neve: inizia un nuovo viaggio. Ogni stagione aggiunge una nuova stella al cielo.
+442	Ricominciamo dal primo luogo. Credo in te!
+443	La nuova stagione è appena iniziata. Il mondo aspetta calore!
+444	Nuova stagione, nuovo viaggio! Riscaldiamo di nuovo il mondo?
+445	Liberati
+446	Autunno
+447	Luoghi scongelati
+448	È arrivata la primavera!
+449	È arrivato l'inverno!
+450	È arrivato l'autunno!
+451	È arrivata l'estate!
+452	Neve fresca, stagione nuova. La sciogliamo?
+453	Stagione conclusa
+454	La stagione finisce presto e il mondo si riaddormenterà. Scongeliamo ancora un luogo?
+455	Stella radiosa
+456	Una stella radiosa della stagione si è accesa nel cielo di Ogonek e resterà lì per sempre.
+457	Presto arriva una nuova stagione e il mondo si riaddormenterà sotto la neve. Scongela ancora un luogo finché puoi!
+458	Presto cambia la stagione! Ogni gigabyte liberato rende la stella più luminosa.
+459	Di nuovo neve… Niente paura, insieme la scioglieremo!
+460	Stella luminosa
+461	Una stella luminosa della stagione si è accesa nel cielo di Ogonek e resterà lì per sempre.
+462	doppio tocco per tornare
+463	luoghi: {0} su {1}
+464	one={0} giorno|other={0} giorni

@@ -85,6 +85,38 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Сколько всего освобождено за всё время: это тепло для мира Огонька. */
     var freed by mutableStateOf(0L); private set
     var freeSpace by mutableStateOf(0L); private set
+
+    /** Сезоны: каждые три месяца мир снова засыпает, а прошлый сезон становится звездой на небе. */
+    var seasons by mutableStateOf(SeasonState(0, 0, emptyList())); private set
+    /** Сезон только что сменился: показываем праздник со звездой. */
+    var seasonFinale by mutableStateOf<SeasonStar?>(null)
+    /** Освобождено в текущем сезоне: это тепло для мира Огонька. */
+    val seasonFreed: Long get() = seasons.freed(freed)
+    val season: Season get() = Season(seasons.id)
+
+    /** Проверить, не пришёл ли новый сезон (при запуске и при каждом возвращении в программу). */
+    fun checkSeason(now: Season = Season.now()) {
+        val (next, star) = rollSeason(seasons, freed, now)
+        if (next == seasons) return
+        seasons = next
+        saveSeasons()
+        if (star != null) seasonFinale = star
+    }
+
+    private fun saveSeasons() {
+        disk.saveLong("seasonId", seasons.id.toLong())
+        disk.saveLong("seasonBase", seasons.base)
+        disk.write("stars") { it.writeUTF(SeasonStar.encode(seasons.stars)) }
+    }
+
+    /** Для проверок: будто прошлый сезон закончился, а в нём освободили gb гигабайт; plus — ещё звёзды на небе. */
+    fun demoSeason(gb: Int, extraStars: Int) {
+        val now = Season.now()
+        val sample = listOf(3L, 22L, 41L, 1L, 9L, 30L, 0L, 15L, 44L, 6L, 18L, 2L)
+        val stars = (1..extraStars).map { SeasonStar(now.id - 1 - it, sample[(it - 1) % sample.size] * 1_000_000_000 + 400_000_000) }.reversed()
+        seasons = SeasonState(now.id - 1, freed - gb * 1_000_000_000L, stars)
+        checkSeason(now)
+    }
     var totalSpace by mutableStateOf(0L); private set
 
     /** Пробный режим: за один раз удаляется не больше 10 файлов. */
@@ -184,10 +216,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Для проверок: начать без прежних отметок. */
     fun resetAll() {
         marked = emptySet(); kept = emptySet(); settled = emptySet(); freed = 0
+        seasons = SeasonState(Season.now().id, 0, emptyList())
+        seasonFinale = null
+        saveSeasons()
         saveNow()
     }
 
     fun refreshAfterResume() {
+        checkSeason()
         viewModelScope.launch {
             reload()
             if (access != Access.None) loadPhoneTrash()
@@ -199,6 +235,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         kept = disk.loadSet("kept")
         settled = disk.loadSet("settled")
         freed = disk.loadLong("freed")
+        seasons = SeasonState(
+            disk.loadLong("seasonId").toInt(), disk.loadLong("seasonBase"),
+            SeasonStar.decode(disk.read("stars") { it.readUTF() } ?: ""),
+        )
+        seasonFinale = null
+        checkSeason()
     }
 
     // MARK: Загрузка

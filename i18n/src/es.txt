@@ -421,3 +421,45 @@
 420	one={0} toque|other={0} toques
 421	one={0} vez|other={0} veces
 422	one={0} archivo|other={0} archivos
+423	{0} · quedan {1}
+424	{0}: liberado {1}
+425	Primavera
+426	¿Viste nuestra estrella en el cielo? Ahora estará allí para siempre.
+427	Recibir la primavera
+428	Recibir el invierno
+429	Recibir el verano
+430	Recibir el otoño
+431	Con dos dedos para acercar
+432	Un poco más y nuestra temporada será una estrella en el cielo. ¡Que brille mucho!
+433	Estrella
+434	La estrella de la temporada se ha encendido en el cielo de Ogonek y se quedará allí para siempre.
+435	Estrellas de temporadas pasadas
+436	Invierno
+437	Chispa
+438	La chispa de la temporada se ha encendido en el cielo de Ogonek y se quedará allí para siempre.
+439	Cada tres meses llega una nueva temporada y el mundo vuelve a dormirse bajo la nieve. El calor no se pierde: la temporada pasada se enciende como una estrella en el cielo sobre el paisaje. Cuantos más lugares se descongelen, más brilla la estrella, y con los años se forma toda una constelación.
+440	Verano
+441	El mundo de Ogonek se ha dormido otra vez bajo la nieve: empieza un nuevo viaje. Cada temporada añade una estrella nueva al cielo.
+442	Empezamos por el primer lugar. ¡Creo en ti!
+443	La nueva temporada acaba de empezar. ¡El mundo espera calor!
+444	¡Nueva temporada, nuevo viaje! ¿Calentamos el mundo otra vez?
+445	Liberado
+446	Otoño
+447	Lugares descongelados
+448	¡Llegó la primavera!
+449	¡Llegó el invierno!
+450	¡Llegó el otoño!
+451	¡Llegó el verano!
+452	Nieve fresca, temporada nueva. ¿La derretimos?
+453	Temporada terminada
+454	La temporada termina pronto y el mundo volverá a dormirse. ¿Descongelamos un lugar más?
+455	Estrella radiante
+456	Una estrella radiante de la temporada se ha encendido en el cielo de Ogonek y se quedará allí para siempre.
+457	Pronto llega una nueva temporada y el mundo volverá a dormirse bajo la nieve. ¡Aprovecha para descongelar un lugar más!
+458	¡Pronto cambia la temporada! Cada gigabyte liberado hará la estrella más brillante.
+459	Nieve otra vez… ¡No pasa nada, juntos la derretiremos!
+460	Estrella brillante
+461	Una estrella brillante de la temporada se ha encendido en el cielo de Ogonek y se quedará allí para siempre.
+462	doble toque para volver
+463	lugares: {0} de {1}
+464	one={0} día|other={0} días

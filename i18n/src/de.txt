@@ -421,3 +421,45 @@
 420	one={0} Tipper|other={0} Tipper
 421	one={0}-mal|other={0}-mal
 422	one={0} Datei|other={0} Dateien
+423	{0} · noch {1}
+424	{0}: {1} frei
+425	Frühling
+426	Hast du unseren Stern am Himmel gesehen? Er bleibt jetzt für immer dort.
+427	Frühling begrüßen
+428	Winter begrüßen
+429	Sommer begrüßen
+430	Herbst begrüßen
+431	Mit zwei Fingern vergrößern
+432	Nur noch ein bisschen, dann wird unsere Saison zu einem Stern am Himmel. Lass ihn hell leuchten!
+433	Stern
+434	Der Stern der Saison leuchtet jetzt an Ogoneks Himmel und bleibt dort für immer.
+435	Sterne vergangener Saisons
+436	Winter
+437	Funke
+438	Der Funke der Saison leuchtet jetzt an Ogoneks Himmel und bleibt dort für immer.
+439	Alle drei Monate beginnt eine neue Saison, und die Welt schläft wieder unter dem Schnee ein. Die Wärme geht nicht verloren: Die vergangene Saison leuchtet als Stern am Himmel über der Landschaft. Je mehr Orte aufgetaut sind, desto heller der Stern – und mit den Jahren entsteht ein ganzes Sternbild.
+440	Sommer
+441	Ogoneks Welt ist wieder unter dem Schnee eingeschlafen – eine neue Reise beginnt. Jede Saison bringt einen neuen Stern an den Himmel.
+442	Wir fangen beim ersten Ort an. Ich glaube an dich!
+443	Die neue Saison hat gerade begonnen. Die Welt wartet auf Wärme!
+444	Neue Saison, neue Reise! Wärmen wir die Welt wieder auf?
+445	Frei
+446	Herbst
+447	Aufgetaute Orte
+448	Der Frühling ist da!
+449	Der Winter ist da!
+450	Der Herbst ist da!
+451	Der Sommer ist da!
+452	Frischer Schnee, frische Saison. Schmelzen wir ihn?
+453	Saison beendet
+454	Die Saison endet bald, und die Welt schläft wieder ein. Tauen wir noch einen Ort auf?
+455	Strahlender Stern
+456	Ein strahlender Stern der Saison leuchtet jetzt an Ogoneks Himmel und bleibt dort für immer.
+457	Bald beginnt eine neue Saison, und die Welt schläft wieder unter dem Schnee ein. Taue noch einen Ort auf, solange es geht!
+458	Bald wechselt die Saison! Jedes freigegebene Gigabyte macht den Stern heller.
+459	Schon wieder Schnee … Macht nichts, zusammen schmelzen wir ihn!
+460	Heller Stern
+461	Ein heller Stern der Saison leuchtet jetzt an Ogoneks Himmel und bleibt dort für immer.
+462	zweimal tippen – zurück
+463	Orte: {0} von {1}
+464	one={0} Tag|other={0} Tage

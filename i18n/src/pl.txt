@@ -421,3 +421,45 @@
 420	one={0} dotknięcie|few={0} dotknięcia|many={0} dotknięć|other={0} dotknięcia
 421	one={0} raz|few={0} razy|many={0} razy|other={0} razy
 422	one={0} plik|few={0} pliki|many={0} plików|other={0} pliku
+423	{0} · jeszcze {1}
+424	{0}: zwolniono {1}
+425	Wiosna
+426	Widzieliście naszą gwiazdę na niebie? Zostanie tam na zawsze.
+427	Powitaj wiosnę
+428	Powitaj zimę
+429	Powitaj lato
+430	Powitaj jesień
+431	Dwoma palcami — przybliż
+432	Jeszcze trochę, a nasz sezon stanie się gwiazdą na niebie. Niech świeci jasno!
+433	Gwiazda
+434	Gwiazda sezonu zapłonęła na niebie Ogonka i zostanie tam na zawsze.
+435	Gwiazdy minionych sezonów
+436	Zima
+437	Iskierka
+438	Iskierka sezonu zapłonęła na niebie Ogonka i zostanie tam na zawsze.
+439	Co trzy miesiące przychodzi nowy sezon, a świat znowu zasypia pod śniegiem. Ciepło nie przepada: miniony sezon zapala się jako gwiazda na niebie nad krajobrazem. Im więcej miejsc odtajało, tym jaśniejsza gwiazda, a z latami powstaje cała konstelacja.
+440	Lato
+441	Świat Ogonka znów zasnął pod śniegiem — zaczyna się nowa podróż. Każdy sezon dodaje na niebo nową gwiazdę.
+442	Zaczynamy od pierwszego miejsca. Wierzę w was!
+443	Nowy sezon właśnie się zaczął. Świat czeka na ciepło!
+444	Nowy sezon, nowa podróż! Ogrzejemy świat od nowa?
+445	Zwolniono
+446	Jesień
+447	Odtajałe miejsca
+448	Przyszła wiosna!
+449	Przyszła zima!
+450	Przyszła jesień!
+451	Przyszło lato!
+452	Świeży śnieg, świeży sezon. Roztopimy?
+453	Sezon zakończony
+454	Sezon wkrótce się skończy, a świat znów zaśnie. Zdążymy odtajać jeszcze jedno miejsce?
+455	Promienna gwiazda
+456	Promienna gwiazda sezonu zapłonęła na niebie Ogonka i zostanie tam na zawsze.
+457	Wkrótce nowy sezon, a świat znów zaśnie pod śniegiem. Zdążcie odtajać jeszcze jedno miejsce!
+458	Wkrótce zmiana sezonu! Każdy zwolniony gigabajt rozjaśni gwiazdę.
+459	Znowu śnieg… Nic to, razem go roztopimy!
+460	Jasna gwiazda
+461	Jasna gwiazda sezonu zapłonęła na niebie Ogonka i zostanie tam na zawsze.
+462	dwa stuknięcia — z powrotem
+463	miejsca: {0} z {1}
+464	one={0} dzień|few={0} dni|many={0} dni|other={0} dnia

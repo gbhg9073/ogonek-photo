@@ -24,6 +24,12 @@ struct AssetImage: View {
             }
         }
         .onAppear(perform: load)
+        // Попросили крупнее (фото приблизили): грузим заново, а пока показываем то, что есть.
+        .onChange(of: size) {
+            if let request { PHImageManager.default().cancelImageRequest(request) }
+            request = nil
+            load()
+        }
         .onDisappear {
             if let request { PHImageManager.default().cancelImageRequest(request) }
             request = nil
@@ -113,12 +119,60 @@ extension PHAsset: @retroactive Identifiable {
 
 // MARK: - Просмотр на весь экран
 
+/// Фото на весь экран: двумя пальцами или двойным касанием приближается, приближенное двигается пальцем.
+struct ZoomableAsset: View {
+    let asset: PHAsset
+    @State private var zoom = Zoom()
+    @State private var zoomStart: Zoom?
+    @State private var panStart: CGSize?
+
+    private var aspect: CGFloat {
+        asset.pixelWidth > 0 && asset.pixelHeight > 0 ? CGFloat(asset.pixelWidth) / CGFloat(asset.pixelHeight) : 0
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            AssetImage(asset: asset, size: zoom.scale > 1.3 ? CGSize(width: 3000, height: 3000) : CGSize(width: 2000, height: 2000), fill: false)
+                .scaleEffect(zoom.scale)
+                .offset(zoom.pan)
+                .frame(width: geo.size.width, height: geo.size.height)
+                .contentShape(Rectangle())
+                .clipped()
+                .onTapGesture(count: 2) { point in
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                        zoom = zoom.zoomed ? Zoom() : Zoom.scaled(Zoom(), to: 2.5, around: point, aspect: aspect, box: geo.size)
+                    }
+                }
+                .gesture(DragGesture(minimumDistance: 8)
+                    .onChanged { value in
+                        guard zoom.zoomed else { return }
+                        let start = panStart ?? zoom.pan
+                        if panStart == nil { panStart = start }
+                        zoom.pan = Zoom.clamp(
+                            CGSize(width: start.width + value.translation.width, height: start.height + value.translation.height),
+                            scale: zoom.scale, aspect: aspect, box: geo.size)
+                    }
+                    .onEnded { _ in panStart = nil })
+                .simultaneousGesture(MagnifyGesture()
+                    .onChanged { value in
+                        let start = zoomStart ?? zoom
+                        if zoomStart == nil { zoomStart = start }
+                        zoom = Zoom.scaled(start, to: min(6, max(1, start.scale * value.magnification)),
+                                           around: value.startLocation, aspect: aspect, box: geo.size)
+                    }
+                    .onEnded { _ in
+                        zoomStart = nil
+                        if zoom.scale < 1.1 { withAnimation(.spring) { zoom = Zoom() } }
+                    })
+        }
+    }
+}
+
 struct PreviewScreen: View {
     let asset: PHAsset
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var player: AVPlayer?
-    @State private var scale: CGFloat = 1
 
     var body: some View {
         NavigationStack {
@@ -130,11 +184,7 @@ struct PreviewScreen: View {
                         ProgressView(t("Загружаю видео…"))
                     }
                 } else {
-                    AssetImage(asset: asset, size: CGSize(width: 2000, height: 2000), fill: false)
-                        .scaleEffect(scale)
-                        .gesture(MagnifyGesture()
-                            .onChanged { scale = max(1, $0.magnification) }
-                            .onEnded { _ in withAnimation { scale = 1 } })
+                    ZoomableAsset(asset: asset)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

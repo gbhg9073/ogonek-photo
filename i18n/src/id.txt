@@ -421,3 +421,45 @@
 420	other={0} sentuhan
 421	other={0} kali
 422	other={0} file
+423	{0} · {1} lagi
+424	{0}: {1} dikosongkan
+425	Musim semi
+426	Lihat bintang kita di langit? Sekarang ia akan tetap di sana selamanya.
+427	Sambut musim semi
+428	Sambut musim dingin
+429	Sambut musim panas
+430	Sambut musim gugur
+431	Dua jari untuk memperbesar
+432	Sedikit lagi, dan musim kita akan menjadi bintang di langit. Semoga terang!
+433	Bintang
+434	Bintang musim ini menyala di langit Ogonek dan akan tetap di sana selamanya.
+435	Bintang musim-musim lalu
+436	Musim dingin
+437	Percikan
+438	Percikan musim ini menyala di langit Ogonek dan akan tetap di sana selamanya.
+439	Setiap tiga bulan datang musim baru, dan dunia kembali tertidur di bawah salju. Kehangatan tidak hilang: musim yang lalu menyala sebagai bintang di langit di atas pemandangan. Makin banyak tempat yang mencair, makin terang bintangnya, dan selama bertahun-tahun terbentuk satu rasi bintang.
+440	Musim panas
+441	Dunia Ogonek kembali tertidur di bawah salju — perjalanan baru dimulai. Setiap musim menambah bintang baru di langit.
+442	Kita mulai dari tempat pertama. Aku percaya padamu!
+443	Musim baru baru saja dimulai. Dunia menunggu kehangatan!
+444	Musim baru, perjalanan baru! Kita hangatkan dunia lagi?
+445	Dikosongkan
+446	Musim gugur
+447	Tempat mencair
+448	Musim semi tiba!
+449	Musim dingin tiba!
+450	Musim gugur tiba!
+451	Musim panas tiba!
+452	Salju baru, musim baru. Kita lelehkan?
+453	Musim selesai
+454	Musim segera berakhir, dan dunia akan tertidur lagi. Sempatkah kita mencairkan satu tempat lagi?
+455	Bintang bersinar
+456	Bintang bersinar musim ini menyala di langit Ogonek dan akan tetap di sana selamanya.
+457	Sebentar lagi musim baru, dan dunia akan tertidur lagi di bawah salju. Cairkan satu tempat lagi selagi sempat!
+458	Musim segera berganti! Setiap gigabyte yang kamu kosongkan membuat bintang lebih terang.
+459	Salju lagi… Tidak apa-apa, bersama kita akan melelehkannya!
+460	Bintang terang
+461	Bintang terang musim ini menyala di langit Ogonek dan akan tetap di sana selamanya.
+462	ketuk dua kali untuk kembali
+463	tempat: {0} dari {1}
+464	other={0} hari

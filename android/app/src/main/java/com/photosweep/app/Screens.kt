@@ -486,8 +486,8 @@ private fun Modifier.matchParentSize() = this.then(Modifier.fillMaxSize())
 @Composable
 fun DeletedDialog(model: AppModel, result: Deletion, onClose: () -> Unit) {
     // Картинка начинает с прежнего тепла и теплеет на глазах.
-    val before = Journey(maxOf(0, model.freed - result.bytes))
-    val after = Journey(model.freed)
+    val before = Journey(maxOf(0, model.seasonFreed - result.bytes))
+    val after = Journey(model.seasonFreed)
     val moved = after.index > before.index || (after.finished && !before.finished)
     val target = if (moved) 1f else after.warmth.toFloat()
     var shown by remember { mutableStateOf(false) }

@@ -421,3 +421,45 @@
 420	one={0} toque|other={0} toques
 421	one={0} vez|other={0} vezes
 422	one={0} arquivo|other={0} arquivos
+423	{0} · faltam {1}
+424	{0}: liberado {1}
+425	Primavera
+426	Viu a nossa estrela no céu? Agora ela fica lá para sempre.
+427	Receber a primavera
+428	Receber o inverno
+429	Receber o verão
+430	Receber o outono
+431	Use dois dedos para ampliar
+432	Só mais um pouco e a nossa temporada vira uma estrela no céu. Que ela brilhe muito!
+433	Estrela
+434	A estrela da temporada acendeu no céu do Ogonek e vai ficar lá para sempre.
+435	Estrelas de temporadas passadas
+436	Inverno
+437	Faísca
+438	A faísca da temporada acendeu no céu do Ogonek e vai ficar lá para sempre.
+439	A cada três meses chega uma nova temporada, e o mundo volta a dormir sob a neve. O calor não se perde: a temporada passada acende como uma estrela no céu acima da paisagem. Quanto mais lugares descongelados, mais brilhante a estrela, e com os anos surge uma constelação inteira.
+440	Verão
+441	O mundo do Ogonek dormiu de novo sob a neve — começa uma nova jornada. Cada temporada acrescenta uma estrela nova ao céu.
+442	Começamos pelo primeiro lugar. Acredito em você!
+443	A nova temporada acabou de começar. O mundo espera calor!
+444	Nova temporada, nova jornada! Vamos aquecer o mundo de novo?
+445	Liberado
+446	Outono
+447	Lugares descongelados
+448	Chegou a primavera!
+449	Chegou o inverno!
+450	Chegou o outono!
+451	Chegou o verão!
+452	Neve nova, temporada nova. Vamos derreter?
+453	Temporada concluída
+454	A temporada termina em breve, e o mundo vai dormir de novo. Dá para descongelar mais um lugar?
+455	Estrela radiante
+456	Uma estrela radiante da temporada acendeu no céu do Ogonek e vai ficar lá para sempre.
+457	Logo chega uma nova temporada, e o mundo vai dormir sob a neve de novo. Aproveite para descongelar mais um lugar!
+458	A temporada muda em breve! Cada gigabyte liberado deixa a estrela mais brilhante.
+459	Neve de novo… Tudo bem, juntos vamos derretê-la!
+460	Estrela brilhante
+461	Uma estrela brilhante da temporada acendeu no céu do Ogonek e vai ficar lá para sempre.
+462	toque duas vezes para voltar
+463	lugares: {0} de {1}
+464	one={0} dia|other={0} dias

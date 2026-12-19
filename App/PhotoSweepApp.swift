@@ -32,7 +32,10 @@ struct PhotoSweepApp: App {
         .onChange(of: phase) { _, new in
             buddy.foreground = new == .active
             if new == .background { model.saveNow(); scanner.saveNow() }
-            if new == .active { Task { await model.reload() } }
+            if new == .active {
+                model.checkSeason()
+                Task { await model.reload() }
+            }
         }
     }
 }
@@ -107,6 +110,7 @@ struct AccessView: View {
 
 struct HomeView: View {
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var buddy: Buddy
     @EnvironmentObject private var scanner: Scanner
     @EnvironmentObject private var nav: Nav
 
@@ -184,6 +188,13 @@ struct HomeView: View {
             .modifier(TrashBar())
         }
         .overlay { BuddyLayer() }
+        // Праздник нового сезона: ночное небо, новая звезда.
+        .fullScreenCover(item: $model.seasonFinale) { star in
+            SeasonFinale(star: star, others: model.seasons.stars.filter { $0.season != star.season }, now: model.season) {
+                model.seasonFinale = nil
+                buddy.later(.newSeason, after: 1.2)
+            }
+        }
         .task { await model.reload() }
         .task(id: model.assets.count) {
             guard model.loadedOnce || !model.assets.isEmpty else { return }
@@ -253,15 +264,20 @@ struct WorldHero: View {
     var body: some View {
         // Для снимков на сборочном сервере тепло можно задать запуском: -warm 0.6
         let test = UserDefaults.standard.double(forKey: "warm")
-        let journey = Journey(freed: test > 0 ? Int64(test * Double(Place.step)) : model.freed)
+        let journey = Journey(freed: test > 0 ? Int64(test * Double(Place.step)) : model.seasonFreed)
         // Пока Огонёк гуляет по краям экрана, в картинке его нет: он один, а не два.
         let away = buddy.visit != nil
 
         VStack(spacing: 8) {
             ZStack(alignment: .bottom) {
-                SceneryView(place: journey.place, warmth: journey.warmth)
+                SceneryView(place: journey.place, warmth: journey.warmth, season: model.season.kind)
                     .mask(LinearGradient(stops: [.init(color: .black, location: 0.72), .init(color: .clear, location: 1)],
                                          startPoint: .top, endPoint: .bottom))
+                // Небо сезонов: звёзды прошлых сезонов над пейзажем.
+                SeasonSky(stars: model.seasons.stars)
+                    .frame(height: 150)
+                    .padding(.top, 50)
+                    .frame(maxHeight: .infinity, alignment: .top)
                 PlayfulOgonek(glow: 0.45 + 0.4 * journey.warmth, enabled: !away)
                     .frame(width: 140, height: 140)
                     .opacity(away ? 0 : 1)
@@ -281,6 +297,7 @@ struct WorldHero: View {
                     Text(t("Освободите ещё {0} на телефоне, и это место оттает", journey.left.fileSize))
                         .font(.og(.subheadline))
                 }
+                SeasonLine(season: model.season, finished: journey.finished)
                 Button { explain = true } label: {
                     Label(t("Что это?"), systemImage: "info.circle").font(.og(.subheadline, .medium))
                 }
@@ -318,7 +335,10 @@ struct WorldExplain: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(t("Это просто игра для настроения. Мир Огонька замёрз. Когда вы удаляете ненужное и на телефоне освобождается место, становится теплее: каждые {0} оттаивает одно место.", Place.step.fileSize))
                         .font(.og(.body))
-                    Text(t("Всего освобождено: {0}", model.freed.fileSize)).font(.og(.headline))
+                    Text(t("Каждые три месяца приходит новый сезон, и мир снова засыпает под снегом. Отогретое не пропадает: прошлый сезон загорается звездой на небе над пейзажем. Чем больше мест оттаяло, тем ярче звезда, а за годы собирается целое созвездие."))
+                        .font(.og(.body))
+                    Text(t("{0}: освобождено {1}", model.season.title, model.seasonFreed.fileSize)).font(.og(.headline))
+                    Text(t("Всего освобождено: {0}", model.freed.fileSize)).font(.og(.subheadline)).foregroundStyle(.secondary)
                     ForEach(Place.all.indices, id: \.self) { i in
                         let warm = i < journey.index || journey.finished
                         let now = i == journey.index && !journey.finished
@@ -329,6 +349,22 @@ struct WorldExplain: View {
                             Text(warm ? Place.all[i].thawed : Place.all[i].name)
                                 .font(.og(.body))
                                 .foregroundStyle(warm || now ? .primary : .secondary)
+                        }
+                    }
+                    if !model.seasons.stars.isEmpty {
+                        Overline(t("Звёзды прошлых сезонов")).padding(.top, 6)
+                        ForEach(model.seasons.stars.reversed()) { s in
+                            let season = Season(id: s.season)
+                            HStack(spacing: 10) {
+                                Image(systemName: season.kind.icon)
+                                    .foregroundStyle(s.glow == 3 ? Color(red: 0.88, green: 0.66, blue: 0) : Color.clay)
+                                    .frame(width: 24)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(season.title).font(.og(.body, .medium))
+                                    Text(s.name + " · " + t("мест: {0} из {1}", s.places, Place.all.count) + " · " + s.freed.fileSize)
+                                        .font(.og(.footnote)).foregroundStyle(.secondary)
+                                }
+                            }
                         }
                     }
                 }

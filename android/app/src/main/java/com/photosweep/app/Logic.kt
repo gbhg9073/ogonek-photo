@@ -1,5 +1,7 @@
 package com.photosweep.app
 
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.abs
 
@@ -164,6 +166,90 @@ class Journey(freed: Long) {
     }
 
     val place: Place get() = Place.all[index]
+}
+
+// MARK: Сезоны: каждые три месяца мир Огонька снова засыпает под снегом
+
+enum class SeasonKind(private val ru: String) {
+    Winter("Зима"), Spring("Весна"), Summer("Лето"), Autumn("Осень");
+
+    val title: String get() = t(ru)
+}
+
+/**
+ * Время года по календарю: зима — декабрь, январь, февраль; весна — март–май и так далее.
+ * Номер = год · 4 + время года. Декабрьская зима относится к следующему году: зима 2026–2027 — это 2027 · 4.
+ */
+data class Season(val id: Int) {
+    val kind: SeasonKind get() = SeasonKind.entries[Math.floorMod(id, 4)]
+    val year: Int get() = Math.floorDiv(id, 4)
+
+    /** Первый день сезона. */
+    val start: LocalDate
+        get() = when (kind) {
+            SeasonKind.Winter -> LocalDate.of(year - 1, 12, 1)
+            SeasonKind.Spring -> LocalDate.of(year, 3, 1)
+            SeasonKind.Summer -> LocalDate.of(year, 6, 1)
+            SeasonKind.Autumn -> LocalDate.of(year, 9, 1)
+        }
+
+    /** Первый день следующего сезона. */
+    val end: LocalDate get() = Season(id + 1).start
+
+    val title: String get() = if (kind == SeasonKind.Winter) "${kind.title} ${year - 1}–$year" else "${kind.title} $year"
+
+    fun daysLeft(today: LocalDate): Int = ChronoUnit.DAYS.between(today, end).toInt()
+
+    companion object {
+        fun of(d: LocalDate): Season {
+            val (y, k) = when (d.monthValue) {
+                12 -> d.year + 1 to 0
+                1, 2 -> d.year to 0
+                in 3..5 -> d.year to 1
+                in 6..8 -> d.year to 2
+                else -> d.year to 3
+            }
+            return Season(y * 4 + k)
+        }
+
+        fun now(): Season = of(LocalDate.now())
+    }
+}
+
+/** Звезда прошедшего сезона: сколько тогда освободили. Чем больше мест отогрели, тем ярче она светит. */
+data class SeasonStar(val season: Int, val freed: Long) {
+    val places: Int get() = minOf((freed / Place.STEP).toInt(), Place.COUNT)
+
+    /** 0 — искорка, 1 — звезда, 2 — большая звезда, 3 — сияющая (весь мир согрет). */
+    val glow: Int get() = when { places >= Place.COUNT -> 3; places >= 4 -> 2; places >= 1 -> 1; else -> 0 }
+
+    companion object {
+        fun encode(list: List<SeasonStar>) = list.joinToString(";") { "${it.season}:${it.freed}" }
+        fun decode(text: String): List<SeasonStar> = text.split(';').mapNotNull { part ->
+            val bits = part.split(':')
+            if (bits.size != 2) return@mapNotNull null
+            SeasonStar(bits[0].toIntOrNull() ?: return@mapNotNull null, bits[1].toLongOrNull() ?: return@mapNotNull null)
+        }
+    }
+}
+
+/** Что хранится о сезонах: какой сейчас, сколько было освобождено к его началу и звёзды прошлых. id = 0 — ещё ни разу. */
+data class SeasonState(val id: Int, val base: Long, val stars: List<SeasonStar>) {
+    /** Освобождено в текущем сезоне. */
+    fun freed(total: Long): Long = (total - base).coerceAtLeast(0)
+}
+
+/**
+ * Пришёл ли новый сезон. Если да — прошлый становится звездой (если в нём что-то освободили),
+ * а отсчёт тепла начинается заново. Возвращает новое состояние и звезду, которую надо отпраздновать.
+ * При первом запуске (или после обновления со старой версии) уже освобождённое засчитывается текущему сезону.
+ */
+fun rollSeason(state: SeasonState, total: Long, now: Season): Pair<SeasonState, SeasonStar?> {
+    if (state.id == now.id) return state to null
+    if (state.id == 0) return SeasonState(now.id, 0, state.stars) to null
+    val star = SeasonStar(state.id, state.freed(total))
+    val stars = if (star.freed > 0) (state.stars + star).takeLast(200) else state.stars
+    return SeasonState(now.id, total, stars) to star.takeIf { it.freed > 0 }
 }
 
 // MARK: Мелочи

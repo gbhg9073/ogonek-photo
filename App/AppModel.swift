@@ -72,6 +72,33 @@ final class AppModel: ObservableObject {
     @Published private(set) var sizeProgress: Double?
     /// Сколько всего освобождено за всё время: это тепло для мира Огонька.
     @Published private(set) var freed: Int64 = 0
+    /// Сезоны: каждые три месяца мир снова засыпает, а прошлый сезон становится звездой на небе.
+    @Published private(set) var seasons = SeasonState(id: 0, base: 0, stars: [])
+    /// Сезон только что сменился: показываем праздник со звездой.
+    @Published var seasonFinale: SeasonStar?
+    /// Освобождено в текущем сезоне: это тепло для мира Огонька.
+    var seasonFreed: Int64 { seasons.freed(freed) }
+    var season: Season { Season(id: seasons.id) }
+
+    /// Проверить, не пришёл ли новый сезон (при запуске и при каждом возвращении в программу).
+    func checkSeason(_ now: Season = .now) {
+        let (next, star) = seasons.rolled(total: freed, now: now)
+        guard next != seasons else { return }
+        seasons = next
+        Disk.save(seasons, store + "seasons")
+        if let star { seasonFinale = star }
+    }
+
+    /// Для проверок: будто прошлый сезон закончился, а в нём освободили gb гигабайт; extra — ещё звёзды на небе.
+    func demoSeason(gb: Int, extra: Int) {
+        let now = Season.now
+        let sample: [Int64] = [3, 22, 41, 1, 9, 30, 0, 15, 44, 6, 18, 2]
+        let stars = extra > 0 ? (1...extra).reversed().map {
+            SeasonStar(season: now.id - 1 - $0, freed: sample[($0 - 1) % sample.count] * 1_000_000_000 + 400_000_000)
+        } : []
+        seasons = SeasonState(id: now.id - 1, base: freed - Int64(gb) * 1_000_000_000, stars: stars)
+        checkSeason(now)
+    }
 
     private(set) var byID: [String: PHAsset] = [:]
     private var saveTask: Task<Void, Never>?
@@ -104,12 +131,20 @@ final class AppModel: ObservableObject {
         // Запуск с -reset YES нужен тестам: начать без прежних отметок.
         if store.isEmpty, UserDefaults.standard.bool(forKey: "reset") {
             saveNow()
+            seasons = SeasonState(id: Season.now.id, base: 0, stars: [])
+            Disk.save(seasons, store + "seasons")
+            // -seasonDemo 22 -stars 7: будто сезон сменился (22 ГБ в прошлом) и на небе уже семь звёзд.
+            if UserDefaults.standard.object(forKey: "seasonDemo") != nil {
+                demoSeason(gb: UserDefaults.standard.integer(forKey: "seasonDemo"), extra: UserDefaults.standard.integer(forKey: "stars"))
+            }
             return
         }
         marked = Disk.load(store + "marked", as: Set<String>.self) ?? []
         kept = Disk.load(store + "kept", as: Set<String>.self) ?? []
         settled = Disk.load(store + "settled", as: Set<String>.self) ?? []
         freed = Disk.load(store + "freed", as: [Int64].self)?.first ?? 0
+        seasons = Disk.load(store + "seasons", as: SeasonState.self) ?? SeasonState(id: 0, base: 0, stars: [])
+        checkSeason()
     }
 
     var hasAccess: Bool { status == .authorized || status == .limited }

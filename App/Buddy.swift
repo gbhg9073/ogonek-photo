@@ -1,10 +1,10 @@
 import SwiftUI
 
 /// Повод заглянуть.
-enum Moment { case greet, idle, swiping, keeping, marking, done, freed, long, tapped }
+enum Moment { case greet, idle, swiping, keeping, marking, done, freed, long, tapped, newSeason }
 
-/// Как Огонёк появляется: выглядывает слева, справа, снизу, пробегает или выпрыгивает в углу.
-enum Move: CaseIterable { case peekLeft, peekRight, peekBottom, run, pop }
+/// Как Огонёк появляется: выглядывает из-за левого или правого края экрана.
+enum Move: CaseIterable { case peekLeft, peekRight }
 
 struct Visit: Equatable {
     let id: Int
@@ -31,8 +31,6 @@ final class Buddy: ObservableObject {
     private(set) var until = Date.distantPast
     /// Программа на экране (а не в фоне).
     var foreground = true
-    /// Какие появления подходят текущему экрану.
-    var allowed: [Move] = Move.allCases
 
     private let defaults = UserDefaults.standard
     private var playingUntil = Date.distantPast
@@ -163,7 +161,7 @@ final class Buddy: ObservableObject {
         // Иногда Огонёк просто выглядывает молча и машет лучиками.
         let silent = m == .idle && Double.random(in: 0..<1) < 0.15
         let text = silent ? nil : pick(Phrases.forMoment(m))
-        let mood: Ogonek.Mood = [.done, .freed, .keeping].contains(m) ? .cheer : .happy
+        let mood: Ogonek.Mood = [.done, .freed, .keeping, .newSeason].contains(m) ? .cheer : .happy
         say(text, mood, force: force)
     }
 
@@ -181,9 +179,8 @@ final class Buddy: ObservableObject {
             return
         }
         lastVisit = Date()
-        let moves = allowed.isEmpty ? [.peekLeft, .peekRight] : allowed
         counter += 1
-        visit = Visit(id: counter, move: moves.randomElement()!, text: text, mood: mood, at: .random(in: 0..<1))
+        visit = Visit(id: counter, move: Move.allCases.randomElement()!, text: text, mood: mood, at: .random(in: 0..<1))
         hold(text)
     }
 
@@ -313,6 +310,13 @@ enum Phrases {
         "Отдых тоже часть работы.",
     ]
 
+    static let newSeason = [
+        "Новый сезон, новое путешествие! Согреем мир заново?",
+        "Видели нашу звезду на небе? Она теперь всегда там.",
+        "Снова снег… Ничего, вместе мы его растопим!",
+        "Начинаем с первого места. Я в вас верю!",
+    ]
+
     static let tapped = [
         "Ой! Щекотно!",
         "Да-да? Я слушаю.",
@@ -371,6 +375,16 @@ enum Phrases {
                     "Новый год, новые фото. Освободим для них место?",
                     "С наступающим! Желаю тепла и чудес."]
         }
+        // Конец и начало сезона: мир скоро уснёт или только что уснул.
+        let season = Season.of(now)
+        if season.daysLeft(now) <= 14 {
+            out += ["Сезон скоро кончится, и мир снова уснёт. Успеем отогреть ещё местечко?",
+                    "Ещё чуть-чуть, и наш сезон станет звездой на небе. Пусть она будет яркой!",
+                    "Скоро смена сезона! Каждый освобождённый гигабайт сделает звезду ярче."]
+        }
+        if season.daysSinceStart(now) < 10 {
+            out += ["Новый сезон только начался. Мир ждёт тепла!", "Свежий снег, свежий сезон. Растопим?"]
+        }
         if month == 1 && date <= 10 {
             out += ["С Новым годом! Пусть он будет тёплым.", "Новогодние фото уже есть? Оставьте самые лучшие!"]
         }
@@ -397,6 +411,7 @@ enum Phrases {
         case .marking: marking
         case .done: done
         case .freed: freed
+        case .newSeason: newSeason
         case .long: rest
         case .tapped: tapped
         }
@@ -440,14 +455,9 @@ struct BuddyLayer: View {
     var body: some View {
         ZStack {
             Color.clear.allowsHitTesting(false)
-            if let v = buddy.visit, buddy.allowed.contains(v.move) {
+            if let v = buddy.visit {
                 VisitView(visit: v).id(v.id)
             }
-        }
-        .onChange(of: allowed, initial: true) { _, new in
-            buddy.allowed = new
-            // Перешли на экран, где это место мешает (например, кнопки свайпов внизу): Огонёк сразу уходит.
-            if let v = buddy.visit, !new.contains(v.move) { buddy.dismiss() }
         }
         .task(id: "\(buddy.enabled)\(buddy.sleepUntil.timeIntervalSince1970)") {
             guard buddy.enabled else { return }
@@ -459,12 +469,6 @@ struct BuddyLayer: View {
                 try? await Task.sleep(for: .seconds(Double.random(in: 75...150)))
             }
         }
-    }
-
-    private var allowed: [Move] {
-        if buddy.onSwipeScreen { return [.peekLeft, .peekRight] }
-        // Внизу кнопка корзины: снизу не выглядываем.
-        return model.marked.isEmpty ? Move.allCases : [.peekLeft, .peekRight, .run, .pop]
     }
 }
 
@@ -530,15 +534,14 @@ private struct VisitView: View {
     /// Ждём, пока прочитают: время продлевается, если Огонёк сказал новое или открыто меню.
     private func life() async {
         shownAt = Date()
-        let enter = visit.move == .run ? 1.7 : 0.6
-        try? await Task.sleep(for: .seconds(enter))
+        try? await Task.sleep(for: .seconds(0.6))
         buddy.restart()
         while !Task.isCancelled && Date() < buddy.until {
             try? await Task.sleep(for: .milliseconds(200))
         }
         buddy.closeMenu()
         leaveAt = Date()
-        try? await Task.sleep(for: .seconds(visit.move == .run ? 1.7 : 0.45))
+        try? await Task.sleep(for: .seconds(0.45))
         buddy.finished(visit.id)
     }
 
@@ -559,11 +562,8 @@ private struct VisitView: View {
         let w = size.width, h = size.height, s = side
         let since = now.timeIntervalSince(shownAt)
         var p = backOut(since / 0.6)
-        var r = min(0.5, since / 1.7 * 0.5)
         if let leaveAt {
-            let gone = now.timeIntervalSince(leaveAt)
-            p = 1 - smooth(gone / 0.45)
-            r = 0.5 + min(0.5, gone / 1.7 * 0.5)
+            p = 1 - smooth(now.timeIntervalSince(leaveAt) / 0.45)
         }
         let at = CGFloat(visit.at)
         switch visit.move {
@@ -571,28 +571,16 @@ private struct VisitView: View {
             return (-s / 2 + CGFloat(p) * s * 0.62, h * (0.22 + at * 0.3), 32, 1, p)
         case .peekRight:
             return (w + s / 2 - CGFloat(p) * s * 0.62, h * (0.22 + at * 0.3), -32, 1, p)
-        case .peekBottom:
-            return (w * (0.18 + at * 0.64), h + s / 2 - CGFloat(p) * s * 0.62, 0, 1, p)
-        case .pop:
-            return (w - s / 2 - 8, 70, 0, CGFloat(max(0.01, p)), p)
-        case .run:
-            let k = visit.at > 0.5 ? 1 - r : r
-            let still = r == 0.5
-            let x = -s / 2 + CGFloat(k) * (w + s)
-            let y = h * 0.62 - (still ? 0 : CGFloat(abs(sin(r * .pi * 9))) * 16)
-            return (x, y, still ? 0 : sin(r * .pi * 18) * 8, 1, still ? 1 : 0)
         }
     }
 
     private func bubbleCenter(_ x: CGFloat, _ y: CGFloat, _ size: CGSize) -> CGPoint {
         let bw = bubbleSize.width, bh = bubbleSize.height, s = side
         let reach = s * 0.62 - s / 2 + 6
-        var bx: CGFloat, by: CGFloat
+        var bx: CGFloat, by: CGFloat = y - bh / 2
         switch visit.move {
-        case .peekLeft: bx = x + reach; by = y - bh / 2
-        case .peekRight: bx = x - reach - bw; by = y - bh / 2
-        case .pop: bx = x - s / 2 - bw; by = y - bh / 3
-        default: bx = x - bw / 2; by = y - s / 2 + 6 - bh
+        case .peekLeft: bx = x + reach
+        case .peekRight: bx = x - reach - bw
         }
         bx = min(max(bx, 8), max(8, size.width - bw - 8))
         by = min(max(by, 8), max(8, size.height - bh))

@@ -136,6 +136,9 @@ class MainActivity : ComponentActivity() {
             Launch.mark = intent.getStringExtra("mark")
             Launch.warm = intent.getFloatExtra("warm", 0f)
             Launch.buddy = intent.getBooleanExtra("buddy", false)
+            // --ei seasonDemo 17 --ei stars 6: будто сезон сменился (17 ГБ в прошлом) и на небе уже шесть звёзд
+            val demo = intent.getIntExtra("seasonDemo", -1)
+            if (demo >= 0) model.demoSeason(demo, intent.getIntExtra("stars", 0))
             if (Launch.buddy) { model.buddy.testHold = 60_000; model.buddy.changeEnabled(true) }
         }
         model.keepAwake = { on ->
@@ -224,6 +227,14 @@ fun Root(model: AppModel) {
             BuddyLayer(model, onSwipeScreen = swiping)
         }
         model.deleted?.let { DeletedDialog(model, it) { model.deleted = null } }
+        // Праздник нового сезона — когда человек уже в программе, а не на экране языка или доступа.
+        val finale = model.seasonFinale
+        if (finale != null && model.guided && model.access != Access.None && model.deleted == null) {
+            SeasonFinale(model, finale) {
+                model.seasonFinale = null
+                model.buddy.later(Moment.NewSeason, 1_200)
+            }
+        }
         model.preview?.let { PreviewDialog(model, it) { model.preview = null } }
     }
 }
@@ -519,7 +530,7 @@ private fun MenuRow(
 /** Мир Огонька: чем больше места освобождено, тем теплее пейзаж. Касание объясняет, что это. */
 @Composable
 fun WorldHero(model: AppModel) {
-    val journey = Journey(if (Launch.warm > 0) (Launch.warm * Place.STEP).toLong() else model.freed)
+    val journey = Journey(if (Launch.warm > 0) (Launch.warm * Place.STEP).toLong() else model.seasonFreed)
     var explain by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth(),
@@ -527,8 +538,8 @@ fun WorldHero(model: AppModel) {
     ) {
         Box(Modifier.fillMaxWidth().height(290.dp), contentAlignment = Alignment.BottomCenter) {
             Scenery(
-                journey.place, journey.warmth.toFloat(),
-                Modifier.fillMaxSize()
+                journey.place, journey.warmth.toFloat(), season = model.season.kind,
+                modifier = Modifier.fillMaxSize()
                     .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                     .drawWithContent {
                         drawContent()
@@ -538,6 +549,8 @@ fun WorldHero(model: AppModel) {
                         )
                     },
             )
+            // Небо сезонов: звёзды прошлых сезонов над пейзажем.
+            SeasonSky(model.seasons.stars, Modifier.fillMaxWidth().height(150.dp).align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars))
             // Пока Огонёк гуляет по краям экрана, в картинке его нет: он один, а не два.
             val away by animateFloatAsState(if (model.buddy.visit != null) 0f else 1f, tween(400), label = "away")
             PlayfulOgonek(
@@ -570,6 +583,7 @@ fun WorldHero(model: AppModel) {
                     fontSize = 15.sp, textAlign = TextAlign.Center,
                 )
             }
+            SeasonLine(model, journey.finished)
             TextButton(onClick = { explain = true }, modifier = Modifier.testTag("whatIsIt")) {
                 Icon(Icons.Filled.Info, null, tint = P.clay, modifier = Modifier.size(18.dp).padding(end = 4.dp))
                 Text(t("Что это?"), color = P.clay, fontSize = 15.sp)
@@ -596,7 +610,12 @@ private fun WorldExplain(model: AppModel, journey: Journey, onClose: () -> Unit)
                     t("Это просто игра для настроения. Мир Огонька замёрз. Когда вы удаляете ненужное и на телефоне освобождается место, становится теплее: каждые {0} оттаивает одно место.", fileSize(Place.STEP)),
                     fontSize = 16.sp,
                 )
-                Text(t("Всего освобождено: {0}", fileSize(model.freed)), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                Text(
+                    t("Каждые три месяца приходит новый сезон, и мир снова засыпает под снегом. Отогретое не пропадает: прошлый сезон загорается звездой на небе над пейзажем. Чем больше мест оттаяло, тем ярче звезда, а за годы собирается целое созвездие."),
+                    fontSize = 16.sp,
+                )
+                Text(t("{0}: освобождено {1}", model.season.title, fileSize(model.seasonFreed)), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                Text(t("Всего освобождено: {0}", fileSize(model.freed)), color = P.secondary, fontSize = 15.sp)
                 for ((i, place) in Place.all.withIndex()) {
                     val warm = i < journey.index || journey.finished
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -607,6 +626,22 @@ private fun WorldExplain(model: AppModel, journey: Journey, onClose: () -> Unit)
                         )
                         Text(if (warm) place.thawed else place.name, fontSize = 15.sp,
                             color = if (warm || i == journey.index) P.text else P.secondary)
+                    }
+                }
+                if (model.seasons.stars.isNotEmpty()) {
+                    Overline(t("Звёзды прошлых сезонов"), Modifier.padding(top = 6.dp))
+                    for (s in model.seasons.stars.asReversed()) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Season(s.season).kind.icon, null, tint = if (s.glow == 3) Color(0xFFE0A800) else P.clay,
+                                modifier = Modifier.padding(end = 10.dp).size(20.dp))
+                            Column {
+                                Text(Season(s.season).title, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                                Text(
+                                    s.name + " · " + t("мест: {0} из {1}", s.places, Place.COUNT) + " · " + fileSize(s.freed),
+                                    fontSize = 13.sp, color = P.secondary,
+                                )
+                            }
+                        }
                     }
                 }
             }

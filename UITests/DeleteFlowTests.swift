@@ -276,6 +276,46 @@ final class DeleteFlowTests: XCTestCase {
         app.buttons["Понятно"].tap()
     }
 
+    /// Двумя пальцами фото приближается; приближенное не улетает в корзину, а после возврата свайп снова работает.
+    func testZoomInSwipeDeck() {
+        launch("all", reset: true)
+        let card = app.descendants(matching: .any)["topCard"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 30), "Нет карточки")
+        Thread.sleep(forTimeInterval: 1)
+        card.pinch(withScale: 2.5, velocity: 1)
+        let badge = app.buttons["zoomBadge"]
+        XCTAssertTrue(badge.waitForExistence(timeout: 5), "Щипок не приблизил фото")
+        shot("приближение")
+        card.swipeLeft()
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertFalse(app.buttons["openTrash"].exists, "Приближенное фото ушло в корзину")
+        badge.tap()
+        XCTAssertTrue(badge.waitForNonExistence(timeout: 5), "Значок приближения не исчез")
+        Thread.sleep(forTimeInterval: 0.5)
+        card.swipeLeft()
+        XCTAssertTrue(app.buttons["openTrash"].firstMatch.waitForExistence(timeout: 5), "Свайп после возврата не сработал")
+    }
+
+    /// Смена сезона: праздник со звездой, потом главный экран с новым сезоном.
+    func testSeasonFinale() {
+        app.terminate()
+        app.launchArguments = ["-screen", "home", "-reset", "YES", "-seasonDemo", "22", "-stars", "7"]
+        app.launch()
+        allowPhotos()
+        let go = app.buttons["seasonGo"]
+        XCTAssertTrue(go.waitForExistence(timeout: 30), "Нет праздника сезона")
+        Thread.sleep(forTimeInterval: 4)
+        shot("сезон-праздник")
+        go.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["seasonLine"].firstMatch.waitForExistence(timeout: 10), "Нет строки сезона")
+        Thread.sleep(forTimeInterval: 1)
+        shot("сезон-главный")
+        app.buttons["whatIsIt"].tap()
+        XCTAssertTrue(app.buttons["Понятно"].waitForExistence(timeout: 10))
+        shot("сезон-звёзды")
+        app.buttons["Понятно"].tap()
+    }
+
     func testDarkThemeAndLargeText() {
         XCUIDevice.shared.appearance = .dark
         defer { XCUIDevice.shared.appearance = .light }

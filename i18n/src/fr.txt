@@ -421,3 +421,45 @@
 420	one={0} touche|other={0} touches
 421	one={0} fois|other={0} fois
 422	one={0} fichier|other={0} fichiers
+423	{0} · encore {1}
+424	{0} : libéré {1}
+425	Printemps
+426	Tu as vu notre étoile dans le ciel ? Elle y restera pour toujours.
+427	Accueillir le printemps
+428	Accueillir l'hiver
+429	Accueillir l'été
+430	Accueillir l'automne
+431	Écartez deux doigts pour zoomer
+432	Encore un petit effort, et notre saison deviendra une étoile dans le ciel. Qu'elle brille fort !
+433	Étoile
+434	L'étoile de la saison s'est allumée dans le ciel d'Ogonek et y restera pour toujours.
+435	Étoiles des saisons passées
+436	Hiver
+437	Étincelle
+438	L'étincelle de la saison s'est allumée dans le ciel d'Ogonek et y restera pour toujours.
+439	Tous les trois mois arrive une nouvelle saison, et le monde se rendort sous la neige. La chaleur ne se perd pas : la saison passée s'allume en étoile dans le ciel au-dessus du paysage. Plus il y a de lieux dégelés, plus l'étoile brille, et au fil des années naît toute une constellation.
+440	Été
+441	Le monde d'Ogonek s'est rendormi sous la neige — un nouveau voyage commence. Chaque saison ajoute une nouvelle étoile au ciel.
+442	On recommence au premier lieu. Je crois en vous !
+443	La nouvelle saison vient de commencer. Le monde attend la chaleur !
+444	Nouvelle saison, nouveau voyage ! On réchauffe le monde à nouveau ?
+445	Libéré
+446	Automne
+447	Lieux dégelés
+448	Le printemps est là !
+449	L'hiver est là !
+450	L'automne est là !
+451	L'été est là !
+452	Neige fraîche, saison nouvelle. On la fait fondre ?
+453	Saison terminée
+454	La saison se termine bientôt, et le monde va se rendormir. On dégèle encore un lieu ?
+455	Étoile rayonnante
+456	Une étoile rayonnante de la saison s'est allumée dans le ciel d'Ogonek et y restera pour toujours.
+457	Une nouvelle saison arrive bientôt, et le monde va se rendormir sous la neige. Dégelez encore un lieu tant qu'il est temps !
+458	La saison change bientôt ! Chaque gigaoctet libéré rend l'étoile plus brillante.
+459	Encore de la neige… Pas grave, ensemble on va la faire fondre !
+460	Étoile brillante
+461	Une étoile brillante de la saison s'est allumée dans le ciel d'Ogonek et y restera pour toujours.
+462	double toucher pour revenir
+463	lieux : {0} sur {1}
+464	one={0} jour|other={0} jours

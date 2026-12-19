@@ -268,7 +268,7 @@ fun coldFilter(warmth: Float): ColorFilter {
 }
 
 @Composable
-fun Scenery(place: Place, warmth: Float, modifier: Modifier = Modifier) {
+fun Scenery(place: Place, warmth: Float, modifier: Modifier = Modifier, season: SeasonKind? = null) {
     Box(modifier) {
         Image(
             painterResource(place.image), contentDescription = null,
@@ -277,6 +277,7 @@ fun Scenery(place: Place, warmth: Float, modifier: Modifier = Modifier) {
         )
         val cold = 1f - warmth
         if (cold > 0.02f) Snow(cold, Modifier.fillMaxSize())
+        if (season != null) SeasonLife(season, warmth, Modifier.fillMaxSize())
     }
 }
 

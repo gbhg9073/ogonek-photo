@@ -421,3 +421,45 @@
 420	one={0} tap|other={0} taps
 421	one={0} time|other={0} times
 422	one={0} file|other={0} files
+423	{0} · {1} left
+424	{0}: freed {1}
+425	Spring
+426	Did you see our star in the sky? It will stay there forever.
+427	Welcome spring
+428	Welcome winter
+429	Welcome summer
+430	Welcome autumn
+431	Pinch with two fingers to zoom
+432	Just a little more, and our season will become a star in the sky. Let's make it bright!
+433	Star
+434	The season's star has lit up in Ogonek's sky and will stay there forever.
+435	Stars of past seasons
+436	Winter
+437	Spark
+438	The season's spark has lit up in Ogonek's sky and will stay there forever.
+439	Every three months a new season arrives, and the world falls asleep under the snow again. The warmth isn't lost: the past season lights up as a star in the sky above the landscape. The more places thawed, the brighter the star, and over the years a whole constellation appears.
+440	Summer
+441	Ogonek's world has fallen asleep under the snow again — a new journey begins. Every season adds a new star to the sky.
+442	Starting from the first place. I believe in you!
+443	A new season has just begun. The world is waiting for warmth!
+444	New season, new journey! Shall we warm the world again?
+445	Freed
+446	Autumn
+447	Places thawed
+448	Spring is here!
+449	Winter is here!
+450	Autumn is here!
+451	Summer is here!
+452	Fresh snow, fresh season. Shall we melt it?
+453	Season complete
+454	The season ends soon, and the world will fall asleep again. Can we thaw one more place?
+455	Radiant star
+456	A radiant star of the season has lit up in Ogonek's sky and will stay there forever.
+457	A new season is coming soon, and the world will fall asleep under the snow again. Thaw one more place while you can!
+458	The season changes soon! Every gigabyte you free makes the star brighter.
+459	Snow again… Never mind, together we'll melt it!
+460	Bright star
+461	A bright star of the season has lit up in Ogonek's sky and will stay there forever.
+462	double-tap to go back
+463	places: {0} of {1}
+464	one={0} day|other={0} days
