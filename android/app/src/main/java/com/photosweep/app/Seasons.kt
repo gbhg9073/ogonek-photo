@@ -383,7 +383,7 @@ fun SeasonFinale(model: AppModel, star: SeasonStar, onClose: () -> Unit) {
             )
             Text(old.title, color = Color.White, fontFamily = Display, fontWeight = FontWeight.Medium, fontSize = 26.sp, textAlign = TextAlign.Center)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatPill(t("Отогрето мест"), "${star.places} / ${Place.COUNT}")
+                StatPill(t("Отогрето мест"), "\u2066${star.places} / ${Place.COUNT}\u2069")
                 StatPill(t("Освобождено"), fileSize(star.freed))
             }
             Text(

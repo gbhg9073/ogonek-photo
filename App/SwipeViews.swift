@@ -387,11 +387,17 @@ struct ZoomBadge: View {
     let scale: CGFloat
     let reset: () -> Void
 
+    private var label: String {
+        let times: String = Double(scale).formatted(.number.precision(.fractionLength(0...1)))
+        let hint: String = t("два касания — обратно")
+        return "×\(times)  ·  \(hint)"
+    }
+
     var body: some View {
         Button(action: reset) {
             HStack(spacing: 6) {
                 Image(systemName: "plus.magnifyingglass")
-                Text("×" + scale.formatted(.number.precision(.fractionLength(0...1))) + "  ·  " + t("два касания — обратно"))
+                Text(label)
             }
             .font(.og(.subheadline, .medium))
             .foregroundStyle(.white)

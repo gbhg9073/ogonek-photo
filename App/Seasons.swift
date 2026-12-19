@@ -436,7 +436,7 @@ struct SeasonFinale: View {
                 .foregroundStyle(.white.opacity(0.6))
             Text(old.title).font(.display(.title)).foregroundStyle(.white)
             HStack(spacing: 10) {
-                pill(t("Отогрето мест"), "\(star.places) / \(Place.all.count)")
+                pill(t("Отогрето мест"), "\u{2066}\(star.places) / \(Place.all.count)\u{2069}")
                 pill(t("Освобождено"), star.freed.fileSize)
             }
             Text(star.lit)
