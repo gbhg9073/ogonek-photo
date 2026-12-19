@@ -424,7 +424,9 @@ struct SeasonFinale: View {
             LinearGradient(colors: [Color(red: 0.05, green: 0.08, blue: 0.2), Color(red: 0.15, green: 0.13, blue: 0.29),
                                     Color(red: 0.29, green: 0.17, blue: 0.31)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea())
-        .preferredColorScheme(.dark)
+        // Ночное небо тёмное: строку состояния прячем, чтобы тёмные значки не терялись.
+        .statusBarHidden(true)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("seasonFinale")
     }
 

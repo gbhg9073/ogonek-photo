@@ -188,11 +188,15 @@ struct HomeView: View {
             .modifier(TrashBar())
         }
         .overlay { BuddyLayer() }
-        // Праздник нового сезона: ночное небо, новая звезда.
-        .fullScreenCover(item: $model.seasonFinale) { star in
-            SeasonFinale(star: star, others: model.seasons.stars.filter { $0.season != star.season }, now: model.season) {
-                model.seasonFinale = nil
-                buddy.later(.newSeason, after: 1.2)
+        // Праздник нового сезона: ночное небо, новая звезда. Слой поверх всего, а не отдельное окно:
+        // окно, открытое одновременно с главным экраном при запуске, iOS может не показать.
+        .overlay {
+            if let star = model.seasonFinale {
+                SeasonFinale(star: star, others: model.seasons.stars.filter { $0.season != star.season }, now: model.season) {
+                    withAnimation(.easeOut(duration: 0.4)) { model.seasonFinale = nil }
+                    buddy.later(.newSeason, after: 1.2)
+                }
+                .transition(.opacity)
             }
         }
         .task { await model.reload() }
