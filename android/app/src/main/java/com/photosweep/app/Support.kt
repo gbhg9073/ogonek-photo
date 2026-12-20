@@ -103,7 +103,10 @@ object Support {
     val plus: Boolean get() = plan != null
 
     /** Показывать ли рекламу: только в бизнес-варианте и только без «Огонёк+». */
-    val ads: Boolean get() = BuildConfig.BIZ && !plus
+    val ads: Boolean get() = BuildConfig.BIZ && BuildConfig.AD_BANNER.isNotEmpty() && !plus
+
+    /** Ролик за искорку: только если настроен блок rewarded. */
+    val rewardedOn: Boolean get() = BuildConfig.BIZ && BuildConfig.AD_REWARDED.isNotEmpty()
 
     fun init(context: Context) {
         val p = context.getSharedPreferences("support", Context.MODE_PRIVATE)
@@ -258,7 +261,7 @@ fun SupportScreen(model: AppModel) {
 
             // Без денег
             SupportGroup(t("Без денег")) {
-                SupportRow(
+                if (Support.rewardedOn) SupportRow(
                     Icons.Filled.PlayCircle, t("Посмотреть ролик"),
                     if (watching) t("Загружаю ролик…")
                     else if (Support.sparks > 0) t("Огонёк получит искорку ✦ · от вас уже {0}", Support.sparks)
@@ -276,7 +279,7 @@ fun SupportScreen(model: AppModel) {
                         },
                     )
                 }
-                HorizontalDivider(Modifier.padding(start = 56.dp), color = P.line)
+                if (Support.rewardedOn) HorizontalDivider(Modifier.padding(start = 56.dp), color = P.line)
                 SupportRow(Icons.Filled.Share, t("Рассказать друзьям"), t("Лучшая помощь — если Огонёк выручит кого-то ещё"), "share") {
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain")
                         .putExtra(Intent.EXTRA_TEXT, t("Огонёк помогает разобрать галерею и освободить место — бесплатно, фото не покидают телефон."))
@@ -414,7 +417,7 @@ fun SupportEntry(model: AppModel) {
                 Text(t("Поддержать Огонька"), fontSize = 17.sp, fontWeight = FontWeight.Medium)
                 Text(
                     Support.plan?.let { t("Огонёк+ · {0}", it.title.lowercase(I18n.locale)) }
-                        ?: if (Billing.ready) t("Без рекламы, угощения, ролик за искорку") else t("Ролик за искорку, рассказать друзьям"),
+                        ?: if (Billing.ready) t("Без рекламы, угощения, ролик за искорку") else if (Support.rewardedOn) t("Ролик за искорку, рассказать друзьям") else t("Рассказать друзьям"),
                     fontSize = 13.sp, color = P.secondary,
                 )
             }

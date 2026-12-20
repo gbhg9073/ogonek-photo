@@ -81,8 +81,9 @@ android {
     productFlavors.all {
         val rustore = name == "rustore"
         buildConfigField("String", "RUSTORE_APP_ID", quoted(if (rustore) storeValue("rustoreAppId") else ""))
-        buildConfigField("String", "AD_BANNER", quoted(if (rustore) storeValue("adBanner", "demo-banner-yandex") else "demo-banner-yandex"))
-        buildConfigField("String", "AD_REWARDED", quoted(if (rustore) storeValue("adRewarded", "demo-rewarded-yandex") else "demo-rewarded-yandex"))
+        // В rustore без настоящих номеров блоков РСЯ рекламы нет совсем (демо-рекламу в магазин не выпускаем).
+        buildConfigField("String", "AD_BANNER", quoted(if (rustore) storeValue("adBanner") else "demo-banner-yandex"))
+        buildConfigField("String", "AD_REWARDED", quoted(if (rustore) storeValue("adRewarded") else "demo-rewarded-yandex"))
         for (n in 1..2) {
             buildConfigField("String", "DONATE${n}_NAME", quoted(if (rustore) storeValue("donate${n}Name") else ""))
             buildConfigField("String", "DONATE${n}_URL", quoted(if (rustore) storeValue("donate${n}Url") else ""))

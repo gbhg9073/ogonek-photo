@@ -139,7 +139,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         Support.init(this)
-        if (BuildConfig.BIZ) Ads.init(this)
+        // Рекламный SDK запускается, только если настроен хотя бы один блок.
+        if (BuildConfig.BIZ && (BuildConfig.AD_BANNER.isNotEmpty() || BuildConfig.AD_REWARDED.isNotEmpty())) Ads.init(this)
         Billing.init(this)
         if (savedInstanceState == null) Billing.handleIntent(intent, dark())
         // Настройки запуска для проверок работают только в отладочной сборке:
