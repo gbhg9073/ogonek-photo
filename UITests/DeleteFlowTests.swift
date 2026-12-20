@@ -264,7 +264,10 @@ final class DeleteFlowTests: XCTestCase {
 
     /// Огонька на главном экране можно гладить: он считает касания.
     func testHeroOgonekCountsTaps() {
-        launch("home", reset: false)
+        app.terminate()
+        app.launchArguments = ["-screen", "home", "-heroHold", "YES"]
+        app.launch()
+        allowPhotos()
         let hero = app.descendants(matching: .any)["heroOgonek"].firstMatch
         XCTAssertTrue(hero.waitForExistence(timeout: 30), "Нет Огонька")
         // Касаемся правой половины, как большим пальцем правой руки.

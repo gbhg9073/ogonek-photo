@@ -388,7 +388,9 @@ struct PlayfulOgonek: View {
     @ViewBuilder
     private func header(_ tm: Double) -> some View {
         let since = tm - e.lastTap
-        let showCount = taps > 0 && since < 2.5
+        // -heroHold YES (только для тестов): счётчик не гаснет, чтобы тест успел измерить, где он стоит.
+        let hold = UserDefaults.standard.bool(forKey: "heroHold")
+        let showCount = taps > 0 && (since < 2.5 || hold)
         if showCount || e.bubble != nil {
             VStack(spacing: 6) {
                 if showCount {
@@ -408,7 +410,7 @@ struct PlayfulOgonek: View {
                     .shadow(color: .black.opacity(0.18), radius: 4, y: 2)
                     .fixedSize()
                     .scaleEffect(p)
-                    .opacity(since < 1.8 ? 1 : max(0, 1 - (since - 1.8) / 0.7))
+                    .opacity(since < 1.8 || hold ? 1 : max(0, 1 - (since - 1.8) / 0.7))
                     .accessibilityIdentifier("heroCount")
                 }
                 if let text = e.bubble {
