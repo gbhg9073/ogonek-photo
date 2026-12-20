@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Обычный «Огонёк» без интернета: MediaPipe (поиск похожих) тянет модуль Google datatransport,
+     а тот добавляет разрешение INTERNET для служебной статистики. Убираем его: фото и так обрабатываются
+     только на телефоне, а без разрешения программа физически не может ничего отправить. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+</manifest>

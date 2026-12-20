@@ -20,8 +20,8 @@ android {
         applicationId = "com.photosweep.app"
         minSdk = 30
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.6.0"
+        versionCode = 8
+        versionName = "1.6.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Только arm64: так устроены все современные телефоны, в т. ч. Xiaomi 14T. Эмулятор x86_64 выполняет его через трансляцию.
         ndk { abiFilters += listOf("arm64-v8a") }
@@ -35,6 +35,23 @@ android {
                 keyAlias = signing.getProperty("keyAlias")
                 keyPassword = signing.getProperty("keyPassword")
             }
+        }
+    }
+
+    // Два варианта программы ставятся рядом: обычный «Огонёк» (free) и «Огонёк Бизнес» (biz) — проба
+    // монетизации: подписка «Огонёк+», чаевые, реклама Яндекса. В бизнес-варианте пока тестовый режим:
+    // покупки не списывают деньги, реклама демонстрационная.
+    flavorDimensions += "market"
+    productFlavors {
+        create("free") {
+            dimension = "market"
+            buildConfigField("boolean", "BIZ", "false")
+        }
+        create("biz") {
+            dimension = "market"
+            applicationIdSuffix = ".biz"
+            versionNameSuffix = "-biz"
+            buildConfigField("boolean", "BIZ", "true")
         }
     }
 
@@ -52,7 +69,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     androidResources { noCompress += "tflite" }
     testOptions { unitTests.isReturnDefaultValues = true }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
@@ -70,6 +87,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("com.google.mediapipe:tasks-vision:0.10.20")
+    // Реклама только в бизнес-варианте: в обычном нет ни SDK, ни разрешения на интернет.
+    "bizImplementation"("com.yandex.android:mobileads:8.6.0")
 
     testImplementation("junit:junit:4.13.2")
 

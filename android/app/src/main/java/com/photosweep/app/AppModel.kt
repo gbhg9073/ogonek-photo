@@ -38,6 +38,7 @@ sealed interface Route {
     data object PhoneTrash : Route
     data object AllPhotos : Route
     data object Settings : Route
+    data object Support : Route
     data object Guide : Route
     data class OneMonth(val id: String) : Route
 }

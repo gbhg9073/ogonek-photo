@@ -51,6 +51,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ContentCopy
@@ -122,6 +123,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        Support.init(this)
+        if (BuildConfig.BIZ) Ads.init(this)
         // Настройки запуска для проверок работают только в отладочной сборке:
         // чужая программа не сможет сбросить отметки, открыв «Огонёк» с параметром.
         val debug = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
@@ -136,6 +139,8 @@ class MainActivity : ComponentActivity() {
             Launch.mark = intent.getStringExtra("mark")
             Launch.warm = intent.getFloatExtra("warm", 0f)
             Launch.buddy = intent.getBooleanExtra("buddy", false)
+            // --ei deletedDemo 12: показать итог удаления (12 файлов, 1,3 ГБ) — для снимков рекламы и приглашения
+            intent.getIntExtra("deletedDemo", 0).takeIf { it > 0 }?.let { model.deleted = Deletion(it, 1_300_000_000L) }
             // --ei seasonDemo 17 --ei stars 6: будто сезон сменился (17 ГБ в прошлом) и на небе уже шесть звёзд
             val demo = intent.getIntExtra("seasonDemo", -1)
             if (demo >= 0) model.demoSeason(demo, intent.getIntExtra("stars", 0))
@@ -304,6 +309,7 @@ fun Navigation(model: AppModel) {
             "phonetrash" -> Route.PhoneTrash
             "all" -> Route.AllPhotos
             "settings" -> Route.Settings
+            "support" -> Route.Support
             "guide" -> Route.Guide
             else -> null
         } ?: return@LaunchedEffect
@@ -321,6 +327,7 @@ fun Navigation(model: AppModel) {
         Route.PhoneTrash -> PhoneTrashScreen(model)
         Route.AllPhotos -> AllPhotosScreen(model)
         Route.Settings -> SettingsScreen(model)
+        Route.Support -> SupportScreen(model)
         Route.Guide -> GuideScreen { model.back() }
         is Route.OneMonth -> {
             val month = model.months.firstOrNull { it.id == top.id }
@@ -440,6 +447,11 @@ fun HomeScreen(model: AppModel) {
                     modifier = Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.statusBars)
                         .padding(8.dp).background(P.paper.copy(alpha = 0.75f), CircleShape).testTag("settings"),
                 ) { Icon(Icons.Filled.Settings, t("Настройки"), tint = P.text) }
+                if (BuildConfig.BIZ) IconButton(
+                    onClick = { model.open(Route.Support) },
+                    modifier = Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.statusBars)
+                        .padding(top = 8.dp, end = 60.dp).background(P.paper.copy(alpha = 0.75f), CircleShape).testTag("support"),
+                ) { Icon(Icons.Filled.Favorite, t("Поддержать Огонька"), tint = Coral) }
             }
             Column(Modifier.padding(horizontal = 20.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
                 if (model.access == Access.Partial) {

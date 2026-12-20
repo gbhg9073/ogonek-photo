@@ -43,6 +43,7 @@ fun SettingsScreen(model: AppModel) {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
+            if (BuildConfig.BIZ) SupportEntry(model)
             Card(Modifier.clickable { model.open(Route.Guide) }.testTag("openGuide")) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Filled.HelpOutline, null, tint = P.clay, modifier = Modifier.padding(end = 14.dp).size(26.dp))

@@ -1,0 +1,408 @@
+package com.photosweep.app
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.Science
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/*
+ * «Огонёк Бизнес»: как поддержать Огонька. Всё бесплатно и без ограничений, поддержка — по желанию:
+ * «Огонёк+» без рекламы (месяц, год или навсегда), угощения (чаевые, ничего не открывают),
+ * ролик за искорку, рассказать друзьям, внешние донаты.
+ * Пока тестовый режим: покупки не списывают деньги, их место займут RuStore Billing и Google Play Billing.
+ * Предложение поддержать само появляется только после того, как оттаяло целое место, и не чаще раза в две недели.
+ */
+
+enum class Plan(private val ru: String, val rub: String, val usd: String, private val noteRu: String) {
+    Month("На месяц", "99 ₽", "$1.99", "Можно отменить в любой момент"),
+    Year("На год", "490 ₽", "$9.99", "Как 41 ₽ в месяц — выгоднее всего"),
+    Forever("Навсегда", "890 ₽", "$19.99", "Одна покупка, без подписки");
+
+    val title: String get() = t(ru)
+    val note: String get() = t(noteRu)
+    val price: String get() = if (I18n.lang == "ru") rub else usd
+}
+
+enum class Treat(private val ru: String, val emoji: String, val rub: String, val usd: String) {
+    Log("Полено", "🪵", "99 ₽", "$0.99"),
+    Armful("Охапка", "🔥", "249 ₽", "$2.99"),
+    Bonfire("Костёр", "🏕️", "499 ₽", "$4.99");
+
+    val title: String get() = t(ru)
+    val price: String get() = if (I18n.lang == "ru") rub else usd
+}
+
+object Support {
+    /** Тестовый режим: покупки понарошку, предложение можно увидеть и в первый день. */
+    const val TEST = true
+    private const val DAY = 24 * 60 * 60 * 1000L
+
+    private var prefs: SharedPreferences? = null
+    var plan by mutableStateOf<Plan?>(null)
+        private set
+    var treats by mutableIntStateOf(0)
+        private set
+    var sparks by mutableIntStateOf(0)
+        private set
+    private var firstRun = 0L
+    private var lastOffer = 0L
+
+    val plus: Boolean get() = plan != null
+
+    /** Показывать ли рекламу: только в бизнес-варианте и только без «Огонёк+». */
+    val ads: Boolean get() = BuildConfig.BIZ && !plus
+
+    fun init(context: Context) {
+        val p = context.getSharedPreferences("support", Context.MODE_PRIVATE)
+        prefs = p
+        plan = p.getString("plan", null)?.let { name -> Plan.entries.firstOrNull { it.name == name } }
+        treats = p.getInt("treats", 0)
+        sparks = p.getInt("sparks", 0)
+        firstRun = p.getLong("firstRun", 0L).takeIf { it > 0 } ?: System.currentTimeMillis().also { p.edit().putLong("firstRun", it).apply() }
+        lastOffer = p.getLong("lastOffer", 0L)
+    }
+
+    fun buy(p: Plan) { plan = p; prefs?.edit()?.putString("plan", p.name)?.apply() }
+    fun treat() { treats += 1; prefs?.edit()?.putInt("treats", treats)?.apply() }
+    fun spark() { sparks += 1; prefs?.edit()?.putInt("sparks", sparks)?.apply() }
+
+    /** Мягкое предложение после оттаявшего места: не в первый день, не чаще раза в две недели. */
+    fun shouldOffer(): Boolean {
+        if (!BuildConfig.BIZ || plus) return false
+        val now = System.currentTimeMillis()
+        return now - lastOffer > 14 * DAY && (TEST || now - firstRun > DAY)
+    }
+
+    fun offered() { lastOffer = System.currentTimeMillis(); prefs?.edit()?.putLong("lastOffer", lastOffer)?.apply() }
+
+    fun reset() {
+        plan = null; treats = 0; sparks = 0; lastOffer = 0L
+        prefs?.edit()?.remove("plan")?.remove("treats")?.remove("sparks")?.remove("lastOffer")?.apply()
+    }
+}
+
+// MARK: Экран «Поддержать Огонька»
+
+@Composable
+fun SupportScreen(model: AppModel) {
+    val activity = LocalContext.current as Activity
+    var chosen by remember { mutableStateOf(Plan.Year) }
+    var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
+    var thanks by remember { mutableStateOf<String?>(null) }
+    var link by remember { mutableStateOf<String?>(null) }
+    var watching by remember { mutableStateOf(false) }
+
+    Page(model, t("Поддержать Огонька"), trashBar = false) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            if (Support.TEST) {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(P.sage.copy(alpha = 0.16f)).padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Filled.Science, null, tint = P.sage, modifier = Modifier.padding(end = 10.dp).size(22.dp))
+                    Text(t("Тестовая версия: покупки не списывают деньги, реклама — пробная от Яндекса."), fontSize = 13.sp)
+                }
+            }
+
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Ogonek(Modifier.size(110.dp), mood = if (Support.plus || Support.treats > 0) Mood.Cheer else Mood.Happy, glow = 0.7f)
+                Text(t("Огонёк бесплатный — и таким останется"), fontFamily = Display, fontWeight = FontWeight.Medium,
+                    fontSize = 22.sp, textAlign = TextAlign.Center)
+                Text(
+                    t("Все функции открыты всем, без ограничений. Если Огонёк вам помог, его можно поддержать — как вам удобно."),
+                    color = P.secondary, textAlign = TextAlign.Center, fontSize = 15.sp,
+                )
+            }
+
+            // «Огонёк+»
+            val plan = Support.plan
+            if (plan != null) {
+                Card(Modifier.testTag("plusActive")) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.Favorite, null, tint = Coral, modifier = Modifier.padding(end = 12.dp).size(28.dp))
+                        Column {
+                            Text(t("Огонёк+ · {0}", plan.title.lowercase(I18n.locale)), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                            Text(t("Рекламы нет. Спасибо, что греете Огонька!"), fontSize = 14.sp, color = P.secondary)
+                        }
+                    }
+                }
+            } else {
+                SupportGroup(t("Огонёк+ — без рекламы")) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        for (line in listOf(t("Никакой рекламы"), t("Наряды для Огонька — скоро"), t("Вы помогаете делать новые функции"))) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("✦", color = Coral, modifier = Modifier.padding(end = 10.dp))
+                                Text(line, fontSize = 15.sp)
+                            }
+                        }
+                        Spacer(Modifier.size(2.dp))
+                        for (p in Plan.entries) PlanRow(p, p == chosen) { chosen = p }
+                        BigButton(t("Оформить {0} за {1}", chosen.title.lowercase(I18n.locale), chosen.price), Modifier.fillMaxWidth().testTag("buyPlus")) {
+                            confirm = t("«Огонёк+» {0} за {1}", chosen.title.lowercase(I18n.locale), chosen.price) to {
+                                Support.buy(chosen)
+                                thanks = t("Спасибо! Реклама выключена, а Огонёк сияет для вас.")
+                            }
+                        }
+                        Text(t("Подписку можно отменить в магазине в любой момент. «Навсегда» — одна покупка без продлений."),
+                            fontSize = 12.sp, color = P.secondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    }
+                }
+            }
+
+            // Угощения
+            SupportGroup(t("Угостить Огонька")) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(t("Просто спасибо: ничего не открывает, но Огонёк очень радуется."), fontSize = 14.sp, color = P.secondary)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        for (tr in Treat.entries) {
+                            Column(
+                                Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).border(1.5.dp, Coral.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+                                    .clickable {
+                                        confirm = t("Угощение «{0}» за {1}", tr.title, tr.price) to {
+                                            Support.treat()
+                                            thanks = t("Ням! Огонёк разгорелся ярче. Спасибо за угощение!")
+                                        }
+                                    }
+                                    .testTag("treat_${tr.name}").padding(vertical = 12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Text(tr.emoji, fontSize = 26.sp)
+                                Text(tr.title, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                Text(tr.price, fontSize = 13.sp, color = P.secondary)
+                            }
+                        }
+                    }
+                    if (Support.treats > 0) Text(t("Вы угостили Огонька: {0}", Support.treats), fontSize = 13.sp, color = P.clay)
+                }
+            }
+
+            // Без денег
+            SupportGroup(t("Без денег")) {
+                SupportRow(
+                    Icons.Filled.PlayCircle, t("Посмотреть ролик"),
+                    if (watching) t("Загружаю ролик…")
+                    else if (Support.sparks > 0) t("Огонёк получит искорку ✦ · от вас уже {0}", Support.sparks)
+                    else t("Огонёк получит искорку ✦"),
+                    "watchAd",
+                ) {
+                    if (watching) return@SupportRow
+                    watching = true
+                    Ads.rewarded(
+                        activity,
+                        onReward = { watching = false; Support.spark(); thanks = t("Спасибо! Огонёк поймал искорку ✦") },
+                        onFail = {
+                            watching = false
+                            Toast.makeText(activity, t("Ролик сейчас не загрузился. Проверьте интернет."), Toast.LENGTH_SHORT).show()
+                        },
+                    )
+                }
+                HorizontalDivider(Modifier.padding(start = 56.dp), color = P.line)
+                SupportRow(Icons.Filled.Share, t("Рассказать друзьям"), t("Лучшая помощь — если Огонёк выручит кого-то ещё"), "share") {
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, t("Огонёк помогает разобрать галерею и освободить место — бесплатно, фото не покидают телефон."))
+                    activity.startActivity(Intent.createChooser(send, null))
+                }
+            }
+
+            // Внешние донаты
+            SupportGroup(t("Другие способы")) {
+                SupportRow(null, "Boosty", t("Поддержка по подписке или разово"), "boosty") { link = "Boosty" }
+                HorizontalDivider(Modifier.padding(start = 16.dp), color = P.line)
+                SupportRow(null, "CloudTips", t("Разовый перевод с карты"), "cloudtips") { link = "CloudTips" }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Overline(t("Кто делает Огонька"), Modifier.padding(start = 6.dp))
+                Text(
+                    t("Маленькая семейная команда, без инвесторов и без сбора данных. Деньги идут на новые функции, переводы и на то, чтобы Огонёк оставался бесплатным для всех."),
+                    fontSize = 14.sp, color = P.secondary, modifier = Modifier.padding(horizontal = 6.dp),
+                )
+            }
+
+            if (Support.TEST) {
+                TextButton(onClick = { Support.reset() }, modifier = Modifier.align(Alignment.CenterHorizontally).testTag("resetSupport")) {
+                    Text(t("Сбросить тестовые покупки"), color = P.secondary, fontSize = 14.sp)
+                }
+            }
+            Spacer(Modifier.size(8.dp))
+        }
+    }
+
+    confirm?.let { (what, action) ->
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text(t("Тестовая покупка")) },
+            text = { Text(t("{0}. Это проба: деньги не спишутся. В версии для магазина здесь откроется окно оплаты RuStore или Google Play.", what)) },
+            confirmButton = {
+                TextButton(onClick = { confirm = null; action() }, modifier = Modifier.testTag("confirmBuy")) { Text(t("Купить (тест)"), color = P.clay) }
+            },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text(t("Отмена"), color = P.secondary) } },
+        )
+    }
+    thanks?.let { text ->
+        AlertDialog(
+            onDismissRequest = { thanks = null },
+            icon = { Ogonek(Modifier.size(72.dp), mood = Mood.Cheer, glow = 0.9f) },
+            text = { Text(text, textAlign = TextAlign.Center, fontSize = 17.sp, modifier = Modifier.fillMaxWidth()) },
+            confirmButton = { TextButton(onClick = { thanks = null }, modifier = Modifier.testTag("thanksOk")) { Text(t("Пожалуйста!"), color = P.clay) } },
+        )
+    }
+    link?.let { name ->
+        AlertDialog(
+            onDismissRequest = { link = null },
+            title = { Text(name) },
+            text = { Text(t("Здесь будет ссылка на страницу {0}. В версии для Google Play и App Store внешних ссылок на оплату не будет: там правила разрешают только покупки через магазин.", name)) },
+            confirmButton = { TextButton(onClick = { link = null }) { Text(t("Понятно"), color = P.clay) } },
+        )
+    }
+}
+
+@Composable
+private fun SupportGroup(title: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Overline(title, Modifier.padding(start = 6.dp))
+        Card { content() }
+    }
+}
+
+@Composable
+private fun PlanRow(plan: Plan, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+            .border(BorderStroke(if (selected) 2.dp else 1.dp, if (selected) P.clay else P.line), RoundedCornerShape(14.dp))
+            .background(if (selected) P.clay.copy(alpha = 0.07f) else Color.Transparent)
+            .clickable(onClick = onClick).testTag("plan_${plan.name}").padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(plan.title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                if (plan == Plan.Year) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(t("выгодно"), fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).background(Coral).padding(horizontal = 8.dp, vertical = 2.dp))
+                }
+            }
+            Text(plan.note, fontSize = 13.sp, color = P.secondary)
+        }
+        Text(plan.price, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun SupportRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector?,
+    title: String,
+    subtitle: String,
+    tag: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).testTag(tag).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) Icon(icon, null, tint = P.clay, modifier = Modifier.padding(end = 14.dp).size(26.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 17.sp)
+            Text(subtitle, fontSize = 13.sp, color = P.secondary)
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = P.secondary.copy(alpha = 0.6f))
+    }
+}
+
+/** Карточка-приглашение в настройках бизнес-варианта. */
+@Composable
+fun SupportEntry(model: AppModel) {
+    Card(Modifier.clickable { model.open(Route.Support) }.testTag("openSupport")) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Favorite, null, tint = Coral, modifier = Modifier.padding(end = 14.dp).size(26.dp))
+            Column(Modifier.weight(1f)) {
+                Text(t("Поддержать Огонька"), fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                Text(
+                    Support.plan?.let { t("Огонёк+ · {0}", it.title.lowercase(I18n.locale)) } ?: t("Без рекламы, угощения, ролик за искорку"),
+                    fontSize = 13.sp, color = P.secondary,
+                )
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = P.secondary.copy(alpha = 0.6f))
+        }
+    }
+}
+
+/** Реклама и мягкое приглашение на итоге удаления (только бизнес-вариант). */
+@Composable
+fun DeletedExtras(model: AppModel, placeThawed: Boolean, onClose: () -> Unit) {
+    if (!BuildConfig.BIZ) return
+    // Решаем один раз, когда итог открылся, и сразу запоминаем показ.
+    val offer = remember { placeThawed && Support.shouldOffer() }
+    var hidden by remember { mutableStateOf(false) }
+    if (offer && !hidden) {
+        androidx.compose.runtime.LaunchedEffect(Unit) { Support.offered() }
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Coral.copy(alpha = 0.10f)).padding(16.dp).testTag("supportOffer"),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(t("Целое место оттаяло! Огонёк делает это бесплатно. Если он вам помогает — его можно поддержать."),
+                textAlign = TextAlign.Center, fontSize = 15.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick = { onClose(); model.open(Route.Support) }) { Text(t("Поддержать"), color = P.clay) }
+                TextButton(onClick = { hidden = true }) { Text(t("Не сейчас"), color = P.secondary) }
+            }
+        }
+    }
+    if (Support.ads) {
+        Column(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Ads.Banner(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)))
+            TextButton(onClick = { onClose(); model.open(Route.Support) }, modifier = Modifier.testTag("removeAds")) {
+                Text(t("Реклама помогает Огоньку оставаться бесплатным · убрать"), color = P.secondary, fontSize = 12.sp, textAlign = TextAlign.Center)
+            }
+        }
+    }
+}

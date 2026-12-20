@@ -1,0 +1,88 @@
+package com.photosweep.app
+
+import android.app.Activity
+import android.content.Context
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.viewinterop.AndroidView
+import com.yandex.mobile.ads.banner.BannerAdEventListener
+import com.yandex.mobile.ads.banner.BannerAdSize
+import com.yandex.mobile.ads.banner.BannerAdView
+import com.yandex.mobile.ads.common.AdError
+import com.yandex.mobile.ads.common.AdRequest
+import com.yandex.mobile.ads.common.AdRequestError
+import com.yandex.mobile.ads.common.ImpressionData
+import com.yandex.mobile.ads.common.YandexAds
+import com.yandex.mobile.ads.rewarded.Reward
+import com.yandex.mobile.ads.rewarded.RewardedAd
+import com.yandex.mobile.ads.rewarded.RewardedAdEventListener
+import com.yandex.mobile.ads.rewarded.RewardedAdLoadListener
+import com.yandex.mobile.ads.rewarded.RewardedAdLoader
+
+/*
+ * Реклама Яндекса в «Огонёк Бизнес». Пока стоят демонстрационные блоки Яндекса (demo-*-yandex):
+ * они показывают пробную рекламу и денег не приносят. Настоящие номера блоков выдаст кабинет РСЯ брата.
+ * Реклама показывается только там, где человек и так остановился: на итоге удаления
+ * и по собственному желанию (ролик за искорку). Никогда — во время свайпов и удаления.
+ */
+object Ads {
+    private const val BANNER = "demo-banner-yandex"
+    private const val REWARDED = "demo-rewarded-yandex"
+
+    fun init(context: Context) {
+        YandexAds.initialize(context.applicationContext) {}
+    }
+
+    /** Баннер по ширине экрана. Не загрузился (нет интернета) — места не занимает. */
+    @Composable
+    fun Banner(modifier: Modifier = Modifier) {
+        var failed by remember { mutableStateOf(false) }
+        if (failed) return
+        BoxWithConstraints(modifier.fillMaxWidth()) {
+            val width = maxWidth.value.toInt()
+            AndroidView(
+                modifier = Modifier.fillMaxWidth(),
+                factory = { ctx ->
+                    BannerAdView(ctx).apply {
+                        setAdSize(BannerAdSize.inline(ctx, width, 120))
+                        setBannerAdEventListener(object : BannerAdEventListener {
+                            override fun onAdLoaded() {}
+                            override fun onAdFailedToLoad(error: AdRequestError) { failed = true }
+                            override fun onAdClicked() {}
+                            override fun onImpression(impressionData: ImpressionData?) {}
+                        })
+                        loadAd(AdRequest.Builder(BANNER).build())
+                    }
+                },
+            )
+        }
+    }
+
+    /** Ролик по желанию человека. onReward — досмотрел до конца, onFail — ролик не загрузился. */
+    fun rewarded(activity: Activity, onReward: () -> Unit, onFail: () -> Unit) {
+        RewardedAdLoader(activity).loadAd(AdRequest.Builder(REWARDED).build(), object : RewardedAdLoadListener {
+            override fun onAdLoaded(rewarded: RewardedAd) {
+                var rewardedOnce = false
+                rewarded.setAdEventListener(object : RewardedAdEventListener {
+                    override fun onAdShown() {}
+                    override fun onAdFailedToShow(adError: AdError) { onFail() }
+                    override fun onAdDismissed() {}
+                    override fun onAdClicked() {}
+                    override fun onAdImpression(impressionData: ImpressionData?) {}
+                    override fun onRewarded(reward: Reward) {
+                        if (!rewardedOnce) { rewardedOnce = true; onReward() }
+                    }
+                })
+                rewarded.show(activity)
+            }
+
+            override fun onAdFailedToLoad(error: AdRequestError) { onFail() }
+        })
+    }
+}

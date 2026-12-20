@@ -527,6 +527,7 @@ fun DeletedDialog(model: AppModel, result: Deletion, onClose: () -> Unit) {
                 TextButton(onClick = { onClose(); model.open(Route.PhoneTrash) }) {
                     Text(t("Открыть корзину телефона"), color = P.clay)
                 }
+                DeletedExtras(model, moved, onClose)
             }
         }
     }
