@@ -26,14 +26,16 @@ import com.yandex.mobile.ads.rewarded.RewardedAdLoadListener
 import com.yandex.mobile.ads.rewarded.RewardedAdLoader
 
 /*
- * Реклама Яндекса в «Огонёк Бизнес». Пока стоят демонстрационные блоки Яндекса (demo-*-yandex):
- * они показывают пробную рекламу и денег не приносят. Настоящие номера блоков выдаст кабинет РСЯ брата.
+ * Реклама Яндекса в «Огонёк Бизнес» (biz) и в версии для RuStore (rustore).
+ * biz всегда показывает демонстрационные блоки Яндекса (demo-*-yandex): пробная реклама, денег не приносит.
+ * rustore берёт настоящие номера блоков из signing/store.properties (их выдаёт кабинет РСЯ брата),
+ * а пока их нет — те же демо-блоки.
  * Реклама показывается только там, где человек и так остановился: на итоге удаления
  * и по собственному желанию (ролик за искорку). Никогда — во время свайпов и удаления.
  */
 object Ads {
-    private const val BANNER = "demo-banner-yandex"
-    private const val REWARDED = "demo-rewarded-yandex"
+    private val BANNER = BuildConfig.AD_BANNER
+    private val REWARDED = BuildConfig.AD_REWARDED
 
     fun init(context: Context) {
         YandexAds.initialize(context.applicationContext) {}

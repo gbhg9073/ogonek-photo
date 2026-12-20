@@ -120,11 +120,28 @@ object Launch {
 class MainActivity : ComponentActivity() {
     private val model: AppModel by viewModels()
 
+    private fun dark() = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+        android.content.res.Configuration.UI_MODE_NIGHT_YES
+
+    // Возврат из приложения банка после оплаты (только версия для RuStore; в остальных ничего не делает).
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        Billing.handleIntent(intent, dark())
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Billing.refresh()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         Support.init(this)
         if (BuildConfig.BIZ) Ads.init(this)
+        Billing.init(this)
+        if (savedInstanceState == null) Billing.handleIntent(intent, dark())
         // Настройки запуска для проверок работают только в отладочной сборке:
         // чужая программа не сможет сбросить отметки, открыв «Огонёк» с параметром.
         val debug = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0

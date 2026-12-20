@@ -54,32 +54,37 @@ import androidx.compose.ui.unit.sp
  * «Огонёк Бизнес»: как поддержать Огонька. Всё бесплатно и без ограничений, поддержка — по желанию:
  * «Огонёк+» без рекламы (месяц, год или навсегда), угощения (чаевые, ничего не открывают),
  * ролик за искорку, рассказать друзьям, внешние донаты.
- * Пока тестовый режим: покупки не списывают деньги, их место займут RuStore Billing и Google Play Billing.
+ * biz — тестовый режим (BuildConfig.PAY_TEST): покупки понарошку. rustore — настоящая оплата RuStore Pay SDK
+ * (Billing.kt своего варианта); пока монетизация в консоли не подключена, платные разделы скрыты.
  * Предложение поддержать само появляется только после того, как оттаяло целое место, и не чаще раза в две недели.
  */
 
-enum class Plan(private val ru: String, val rub: String, val usd: String, private val noteRu: String) {
-    Month("На месяц", "99 ₽", "$1.99", "Можно отменить в любой момент"),
-    Year("На год", "490 ₽", "$9.99", "Как 41 ₽ в месяц — выгоднее всего"),
-    Forever("Навсегда", "890 ₽", "$19.99", "Одна покупка, без подписки");
+/** Коды товаров (productId) должны совпадать с консолью магазина. rank — что «старше», если куплено несколько. */
+enum class Plan(val productId: String, val rank: Int, private val ru: String, val rub: String, val usd: String, private val noteRu: String) {
+    Month("plus_month", 1, "На месяц", "99 ₽", "$1.99", "Можно отменить в любой момент"),
+    Year("plus_year", 2, "На год", "490 ₽", "$9.99", "Как 41 ₽ в месяц — выгоднее всего"),
+    Forever("plus_forever", 3, "Навсегда", "890 ₽", "$19.99", "Одна покупка, без подписки");
 
     val title: String get() = t(ru)
     val note: String get() = t(noteRu)
-    val price: String get() = if (I18n.lang == "ru") rub else usd
+    /** Цена из магазина, а пока её нет — ориентир. */
+    val price: String get() = Billing.price(productId) ?: if (I18n.lang == "ru") rub else usd
 }
 
-enum class Treat(private val ru: String, val emoji: String, val rub: String, val usd: String) {
-    Log("Полено", "🪵", "99 ₽", "$0.99"),
-    Armful("Охапка", "🔥", "249 ₽", "$2.99"),
-    Bonfire("Костёр", "🏕️", "499 ₽", "$4.99");
+enum class Treat(val productId: String, private val ru: String, val emoji: String, val rub: String, val usd: String) {
+    Log("treat_log", "Полено", "🪵", "99 ₽", "$0.99"),
+    Armful("treat_armful", "Охапка", "🔥", "249 ₽", "$2.99"),
+    Bonfire("treat_bonfire", "Костёр", "🏕️", "499 ₽", "$4.99");
 
     val title: String get() = t(ru)
-    val price: String get() = if (I18n.lang == "ru") rub else usd
+    val price: String get() = Billing.price(productId) ?: if (I18n.lang == "ru") rub else usd
 }
 
+enum class PayResult { Ok, Cancelled, Failed }
+
 object Support {
-    /** Тестовый режим: покупки понарошку, предложение можно увидеть и в первый день. */
-    const val TEST = true
+    /** Тестовый режим (biz): покупки понарошку, предложение можно увидеть и в первый день. */
+    val TEST: Boolean get() = BuildConfig.PAY_TEST
     private const val DAY = 24 * 60 * 60 * 1000L
 
     private var prefs: SharedPreferences? = null
@@ -91,6 +96,9 @@ object Support {
         private set
     private var firstRun = 0L
     private var lastOffer = 0L
+    /** До какого времени оплачена подписка (по данным магазина); 0 — не знаем или «навсегда». */
+    var plusUntil = 0L
+        private set
 
     val plus: Boolean get() = plan != null
 
@@ -105,6 +113,13 @@ object Support {
         sparks = p.getInt("sparks", 0)
         firstRun = p.getLong("firstRun", 0L).takeIf { it > 0 } ?: System.currentTimeMillis().also { p.edit().putLong("firstRun", it).apply() }
         lastOffer = p.getLong("lastOffer", 0L)
+        plusUntil = p.getLong("plusUntil", 0L)
+    }
+
+    /** Состояние «Огонёк+» по данным магазина (Billing.refresh). */
+    fun setPlan(p: Plan?, until: Long = 0L) {
+        plan = p; plusUntil = until
+        prefs?.edit()?.apply { if (p == null) remove("plan") else putString("plan", p.name) }?.putLong("plusUntil", until)?.apply()
     }
 
     fun buy(p: Plan) { plan = p; prefs?.edit()?.putString("plan", p.name)?.apply() }
@@ -121,8 +136,8 @@ object Support {
     fun offered() { lastOffer = System.currentTimeMillis(); prefs?.edit()?.putLong("lastOffer", lastOffer)?.apply() }
 
     fun reset() {
-        plan = null; treats = 0; sparks = 0; lastOffer = 0L
-        prefs?.edit()?.remove("plan")?.remove("treats")?.remove("sparks")?.remove("lastOffer")?.apply()
+        plan = null; treats = 0; sparks = 0; lastOffer = 0L; plusUntil = 0L
+        prefs?.edit()?.remove("plan")?.remove("plusUntil")?.remove("treats")?.remove("sparks")?.remove("lastOffer")?.apply()
     }
 }
 
@@ -136,6 +151,22 @@ fun SupportScreen(model: AppModel) {
     var thanks by remember { mutableStateOf<String?>(null) }
     var link by remember { mutableStateOf<String?>(null) }
     var watching by remember { mutableStateOf(false) }
+
+    // Покупка: в тестовом варианте — окно «Купить (тест)», в магазинном — окно оплаты RuStore.
+    fun pay(what: String, productId: String, done: String, grant: () -> Unit) {
+        if (Support.TEST) { confirm = what to { grant(); thanks = done }; return }
+        Billing.buy(activity, productId) { result ->
+            when (result) {
+                PayResult.Ok -> { grant(); thanks = done }
+                PayResult.Failed -> Toast.makeText(activity, t("Оплата не прошла. Деньги не списаны — попробуйте ещё раз позже."), Toast.LENGTH_LONG).show()
+                PayResult.Cancelled -> {}
+            }
+        }
+    }
+    val links = listOfNotNull(
+        BuildConfig.BOOSTY_URL.takeIf { it.isNotEmpty() || Support.TEST }?.let { Triple("Boosty", t("Поддержка по подписке или разово"), it) },
+        BuildConfig.CLOUDTIPS_URL.takeIf { it.isNotEmpty() || Support.TEST }?.let { Triple("CloudTips", t("Разовый перевод с карты"), it) },
+    )
 
     Page(model, t("Поддержать Огонька"), trashBar = false) {
         Column(
@@ -174,7 +205,7 @@ fun SupportScreen(model: AppModel) {
                         }
                     }
                 }
-            } else {
+            } else if (Billing.ready) {
                 SupportGroup(t("Огонёк+ — без рекламы")) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         for (line in listOf(t("Никакой рекламы"), t("Наряды для Огонька — скоро"), t("Вы помогаете делать новые функции"))) {
@@ -186,10 +217,9 @@ fun SupportScreen(model: AppModel) {
                         Spacer(Modifier.size(2.dp))
                         for (p in Plan.entries) PlanRow(p, p == chosen) { chosen = p }
                         BigButton(t("Оформить {0} за {1}", chosen.title.lowercase(I18n.locale), chosen.price), Modifier.fillMaxWidth().testTag("buyPlus")) {
-                            confirm = t("«Огонёк+» {0} за {1}", chosen.title.lowercase(I18n.locale), chosen.price) to {
-                                Support.buy(chosen)
-                                thanks = t("Спасибо! Реклама выключена, а Огонёк сияет для вас.")
-                            }
+                            val p = chosen
+                            pay(t("«Огонёк+» {0} за {1}", p.title.lowercase(I18n.locale), p.price), p.productId,
+                                t("Спасибо! Реклама выключена, а Огонёк сияет для вас.")) { Support.buy(p) }
                         }
                         Text(t("Подписку можно отменить в магазине в любой момент. «Навсегда» — одна покупка без продлений."),
                             fontSize = 12.sp, color = P.secondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
@@ -198,7 +228,7 @@ fun SupportScreen(model: AppModel) {
             }
 
             // Угощения
-            SupportGroup(t("Угостить Огонька")) {
+            if (Billing.ready) SupportGroup(t("Угостить Огонька")) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(t("Просто спасибо: ничего не открывает, но Огонёк очень радуется."), fontSize = 14.sp, color = P.secondary)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -206,10 +236,8 @@ fun SupportScreen(model: AppModel) {
                             Column(
                                 Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).border(1.5.dp, Coral.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
                                     .clickable {
-                                        confirm = t("Угощение «{0}» за {1}", tr.title, tr.price) to {
-                                            Support.treat()
-                                            thanks = t("Ням! Огонёк разгорелся ярче. Спасибо за угощение!")
-                                        }
+                                        pay(t("Угощение «{0}» за {1}", tr.title, tr.price), tr.productId,
+                                            t("Ням! Огонёк разгорелся ярче. Спасибо за угощение!")) { Support.treat() }
                                     }
                                     .testTag("treat_${tr.name}").padding(vertical = 12.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -252,11 +280,25 @@ fun SupportScreen(model: AppModel) {
                 }
             }
 
-            // Внешние донаты
-            SupportGroup(t("Другие способы")) {
-                SupportRow(null, "Boosty", t("Поддержка по подписке или разово"), "boosty") { link = "Boosty" }
-                HorizontalDivider(Modifier.padding(start = 16.dp), color = P.line)
-                SupportRow(null, "CloudTips", t("Разовый перевод с карты"), "cloudtips") { link = "CloudTips" }
+            // Внешние донаты: только в сборке для RuStore (Google Play и App Store такие ссылки запрещают)
+            if (links.isNotEmpty()) SupportGroup(t("Другие способы")) {
+                links.forEachIndexed { i, (name, note, url) ->
+                    if (i > 0) HorizontalDivider(Modifier.padding(start = 16.dp), color = P.line)
+                    SupportRow(null, name, note, name.lowercase()) {
+                        if (Support.TEST) link = name
+                        else runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
+                    }
+                }
+            }
+
+            if (!Support.TEST && Billing.ready) {
+                TextButton(
+                    onClick = {
+                        Billing.refresh()
+                        Toast.makeText(activity, t("Проверяю покупки в RuStore…"), Toast.LENGTH_SHORT).show()
+                    },
+                    modifier = Modifier.align(Alignment.CenterHorizontally).testTag("restore"),
+                ) { Text(t("Восстановить покупки"), color = P.secondary, fontSize = 14.sp) }
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

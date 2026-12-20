@@ -12,6 +12,16 @@ val signing = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+// Данные магазина для варианта rustore: номер приложения в консоли RuStore, блоки рекламы РСЯ, ссылки на донаты.
+// Файл signing/store.properties не попадает в репозиторий; образец — store.properties.example.
+// Пока номеров нет, сборка всё равно собирается: оплата прячется, реклама идёт с демо-блоков.
+val store = Properties().apply {
+    val file = rootProject.file("signing/store.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+fun storeValue(key: String, default: String = "") = store.getProperty(key, default).trim()
+fun quoted(v: String) = "\"" + v.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
 android {
     namespace = "com.photosweep.app"
     compileSdk = 35
@@ -41,18 +51,46 @@ android {
     // Два варианта программы ставятся рядом: обычный «Огонёк» (free) и «Огонёк Бизнес» (biz) — проба
     // монетизации: подписка «Огонёк+», чаевые, реклама Яндекса. В бизнес-варианте пока тестовый режим:
     // покупки не списывают деньги, реклама демонстрационная.
+    // Третий вариант, rustore, — то, что уходит в магазин: реклама РСЯ, настоящая оплата RuStore Pay SDK,
+    // ссылки на донаты. Оплата включается сама, когда в консоли RuStore подключена монетизация (нужно ИП):
+    // до этого раздел покупок просто не показывается, а реклама и донаты работают.
     flavorDimensions += "market"
     productFlavors {
         create("free") {
             dimension = "market"
             buildConfigField("boolean", "BIZ", "false")
+            buildConfigField("boolean", "PAY_TEST", "false")
         }
         create("biz") {
             dimension = "market"
             applicationIdSuffix = ".biz"
             versionNameSuffix = "-biz"
             buildConfigField("boolean", "BIZ", "true")
+            buildConfigField("boolean", "PAY_TEST", "true")
         }
+        create("rustore") {
+            dimension = "market"
+            // Идентификатор пакета навсегда: после первой загрузки в RuStore его не сменить.
+            applicationId = storeValue("applicationId", "com.photosweep.app")
+            buildConfigField("boolean", "BIZ", "true")
+            buildConfigField("boolean", "PAY_TEST", "false")
+            manifestPlaceholders["rustoreAppId"] = storeValue("rustoreAppId")
+            manifestPlaceholders["payScheme"] = storeValue("payScheme", "ogonekpay")
+        }
+    }
+    productFlavors.all {
+        val rustore = name == "rustore"
+        buildConfigField("String", "RUSTORE_APP_ID", quoted(if (rustore) storeValue("rustoreAppId") else ""))
+        buildConfigField("String", "AD_BANNER", quoted(if (rustore) storeValue("adBanner", "demo-banner-yandex") else "demo-banner-yandex"))
+        buildConfigField("String", "AD_REWARDED", quoted(if (rustore) storeValue("adRewarded", "demo-rewarded-yandex") else "demo-rewarded-yandex"))
+        buildConfigField("String", "BOOSTY_URL", quoted(if (rustore) storeValue("boostyUrl") else ""))
+        buildConfigField("String", "CLOUDTIPS_URL", quoted(if (rustore) storeValue("cloudtipsUrl") else ""))
+    }
+    // Общий код вариантов: понарошечная оплата (free, biz) и реклама Яндекса (biz, rustore).
+    sourceSets {
+        getByName("free").java.srcDir("src/fakepay/java")
+        getByName("biz").java.srcDirs("src/fakepay/java", "src/ads/java")
+        getByName("rustore").java.srcDir("src/ads/java")
     }
 
     buildTypes {
@@ -89,6 +127,10 @@ dependencies {
     implementation("com.google.mediapipe:tasks-vision:0.10.20")
     // Реклама только в бизнес-варианте: в обычном нет ни SDK, ни разрешения на интернет.
     "bizImplementation"("com.yandex.android:mobileads:8.6.0")
+    "rustoreImplementation"("com.yandex.android:mobileads:8.6.0")
+    // Оплата RuStore (подписка «Огонёк+», «навсегда», угощения) — только в варианте для магазина.
+    "rustoreImplementation"(platform("ru.rustore.sdk:bom:2026.12.01"))
+    "rustoreImplementation"("ru.rustore.sdk:pay")
 
     testImplementation("junit:junit:4.13.2")
 
