@@ -53,7 +53,7 @@
 52	You swipe, and I get warmer.
 53	You're doing great.
 54	Choose “Allow Full Access”. All photos are processed on your phone and never sent anywhere. Nothing is deleted without your confirmation.
-55	Choose “Allow all”. All photos are processed on your phone and never sent anywhere. Nothing is deleted without your confirmation.
+55	Choose access to all photos and videos. All photos are processed on your phone and never sent anywhere. Nothing is deleted without your confirmation.
 56	Choose a language
 57	Up, up and away!
 58	The weekend! No need to rush.
@@ -228,7 +228,7 @@
 227	Rest is part of the work too.
 228	Resting until {0}
 229	Here's a secret: snow melts from kind deeds.
-230	Only some photos are available. Tap here and choose “Allow all”. If no window appears: Settings → Apps → Ogonek → Permissions → “Photos and videos”.
+230	Only some photos are available. Tap here and choose access to all photos and videos. If no window appears: Settings → Apps → Ogonek → Permissions → “Photos and videos”.
 231	Only some photos are available. Settings → Apps → Ogonek → Photos → “Full Access”.
 232	Open the bin
 233	Open the phone bin
@@ -524,3 +524,23 @@
 523	Treat “{0}” for {1}
 524	A whole place has thawed! Ogonek does this for free. If it helps you, you can support it.
 525	best value
+526	{0} is charged now and then once a year until you cancel the subscription.
+527	{0} is charged now and then once a month until you cancel the subscription.
+528	{0} — a single purchase: no subscription, no repeat charges.
+529	Version {0}
+530	Large
+531	Don't allow
+532	Ogonek is free. Ads appear only after deleting — never while you sort photos.
+533	Open on the website
+534	Cancel anytime in the RuStore app: “My” → “Subscriptions”. Ads stay off until the end of the paid period.
+535	Extra large
+536	Personalized ads
+537	Privacy policy
+538	About ads
+539	Text size
+540	Allow
+541	Allow Yandex to choose ads based on your interests? Your photos are never shared with ads. You can change this in Settings.
+542	Ads
+543	Yandex picks ads based on interests. If turned off, ads stay, but non-personalized.
+544	the author of Ogonek
+545	via the app's store page

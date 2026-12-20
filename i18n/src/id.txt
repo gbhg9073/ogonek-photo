@@ -53,7 +53,7 @@
 52	Kamu menggeser, aku jadi hangat.
 53	Kamu hebat sekali.
 54	Pilih «Izinkan Akses Penuh». Semua foto diproses di ponsel dan tidak dikirim ke mana pun. Tidak ada yang dihapus tanpa konfirmasimu.
-55	Pilih «Izinkan semua». Semua foto diproses di ponsel dan tidak dikirim ke mana pun. Tidak ada yang dihapus tanpa konfirmasimu.
+55	Izinkan akses ke semua foto dan video. Semua foto diproses di ponsel dan tidak dikirim ke mana pun. Tidak ada yang dihapus tanpa konfirmasimu.
 56	Pilih bahasa
 57	Lebih tinggi, lebih tinggi!
 58	Akhir pekan! Tidak perlu buru-buru.
@@ -228,7 +228,7 @@
 227	Istirahat juga bagian dari pekerjaan.
 228	Istirahat sampai {0}
 229	Aku beri tahu rahasia: salju mencair karena kebaikan.
-230	Akses hanya ke sebagian foto. Sentuh di sini dan pilih «Izinkan semua». Jika jendela tidak muncul: Setelan → Aplikasi → Ogonek → Izin → «Foto dan video».
+230	Akses hanya ke sebagian foto. Sentuh di sini dan izinkan akses ke semua foto dan video. Jika jendela tidak muncul: Setelan → Aplikasi → Ogonek → Izin → «Foto dan video».
 231	Akses hanya ke sebagian foto. Pengaturan → Aplikasi → Ogonek → Foto → «Akses Penuh».
 232	Buka sampah
 233	Buka sampah ponsel
@@ -524,3 +524,23 @@
 523	Camilan «{0}» seharga {1}
 524	Satu tempat utuh mencair! Ogonek melakukannya gratis. Jika ia membantumu, kamu bisa mendukungnya.
 525	paling hemat
+526	{0} ditagih sekarang lalu setahun sekali sampai Anda membatalkan langganan.
+527	{0} ditagih sekarang lalu sebulan sekali sampai Anda membatalkan langganan.
+528	{0} — sekali beli: tanpa langganan, tanpa tagihan berulang.
+529	Versi {0}
+530	Besar
+531	Jangan izinkan
+532	Ogonek gratis. Iklan hanya muncul setelah menghapus — tidak pernah saat memilah foto.
+533	Buka di situs web
+534	Batalkan kapan saja di aplikasi RuStore: «Milik saya» → «Langganan». Tanpa iklan sampai akhir masa berbayar.
+535	Sangat besar
+536	Iklan yang dipersonalisasi
+537	Kebijakan privasi
+538	Tentang iklan
+539	Ukuran teks
+540	Izinkan
+541	Izinkan Yandex memilih iklan sesuai minat Anda? Foto Anda tidak pernah dibagikan ke iklan. Bisa diubah di Pengaturan.
+542	Iklan
+543	Yandex memilih iklan sesuai minat. Jika dimatikan, iklan tetap ada tapi tidak dipersonalisasi.
+544	pembuat Ogonek
+545	lewat halaman aplikasi di toko

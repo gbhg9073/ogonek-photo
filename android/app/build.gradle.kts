@@ -30,8 +30,8 @@ android {
         applicationId = "com.photosweep.app"
         minSdk = 30
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.7.0"
+        versionCode = 10
+        versionName = "1.8.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Только arm64: так устроены все современные телефоны, в т. ч. Xiaomi 14T. Эмулятор x86_64 выполняет его через трансляцию.
         ndk { abiFilters += listOf("arm64-v8a") }
@@ -88,6 +88,13 @@ android {
             buildConfigField("String", "DONATE${n}_NAME", quoted(if (rustore) storeValue("donate${n}Name") else ""))
             buildConfigField("String", "DONATE${n}_URL", quoted(if (rustore) storeValue("donate${n}Url") else ""))
         }
+        // Политика конфиденциальности в программе: кто разработчик, как связаться, дата, адрес страницы.
+        buildConfigField("String", "DEV_NAME", quoted(storeValue("developerName")))
+        buildConfigField("String", "DEV_CONTACT", quoted(storeValue("developerContact")))
+        buildConfigField("String", "POLICY_DATE", quoted(storeValue("policyDate")))
+        buildConfigField("String", "PRIVACY_URL", quoted(storeValue("privacyUrl")))
+        // true — реклама только «детская» (без интересов): нужно при возрастной метке 0+ и 6+.
+        buildConfigField("boolean", "AD_AGE_RESTRICTED", storeValue("adAgeRestricted", "false"))
     }
     // Общий код вариантов: понарошечная оплата (free, biz) и реклама Яндекса (biz, rustore).
     sourceSets {

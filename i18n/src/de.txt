@@ -53,7 +53,7 @@
 52	Du wischst, und mir wird warm.
 53	Du machst das großartig.
 54	Wähle „Vollzugriff erlauben“. Alle Fotos werden auf dem Telefon verarbeitet und nirgendwohin gesendet. Nichts wird ohne deine Bestätigung gelöscht.
-55	Wähle „Alle zulassen“. Alle Fotos werden auf dem Telefon verarbeitet und nirgendwohin gesendet. Nichts wird ohne deine Bestätigung gelöscht.
+55	Erlaube den Zugriff auf alle Fotos und Videos. Alle Fotos werden auf dem Telefon verarbeitet und nirgendwohin gesendet. Nichts wird ohne deine Bestätigung gelöscht.
 56	Sprache wählen
 57	Höher, höher!
 58	Wochenende! Keine Eile.
@@ -228,7 +228,7 @@
 227	Ausruhen gehört auch zur Arbeit.
 228	Ruhe bis {0}
 229	Ich verrate dir ein Geheimnis: Schnee schmilzt durch gute Taten.
-230	Nur ein Teil der Fotos ist freigegeben. Tippe hier und wähle „Alle zulassen“. Kommt kein Fenster: Einstellungen → Apps → Ogonek → Berechtigungen → „Fotos und Videos“.
+230	Nur ein Teil der Fotos ist freigegeben. Tippe hier und erlaube den Zugriff auf alle Fotos und Videos. Kommt kein Fenster: Einstellungen → Apps → Ogonek → Berechtigungen → „Fotos und Videos“.
 231	Nur ein Teil der Fotos ist freigegeben. Einstellungen → Apps → Ogonek → Fotos → „Vollzugriff“.
 232	Papierkorb öffnen
 233	Papierkorb des Telefons öffnen
@@ -524,3 +524,23 @@
 523	Leckerli „{0}“ für {1}
 524	Ein ganzer Ort ist aufgetaut! Ogonek macht das kostenlos. Wenn er dir hilft, kannst du ihn unterstützen.
 525	am günstigsten
+526	{0} wird jetzt und danach einmal im Jahr abgebucht, bis Sie das Abo kündigen.
+527	{0} wird jetzt und danach einmal im Monat abgebucht, bis Sie das Abo kündigen.
+528	{0} — ein einmaliger Kauf: kein Abo, keine weiteren Abbuchungen.
+529	Version {0}
+530	Groß
+531	Nicht erlauben
+532	Ogonek ist kostenlos. Werbung erscheint nur nach dem Löschen — nie beim Sortieren der Fotos.
+533	Auf der Website öffnen
+534	Jederzeit kündbar in der RuStore-App: „Meins“ → „Abos“. Werbefrei bis zum Ende des bezahlten Zeitraums.
+535	Sehr groß
+536	Personalisierte Werbung
+537	Datenschutzerklärung
+538	Über Werbung
+539	Textgröße
+540	Erlauben
+541	Darf Yandex Werbung nach Ihren Interessen auswählen? Ihre Fotos werden nie an Werbung weitergegeben. Das lässt sich in den Einstellungen ändern.
+542	Werbung
+543	Yandex wählt Werbung nach Interessen. Ausgeschaltet bleibt Werbung, aber nicht personalisiert.
+544	der Autor von Ogonek
+545	über die Store-Seite der App

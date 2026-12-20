@@ -105,6 +105,9 @@ object Support {
     /** Показывать ли рекламу: только в бизнес-варианте и только без «Огонёк+». */
     val ads: Boolean get() = BuildConfig.BIZ && BuildConfig.AD_BANNER.isNotEmpty() && !plus
 
+    /** Реклама вообще настроена (есть номер хотя бы одного блока) — тогда нужен вопрос о согласии. */
+    val adsConfigured: Boolean get() = BuildConfig.BIZ && (BuildConfig.AD_BANNER.isNotEmpty() || BuildConfig.AD_REWARDED.isNotEmpty())
+
     /** Ролик за искорку: только если настроен блок rewarded. */
     val rewardedOn: Boolean get() = BuildConfig.BIZ && BuildConfig.AD_REWARDED.isNotEmpty()
 
@@ -215,7 +218,7 @@ fun SupportScreen(model: AppModel) {
             } else if (Billing.ready) {
                 SupportGroup(t("Огонёк+ — без рекламы")) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        for (line in listOf(t("Никакой рекламы"), t("Наряды для Огонька — скоро"), t("Вы помогаете делать новые функции"))) {
+                        for (line in listOf(t("Никакой рекламы"), t("Вы помогаете делать новые функции"))) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("✦", color = Coral, modifier = Modifier.padding(end = 10.dp))
                                 Text(line, fontSize = 15.sp)
@@ -228,8 +231,19 @@ fun SupportScreen(model: AppModel) {
                             pay(t("«Огонёк+» {0} за {1}", p.title.lowercase(I18n.locale), p.price), p.productId,
                                 t("Спасибо! Реклама выключена, а Огонёк сияет для вас.")) { Support.buy(p) }
                         }
-                        Text(t("Подписку можно отменить в магазине в любой момент. «Навсегда» — одна покупка без продлений."),
-                            fontSize = 12.sp, color = P.secondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                        // Условия до оплаты (правила RuStore): цена, период, первое списание, автопродление, как отменить.
+                        Text(
+                            when (chosen) {
+                                Plan.Month -> t("{0} спишется сразу и дальше будет списываться раз в месяц, пока вы не отмените подписку.", chosen.price)
+                                Plan.Year -> t("{0} спишется сразу и дальше будет списываться раз в год, пока вы не отмените подписку.", chosen.price)
+                                Plan.Forever -> t("{0} — одна покупка: без подписки и повторных списаний.", chosen.price)
+                            } + if (chosen != Plan.Forever) " " + t("Отменить можно в любой момент в приложении RuStore: «Моё» → «Подписки». Без рекламы останется до конца оплаченного срока.") else "",
+                            fontSize = 13.sp, color = P.secondary, textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().testTag("planTerms"),
+                        )
+                        TextButton(onClick = { model.open(Route.Privacy) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                            Text(t("Политика конфиденциальности"), color = P.clay, fontSize = 14.sp)
+                        }
                     }
                 }
             }

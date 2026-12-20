@@ -40,6 +40,7 @@ sealed interface Route {
     data object Settings : Route
     data object Support : Route
     data object Guide : Route
+    data object Privacy : Route
     data class OneMonth(val id: String) : Route
 }
 
@@ -135,6 +136,25 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun changeTheme(mode: ThemeMode) {
         theme = mode
         prefs.edit().putInt("theme", mode.ordinal).apply()
+    }
+
+    /** Размер текста поверх системного: 1 — как в телефоне, 1.15 — крупный, 1.3 — очень крупный. */
+    var textScale by mutableStateOf(prefs.getFloat("textScale", 1f))
+        private set
+
+    fun changeTextScale(value: Float) {
+        textScale = value
+        prefs.edit().putFloat("textScale", value).apply()
+    }
+
+    /** Разрешил ли человек персональную рекламу; null — ещё не спрашивали (вопрос задаётся, только если реклама включена). */
+    var adsPersonal by mutableStateOf(if (prefs.contains("adsPersonal")) prefs.getBoolean("adsPersonal", false) else null)
+        private set
+
+    fun changeAdsPersonal(on: Boolean) {
+        adsPersonal = on
+        prefs.edit().putBoolean("adsPersonal", on).apply()
+        Ads.consent(on)
     }
 
     var order by mutableStateOf(Order.entries.getOrElse(prefs.getInt("order", 0)) { Order.Newest })

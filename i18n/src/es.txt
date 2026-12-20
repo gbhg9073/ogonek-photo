@@ -53,7 +53,7 @@
 52	Tú deslizas y yo me caliento.
 53	Lo estás haciendo genial.
 54	Elige «Permitir acceso completo». Todas las fotos se procesan en el teléfono y no se envían a ningún sitio. No se borra nada sin tu confirmación.
-55	Elige «Permitir todo». Todas las fotos se procesan en el teléfono y no se envían a ningún sitio. No se borra nada sin tu confirmación.
+55	Permite el acceso a todas las fotos y vídeos. Todas las fotos se procesan en el teléfono y no se envían a ningún sitio. No se borra nada sin tu confirmación.
 56	Elige un idioma
 57	¡Más alto, más alto!
 58	¡Fin de semana! No hay prisa.
@@ -228,7 +228,7 @@
 227	Descansar también es parte del trabajo.
 228	Descansa hasta las {0}
 229	Te cuento un secreto: la nieve se derrite con las buenas acciones.
-230	Solo hay acceso a parte de las fotos. Toca aquí y elige «Permitir todo». Si no aparece la ventana: Ajustes → Aplicaciones → Ogonek → Permisos → «Fotos y vídeos».
+230	Solo hay acceso a parte de las fotos. Toca aquí y permite el acceso a todas las fotos y vídeos. Si no aparece la ventana: Ajustes → Aplicaciones → Ogonek → Permisos → «Fotos y vídeos».
 231	Solo hay acceso a parte de las fotos. Ajustes → Apps → Ogonek → Fotos → «Acceso completo».
 232	Abrir la papelera
 233	Abrir la papelera del teléfono
@@ -524,3 +524,23 @@
 523	Golosina «{0}» por {1}
 524	¡Se ha descongelado un lugar entero! Ogonek lo hace gratis. Si te ayuda, puedes apoyarlo.
 525	mejor precio
+526	Se cobra {0} ahora y luego una vez al año hasta que canceles la suscripción.
+527	Se cobra {0} ahora y luego una vez al mes hasta que canceles la suscripción.
+528	{0}: una sola compra, sin suscripción ni cobros repetidos.
+529	Versión {0}
+530	Grande
+531	No permitir
+532	Ogonek es gratis. Los anuncios solo aparecen después de borrar, nunca mientras ordenas fotos.
+533	Abrir en el sitio web
+534	Cancela cuando quieras en la app RuStore: «Mío» → «Suscripciones». Sin anuncios hasta el final del periodo pagado.
+535	Muy grande
+536	Anuncios personalizados
+537	Política de privacidad
+538	Sobre los anuncios
+539	Tamaño del texto
+540	Permitir
+541	¿Permitir que Yandex elija anuncios según tus intereses? Tus fotos nunca se comparten con los anuncios. Puedes cambiarlo en Ajustes.
+542	Anuncios
+543	Yandex elige anuncios según intereses. Si lo desactivas, habrá anuncios, pero no personalizados.
+544	el autor de Ogonek
+545	desde la página de la app en la tienda

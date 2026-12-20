@@ -1,0 +1,37 @@
+Effective {DATE}. Developer: {DEV}. Contact: {CONTACT}.
+
+# Your photos stay on your phone
+Ogonek sorts your gallery on the device: finding copies, similar shots, screenshots and large videos works offline. Photos and videos are never uploaded; the developer has no access to them and no servers to send them to.
+
+Access to photos and videos (READ_MEDIA_IMAGES and READ_MEDIA_VIDEO) is used only to show them to you and find what can go. Without it the app sees nothing; you can also allow only selected photos.
+
+Nothing is deleted until you confirm in the Android system dialog. Deleted files go to the phone's trash and can be restored for 30 days.
+
+# What is stored and how to remove it
+Settings, "keep" marks and similarity results are stored only inside the app on your phone. The developer never receives them. They are removed with the app or with "Clear data" in Android settings.
+
+Ogonek needs no account and collects no analytics for the developer.
+
+# Ads
+The RuStore version may show ads — only on the deletion summary and when you choose to watch a video for a "spark". Ads are served by the Yandex Mobile Ads SDK (Yandex LLC), which includes AppMetrica.
+
+To show and count ads, Yandex may receive the advertising ID, device model and OS version, language, IP address, network and ad impression data. Yandex processes this data as an independent operator under its policy: yandex.com/legal/confidential.
+
+Personalized ads are turned on only with your consent: the app asks separately, and you can change your choice in Settings → Ads. Without consent ads remain, but non-personalized. The app does not share location with ads. You can reset the advertising ID in Android settings.
+
+With Ogonek+ no ads are shown.
+
+# Purchases
+Ogonek+, the lifetime purchase and treats are paid through RuStore (VK LLC). Card and payment details go to RuStore and payment services, not to the app or the developer. The app only learns which purchase is paid, to turn ads off. The RuStore payment module may send RuStore technical information about payments.
+
+# Support links
+If you open a link to an external support service, that service's policy applies.
+
+# Children
+Ogonek collects no information about children.
+
+# Retention and your rights
+The developer stores none of your data, so there is nothing to delete on the developer's side. Data received by Yandex and RuStore is kept and deleted under their rules; please send requests about it to them. For any question about the app, contact the developer: {CONTACT}.
+
+# Changes
+If this policy changes, the new version will appear in the app and on the policy page with a new date.

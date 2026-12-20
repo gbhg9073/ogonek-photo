@@ -53,7 +53,7 @@
 52	Você desliza, e eu me aqueço.
 53	Você está indo muito bem.
 54	Escolha «Permitir Acesso Total». Todas as fotos são processadas no telefone e não são enviadas a lugar nenhum. Nada é apagado sem sua confirmação.
-55	Escolha «Permitir tudo». Todas as fotos são processadas no telefone e não são enviadas a lugar nenhum. Nada é apagado sem sua confirmação.
+55	Permita o acesso a todas as fotos e vídeos. Todas as fotos são processadas no telefone e não são enviadas a lugar nenhum. Nada é apagado sem sua confirmação.
 56	Escolha um idioma
 57	Mais alto, mais alto!
 58	Fim de semana! Sem pressa.
@@ -228,7 +228,7 @@
 227	Descansar também faz parte do trabalho.
 228	Descansando até {0}
 229	Vou contar um segredo: a neve derrete com boas ações.
-230	Há acesso só a parte das fotos. Toque aqui e escolha «Permitir tudo». Se a janela não aparecer: Configurações → Apps → Ogonek → Permissões → «Fotos e vídeos».
+230	Há acesso só a parte das fotos. Toque aqui e permita o acesso a todas as fotos e vídeos. Se a janela não aparecer: Configurações → Apps → Ogonek → Permissões → «Fotos e vídeos».
 231	Há acesso só a parte das fotos. Ajustes → Apps → Ogonek → Fotos → «Acesso Total».
 232	Abrir a lixeira
 233	Abrir a lixeira do telefone
@@ -524,3 +524,23 @@
 523	Guloseima “{0}” por {1}
 524	Um lugar inteiro descongelou! O Ogonek faz isso de graça. Se ele te ajuda, você pode apoiá-lo.
 525	melhor preço
+526	{0} é cobrado agora e depois uma vez por ano até você cancelar a assinatura.
+527	{0} é cobrado agora e depois uma vez por mês até você cancelar a assinatura.
+528	{0} — uma compra única: sem assinatura e sem cobranças repetidas.
+529	Versão {0}
+530	Grande
+531	Não permitir
+532	O Ogonek é grátis. Anúncios só aparecem depois de apagar — nunca enquanto você organiza as fotos.
+533	Abrir no site
+534	Cancele quando quiser no app RuStore: «Meu» → «Assinaturas». Sem anúncios até o fim do período pago.
+535	Muito grande
+536	Anúncios personalizados
+537	Política de privacidade
+538	Sobre anúncios
+539	Tamanho do texto
+540	Permitir
+541	Permitir que a Yandex escolha anúncios pelos seus interesses? Suas fotos nunca são compartilhadas. Dá para mudar nos Ajustes.
+542	Anúncios
+543	A Yandex escolhe anúncios por interesses. Se desligar, os anúncios continuam, mas não personalizados.
+544	o autor do Ogonek
+545	pela página do app na loja

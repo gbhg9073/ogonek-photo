@@ -12,7 +12,7 @@ rustoreAppId=
 payScheme=ogonekpay
 
 # Номера рекламных блоков из кабинета РСЯ (partner.yandex.ru → Мобильные приложения).
-# Пусто — демонстрационные блоки Яндекса (денег не приносят).
+# Пусто — рекламы нет совсем (SDK даже не запускается). Демо-блоки бывают только в biz.
 adBanner=
 adRewarded=
 
@@ -22,3 +22,15 @@ donate1Name=
 donate1Url=
 donate2Name=
 donate2Url=
+
+# Политика конфиденциальности (экран в программе и страница в интернете).
+# developerName — как в аккаунте RuStore, например «ИП Иванов Иван Иванович».
+# developerContact — e-mail поддержки (он же виден в настройках). policyDate — дата редакции.
+# privacyUrl — адрес опубликованной политики (тот же текст, что в программе); его же вписать в консоль RuStore.
+developerName=
+developerContact=
+policyDate=
+privacyUrl=
+
+# true — реклама без учёта интересов для всех (обязательно при возрастной метке 0+ или 6+).
+adAgeRestricted=false

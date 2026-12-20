@@ -7,7 +7,9 @@ import androidx.compose.ui.Modifier
 
 /** Обычный «Огонёк»: рекламы нет совсем. Настоящая реклама — в src/biz. */
 object Ads {
-    fun init(context: Context) {}
+    fun init(context: Context, personal: Boolean) {}
+
+    fun consent(personal: Boolean) {}
 
     @Composable
     fun Banner(modifier: Modifier = Modifier, onLoaded: () -> Unit = {}) {}

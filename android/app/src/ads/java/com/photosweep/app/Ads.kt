@@ -37,9 +37,15 @@ object Ads {
     private val BANNER = BuildConfig.AD_BANNER
     private val REWARDED = BuildConfig.AD_REWARDED
 
-    fun init(context: Context) {
+    /** personal — согласие на персональную рекламу. Без него Яндекс показывает обычную, без учёта интересов. */
+    fun init(context: Context, personal: Boolean) {
+        YandexAds.setLocationTracking(false)
+        YandexAds.setUserConsent(personal)
+        if (BuildConfig.AD_AGE_RESTRICTED) YandexAds.setAgeRestricted(true)
         YandexAds.initialize(context.applicationContext) {}
     }
+
+    fun consent(personal: Boolean) = YandexAds.setUserConsent(personal)
 
     /** Баннер по ширине экрана. Не загрузился (нет интернета) — места не занимает. */
     @Composable

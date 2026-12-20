@@ -53,7 +53,7 @@
 52	Ty przesuwasz, a mnie robi się ciepło.
 53	Świetnie ci idzie.
 54	Wybierz „Zezwól na pełny dostęp”. Wszystkie zdjęcia są przetwarzane w telefonie i nigdzie nie są wysyłane. Nic nie zostanie usunięte bez twojego potwierdzenia.
-55	Wybierz „Zezwalaj na wszystkie”. Wszystkie zdjęcia są przetwarzane w telefonie i nigdzie nie są wysyłane. Nic nie zostanie usunięte bez twojego potwierdzenia.
+55	Zezwól na dostęp do wszystkich zdjęć i filmów. Wszystkie zdjęcia są przetwarzane w telefonie i nigdzie nie są wysyłane. Nic nie zostanie usunięte bez twojego potwierdzenia.
 56	Wybierz język
 57	Wyżej, wyżej!
 58	Weekend! Bez pośpiechu.
@@ -228,7 +228,7 @@
 227	Odpoczynek to też część pracy.
 228	Odpoczywam do {0}
 229	Zdradzę ci sekret: śnieg topnieje od dobrych uczynków.
-230	Dostęp tylko do części zdjęć. Dotknij tutaj i wybierz „Zezwalaj na wszystkie”. Jeśli okno się nie pojawi: Ustawienia → Aplikacje → Ogonek → Uprawnienia → „Zdjęcia i filmy”.
+230	Dostęp tylko do części zdjęć. Dotknij tutaj i zezwól na dostęp do wszystkich zdjęć i filmów. Jeśli okno się nie pojawi: Ustawienia → Aplikacje → Ogonek → Uprawnienia → „Zdjęcia i filmy”.
 231	Dostęp tylko do części zdjęć. Ustawienia → Aplikacje → Ogonek → Zdjęcia → „Pełny dostęp”.
 232	Otwórz kosz
 233	Otwórz kosz telefonu
@@ -524,3 +524,23 @@
 523	Smakołyk „{0}” za {1}
 524	Całe miejsce odtajało! Ogonek robi to za darmo. Jeśli ci pomaga, możesz go wesprzeć.
 525	opłaca się
+526	{0} zostanie pobrane teraz, a potem raz w roku, dopóki nie anulujesz subskrypcji.
+527	{0} zostanie pobrane teraz, a potem raz w miesiącu, dopóki nie anulujesz subskrypcji.
+528	{0} — jednorazowy zakup: bez subskrypcji i kolejnych opłat.
+529	Wersja {0}
+530	Duży
+531	Nie zezwalaj
+532	Ogonek jest darmowy. Reklama pojawia się tylko po usunięciu — nigdy podczas przeglądania zdjęć.
+533	Otwórz na stronie
+534	Anuluj w każdej chwili w aplikacji RuStore: „Moje” → „Subskrypcje”. Bez reklam do końca opłaconego okresu.
+535	Bardzo duży
+536	Reklamy spersonalizowane
+537	Polityka prywatności
+538	O reklamach
+539	Rozmiar tekstu
+540	Zezwól
+541	Pozwolić Yandex dobierać reklamy według Twoich zainteresowań? Twoje zdjęcia nigdy nie trafiają do reklam. Można to zmienić w ustawieniach.
+542	Reklama
+543	Yandex dobiera reklamy według zainteresowań. Po wyłączeniu reklamy zostaną, ale niespersonalizowane.
+544	autor Ogonka
+545	przez stronę aplikacji w sklepie

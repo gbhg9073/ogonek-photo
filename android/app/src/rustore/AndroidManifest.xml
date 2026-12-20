@@ -3,6 +3,9 @@
      в «Огонёк» по ссылке payScheme://…, её ловит MainActivity (singleTop, чтобы не открывалась вторая копия). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <!-- Запуск после включения телефона просят библиотеки рекламы и статистики; Огоньку он не нужен
+         (ничего не работает в фоне), а лишние разрешения настораживают и людей, и модерацию. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
     <application>
         <activity
             android:name=".MainActivity"
@@ -21,5 +24,14 @@
         <meta-data
             android:name="sdk_pay_scheme_value"
             android:value="${payScheme}" />
+        <!-- Поиск похожих (MediaPipe) тянет Google datatransport — служебную статистику Google.
+             Убираем её единственный «адрес отправки»: события остаются на телефоне и не уходят никуда. -->
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            tools:node="merge">
+            <meta-data
+                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+                tools:node="remove" />
+        </service>
     </application>
 </manifest>

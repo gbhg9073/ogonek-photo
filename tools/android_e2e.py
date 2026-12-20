@@ -50,7 +50,7 @@ def tap(*names, wait=10):
 
 
 ALLOW = ("Allow", "Разрешить", "ALLOW", "РАЗРЕШИТЬ")
-ALLOW_ALL = ("Allow all", "Разрешить все", "Разрешить всё")
+ALLOW_ALL = ("Allow all", "Разрешить все", "Разрешить всё", "Разрешить ко всем")
 
 
 def count(where=None, trashed=False):
@@ -111,6 +111,12 @@ check("главный экран после доступа", find("summary") is 
 
 # Настройки: Огонёк-компаньон выключается, чтобы не попадать под нажатия теста
 tap("settings")
+# Переключатель компаньона может оказаться ниже края экрана (в rustore выше него ещё карточка поддержки)
+for _ in range(3):
+    if find("buddySwitch", wait=2):
+        break
+    adb("shell", "input", "swipe", "540", "1800", "540", "1000", "400")
+    time.sleep(1)
 tap("buddySwitch")
 adb("shell", "input", "keyevent", "BACK")
 time.sleep(1)

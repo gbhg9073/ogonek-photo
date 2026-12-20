@@ -105,6 +105,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.CompositionLocalProvider
 
 /** Настройки запуска для проверок: --ez reset true, --es screen similar, --ef warm 0.6 */
@@ -140,7 +142,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Support.init(this)
         // Рекламный SDK запускается, только если настроен хотя бы один блок.
-        if (BuildConfig.BIZ && (BuildConfig.AD_BANNER.isNotEmpty() || BuildConfig.AD_REWARDED.isNotEmpty())) Ads.init(this)
+        if (BuildConfig.BIZ && (BuildConfig.AD_BANNER.isNotEmpty() || BuildConfig.AD_REWARDED.isNotEmpty())) Ads.init(this, model.adsPersonal == true)
         Billing.init(this)
         if (savedInstanceState == null) Billing.handleIntent(intent, dark())
         // Настройки запуска для проверок работают только в отладочной сборке:
@@ -174,7 +176,10 @@ class MainActivity : ComponentActivity() {
             OgonekTheme(model.theme) {
                 // Арабский пишется справа налево: экраны зеркалятся, свайпы остаются как были.
                 val dir = if (I18n.language.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
-                CompositionLocalProvider(LocalLayoutDirection provides dir) { Root(model) }
+                // «Размер текста» в настройках: увеличивает шрифт поверх системного, но не больше чем вдвое.
+                val base = LocalDensity.current
+                val font = (base.fontScale * model.textScale).coerceAtMost(2f)
+                CompositionLocalProvider(LocalLayoutDirection provides dir, LocalDensity provides Density(base.density, font)) { Root(model) }
             }
         }
     }
@@ -252,6 +257,9 @@ fun Root(model: AppModel) {
             BuddyLayer(model, onSwipeScreen = swiping)
         }
         model.deleted?.let { DeletedDialog(model, it) { model.deleted = null } }
+        // Согласие на персональную рекламу спрашиваем один раз и только там, где реклама вообще есть.
+        if (Support.adsConfigured && model.adsPersonal == null && model.guided && model.access != Access.None &&
+            model.deleted == null && model.seasonFinale == null && model.stack.lastOrNull() != Route.Privacy) AdsConsentDialog(model)
         // Праздник нового сезона — когда человек уже в программе, а не на экране языка или доступа.
         val finale = model.seasonFinale
         if (finale != null && model.guided && model.access != Access.None && model.deleted == null) {
@@ -287,7 +295,7 @@ fun AccessScreen(model: AppModel) {
         Text(t("Привет! Я Огонёк"), fontFamily = Display, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, textAlign = TextAlign.Center)
         Text(t("Наведём порядок и станет теплее"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp, textAlign = TextAlign.Center)
         Text(
-            t("Выберите «Разрешить все». Все снимки обрабатываются на телефоне и никуда не отправляются. Без вашего подтверждения ничего не удаляется."),
+            t("Выберите доступ ко всем фото и видео. Все снимки обрабатываются на телефоне и никуда не отправляются. Без вашего подтверждения ничего не удаляется."),
             color = P.secondary, textAlign = TextAlign.Center,
         )
         if (!blocked) {
@@ -349,6 +357,7 @@ fun Navigation(model: AppModel) {
         Route.Settings -> SettingsScreen(model)
         Route.Support -> SupportScreen(model)
         Route.Guide -> GuideScreen { model.back() }
+        Route.Privacy -> PrivacyScreen(model)
         is Route.OneMonth -> {
             val month = model.months.firstOrNull { it.id == top.id }
             if (month != null) SwipeScreen(model, month)
@@ -480,7 +489,7 @@ fun HomeScreen(model: AppModel) {
                         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.Warning, null, tint = P.clay, modifier = Modifier.padding(end = 12.dp))
                             Text(
-                                t("Открыта только часть фото. Нажмите сюда и выберите «Разрешить все». Если окно не появится: Настройки → Приложения → Огонёк → Разрешения → «Фото и видео»."),
+                                t("Открыта только часть фото. Нажмите сюда и выберите доступ ко всем фото и видео. Если окно не появится: Настройки → Приложения → Огонёк → Разрешения → «Фото и видео»."),
                                 fontSize = 15.sp,
                             )
                         }

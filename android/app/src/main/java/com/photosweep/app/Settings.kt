@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,6 +91,25 @@ fun SettingsScreen(model: AppModel) {
                 }
             }
 
+            Group(t("Размер текста")) {
+                val sizes = listOf(1f to t("Как в телефоне"), 1.15f to t("Крупный"), 1.3f to t("Очень крупный"))
+                for ((i, pair) in sizes.withIndex()) {
+                    val (value, name) = pair
+                    if (i > 0) HorizontalDivider(Modifier.padding(start = 56.dp), color = P.line)
+                    Row(
+                        Modifier.fillMaxWidth().clickable { model.changeTextScale(value) }.testTag("text_$i")
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(
+                            model.textScale == value, { model.changeTextScale(value) },
+                            colors = RadioButtonDefaults.colors(selectedColor = P.clay),
+                        )
+                        Text(name, fontSize = (17 * value).sp, modifier = Modifier.padding(start = 4.dp))
+                    }
+                }
+            }
+
             Group(t("Огонёк")) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Ogonek(Modifier.size(44.dp).padding(end = 10.dp), mood = if (buddy.enabled) Mood.Happy else Mood.Sleepy)
@@ -131,6 +151,30 @@ fun SettingsScreen(model: AppModel) {
                     }
                 }
             }
+
+            if (Support.adsConfigured) Group(t("Реклама")) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(t("Персональная реклама"), fontSize = 17.sp)
+                        Text(t("Яндекс подбирает рекламу по интересам. Если выключить, реклама останется, но обычная."),
+                            fontSize = 13.sp, color = P.secondary)
+                    }
+                    Switch(model.adsPersonal == true, { model.changeAdsPersonal(it) }, Modifier.testTag("adsPersonal"), colors = switchColors())
+                }
+            }
+
+            Card(Modifier.clickable { model.open(Route.Privacy) }.testTag("openPrivacy")) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Shield, null, tint = P.clay, modifier = Modifier.padding(end = 14.dp).size(26.dp))
+                    Text(t("Политика конфиденциальности"), fontSize = 17.sp, modifier = Modifier.weight(1f))
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = P.secondary.copy(alpha = 0.6f))
+                }
+            }
+
+            Text(
+                t("Версия {0}", BuildConfig.VERSION_NAME) + (if (BuildConfig.DEV_CONTACT.isNotEmpty()) " · " + BuildConfig.DEV_CONTACT else ""),
+                fontSize = 13.sp, color = P.secondary,
+            )
 
             Text(
                 t("Фото не покидают телефон: всё проверяется прямо на нём. Без вашего подтверждения ничего не удаляется, а удалённое ещё 30 дней можно вернуть из корзины телефона."),

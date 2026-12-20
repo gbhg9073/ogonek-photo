@@ -53,7 +53,7 @@
 52	Sen kaydırıyorsun, ben ısınıyorum.
 53	Harika gidiyorsun.
 54	«Tam Erişime İzin Ver»i seç. Tüm fotoğraflar telefonda işlenir ve hiçbir yere gönderilmez. Onayın olmadan hiçbir şey silinmez.
-55	«Tümüne izin ver»i seç. Tüm fotoğraflar telefonda işlenir ve hiçbir yere gönderilmez. Onayın olmadan hiçbir şey silinmez.
+55	Tüm fotoğraf ve videolara erişim izni ver. Tüm fotoğraflar telefonda işlenir ve hiçbir yere gönderilmez. Onayın olmadan hiçbir şey silinmez.
 56	Dil seç
 57	Daha yükseğe, daha yükseğe!
 58	Hafta sonu! Acele yok.
@@ -228,7 +228,7 @@
 227	Dinlenmek de işin bir parçası.
 228	Dinlenme bitişi: {0}
 229	Sana bir sır vereyim: kar, iyiliklerle erir.
-230	Fotoğrafların yalnızca bir kısmına erişim var. Buraya dokun ve «Tümüne izin ver»i seç. Pencere çıkmazsa: Ayarlar → Uygulamalar → Ogonek → İzinler → «Fotoğraflar ve videolar».
+230	Fotoğrafların yalnızca bir kısmına erişim var. Buraya dokun ve tüm fotoğraf ve videolara erişim izni ver. Pencere çıkmazsa: Ayarlar → Uygulamalar → Ogonek → İzinler → «Fotoğraflar ve videolar».
 231	Fotoğrafların yalnızca bir kısmına erişim var. Ayarlar → Uygulamalar → Ogonek → Fotoğraflar → «Tam Erişim».
 232	Çöpü aç
 233	Telefonun çöp kutusunu aç
@@ -524,3 +524,23 @@
 523	«{0}» ikramı, {1}
 524	Koca bir yer çözüldü! Ogonek bunu ücretsiz yapıyor. Size yardım ediyorsa onu destekleyebilirsiniz.
 525	en avantajlı
+526	{0} şimdi, sonra aboneliği iptal edene kadar yılda bir kez tahsil edilir.
+527	{0} şimdi, sonra aboneliği iptal edene kadar ayda bir kez tahsil edilir.
+528	{0} — tek seferlik satın alma: abonelik ve tekrar eden ödeme yok.
+529	Sürüm {0}
+530	Büyük
+531	İzin verme
+532	Ogonek ücretsizdir. Reklam yalnızca silmeden sonra çıkar — fotoğrafları ayıklarken asla.
+533	Web sitesinde aç
+534	RuStore uygulamasında istediğiniz zaman iptal edin: «Benim» → «Abonelikler». Ödenen süre bitene kadar reklam yok.
+535	Çok büyük
+536	Kişiselleştirilmiş reklam
+537	Gizlilik politikası
+538	Reklam hakkında
+539	Yazı boyutu
+540	İzin ver
+541	Yandex reklamları ilgi alanlarınıza göre seçsin mi? Fotoğraflarınız reklamlarla asla paylaşılmaz. Ayarlardan değiştirebilirsiniz.
+542	Reklam
+543	Yandex reklamları ilgi alanına göre seçer. Kapatırsanız reklam kalır ama kişisel olmaz.
+544	Ogonek'in yapımcısı
+545	uygulamanın mağaza sayfası üzerinden

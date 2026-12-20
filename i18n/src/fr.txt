@@ -53,7 +53,7 @@
 52	Vous glissez, et je me réchauffe.
 53	Vous vous en sortez très bien.
 54	Choisissez « Autoriser l'accès complet ». Toutes les photos sont traitées sur le téléphone et ne sont envoyées nulle part. Rien n'est supprimé sans votre confirmation.
-55	Choisissez « Tout autoriser ». Toutes les photos sont traitées sur le téléphone et ne sont envoyées nulle part. Rien n'est supprimé sans votre confirmation.
+55	Autorisez l'accès à toutes les photos et vidéos. Toutes les photos sont traitées sur le téléphone et ne sont envoyées nulle part. Rien n'est supprimé sans votre confirmation.
 56	Choisissez une langue
 57	Plus haut, plus haut !
 58	Le week-end ! Rien ne presse.
@@ -228,7 +228,7 @@
 227	Se reposer fait aussi partie du travail.
 228	En pause jusqu'à {0}
 229	Je vous dis un secret : la neige fond grâce aux bonnes actions.
-230	L'accès ne couvre qu'une partie des photos. Touchez ici et choisissez « Tout autoriser ». Si la fenêtre n'apparaît pas : Paramètres → Applications → Ogonek → Autorisations → « Photos et vidéos ».
+230	L'accès ne couvre qu'une partie des photos. Touchez ici et autorisez l'accès à toutes les photos et vidéos. Si la fenêtre n'apparaît pas : Paramètres → Applications → Ogonek → Autorisations → « Photos et vidéos ».
 231	L'accès ne couvre qu'une partie des photos. Réglages → Apps → Ogonek → Photos → « Accès complet ».
 232	Ouvrir la corbeille
 233	Ouvrir la corbeille du téléphone
@@ -524,3 +524,23 @@
 523	Friandise « {0} » pour {1}
 524	Tout un lieu a dégelé ! Ogonek le fait gratuitement. S’il vous aide, vous pouvez le soutenir.
 525	le meilleur prix
+526	{0} est débité maintenant, puis une fois par an jusqu’à la résiliation de l’abonnement.
+527	{0} est débité maintenant, puis une fois par mois jusqu’à la résiliation de l’abonnement.
+528	{0} — un achat unique : sans abonnement ni prélèvement répété.
+529	Version {0}
+530	Grand
+531	Ne pas autoriser
+532	Ogonek est gratuit. La publicité n’apparaît qu’après une suppression — jamais pendant le tri des photos.
+533	Ouvrir sur le site
+534	Résiliable à tout moment dans l’app RuStore : « Moi » → « Abonnements ». Sans pub jusqu’à la fin de la période payée.
+535	Très grand
+536	Publicité personnalisée
+537	Politique de confidentialité
+538	À propos de la publicité
+539	Taille du texte
+540	Autoriser
+541	Autoriser Yandex à choisir des publicités selon vos centres d’intérêt ? Vos photos ne sont jamais partagées. Modifiable dans les réglages.
+542	Publicité
+543	Yandex choisit les pubs selon vos intérêts. Désactivé, la pub reste, mais non personnalisée.
+544	l’auteur d’Ogonek
+545	via la page de l’app dans le store
