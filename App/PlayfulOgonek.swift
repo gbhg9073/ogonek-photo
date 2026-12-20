@@ -153,6 +153,8 @@ private final class HeroEngine: ObservableObject {
     let squash = Channel(1), hop = Channel(0), shift = Channel(0), twirl = Channel(0), shrink = Channel(1), wobble = Channel(0)
     /// Счётчик подпрыгивает при каждом касании.
     let pop = Channel(1)
+    /// Сдвиг счётчика и фраз вбок, подальше от пальца: палец касается справа - надписи уходят влево.
+    let lean = Channel(0)
     private var pending: [(Double, () -> Void)] = []
 
     nonisolated static func clock() -> Double { Date().timeIntervalSinceReferenceDate }
@@ -273,7 +275,7 @@ private final class HeroEngine: ObservableObject {
     }
 
     private func quiet(_ tm: Double) -> Bool {
-        let channels = [squash, hop, shift, twirl, shrink, wobble]
+        let channels = [squash, hop, shift, twirl, shrink, wobble, lean]
         return sparks.isEmpty && pending.isEmpty && heat == 0 && tm >= overheatUntil && bubble == nil
             && tm - lastTap > 2.6 && tm > goldUntil && tm - rainbowAt > 2.3 && tm > cheerUntil
             && !channels.contains { $0.moving(tm) }
@@ -366,12 +368,12 @@ struct PlayfulOgonek: View {
                 .allowsHitTesting(false)
             }
             .contentShape(Circle())
-            .onTapGesture { if enabled { tap() } }
+            .onTapGesture(coordinateSpace: .local) { p in if enabled { tap(at: p.x) } }
             .onLongPressGesture(minimumDuration: 0.5) { if enabled { hug() } }
             .accessibilityElement()
             .accessibilityLabel(t("Огонёк. Нажмите, чтобы он засиял"))
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction { tap() }
+            .accessibilityAction { tap(at: nil) }
             .accessibilityIdentifier("heroOgonek")
             .overlay(alignment: .top) { header(tm) }
     }
@@ -405,7 +407,7 @@ struct PlayfulOgonek: View {
                 }
                 if let text = e.bubble {
                     VStack(spacing: 0) {
-                        MaxWidth(width: 320) {
+                        MaxWidth(width: 250) {
                             Text(text).font(.og(.body, .medium)).multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .modifier(Bubble())
@@ -415,27 +417,37 @@ struct PlayfulOgonek: View {
                             .fill(scheme == .dark ? Color(red: 0.24, green: 0.22, blue: 0.2) : Color.card)
                             .overlay(BubbleTail(open: true).stroke(Color.coral.opacity(0.55), lineWidth: 1.5))
                             .frame(width: 18, height: 9)
-                            .offset(y: -1.5)
+                            // Облачко отъезжает вбок, а хвостик тянется обратно к Огоньку.
+                            .offset(x: -0.75 * e.lean.value(tm), y: -1.5)
                     }
                     .accessibilityIdentifier("heroBubble")
                 }
             }
             .fixedSize()
-            .alignmentGuide(.top) { d in d[.bottom] + 22 }
+            // Высоко над макушкой (около 2 см от пальца) и вбок от него: большой палец на большом экране
+            // закрывает не только точку касания, но и всё, что прямо над ней.
+            .offset(x: e.lean.value(tm))
+            .alignmentGuide(.top) { d in d[.bottom] + 48 }
             .allowsHitTesting(false)
         }
     }
 
     // MARK: Касания
 
-    private func tap() {
+    /// x - где коснулся палец (в точках внутри Огонька), nil - касание из VoiceOver.
+    private func tap(at x: CGFloat?) {
         buddy.playing()
         let tm = HeroEngine.clock()
         e.wakeUp()
         if tm < e.overheatUntil { e.steam(3); return }
         if tm < e.busyUntil { return }
         e.combo = tm - e.lastTap < 0.8 ? e.combo + 1 : 1
-        if e.combo == 1 { e.palette = palettes.randomElement()! }
+        if e.combo == 1 {
+            e.palette = palettes.randomElement()!
+            // Сторону выбираем в начале серии и держим всю серию, чтобы надписи не прыгали туда-сюда.
+            // Касание правее середины - палец правой руки, надписи уходят влево; и наоборот.
+            if let x { e.lean.spring(x > 70 ? -56 : 56, damping: 0.75, stiffness: 160, now: tm) }
+        }
         e.lastTap = tm
         taps += 1
         let total = taps

@@ -288,7 +288,8 @@ struct WorldHero: View {
                     .scaleEffect(away ? 0.6 : 1)
                     .animation(.easeInOut(duration: 0.4), value: away)
             }
-            .frame(height: 330)
+            // 360, а не 330: над Огоньком должно поместиться облачко с фразой и счётчиком ниже «островка».
+            .frame(height: 360)
 
             VStack(spacing: 8) {
                 Text(journey.finished ? t("Весь мир Огонька согрет!")
