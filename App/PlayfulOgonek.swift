@@ -375,7 +375,13 @@ struct PlayfulOgonek: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { tap(at: nil) }
             .accessibilityIdentifier("heroOgonek")
-            .overlay(alignment: .top) { header(tm) }
+            // Надписи висят над Огоньком: нулевая точка у его макушки, низ надписей - над ней.
+            // (alignmentGuide здесь SwiftUI игнорировал, и надписи ложились прямо на голову.)
+            .overlay(alignment: .top) {
+                Color.clear.frame(width: 0, height: 0)
+                    .overlay(alignment: .bottom) { header(tm) }
+                    .offset(y: -30)
+            }
     }
 
     /// Счётчик и фразы стоят высоко над Огоньком, а не рядом с ним: палец их не закрывает.
@@ -407,7 +413,7 @@ struct PlayfulOgonek: View {
                 }
                 if let text = e.bubble {
                     VStack(spacing: 0) {
-                        MaxWidth(width: 250) {
+                        MaxWidth(width: 230) {
                             Text(text).font(.og(.body, .medium)).multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .modifier(Bubble())
@@ -418,7 +424,7 @@ struct PlayfulOgonek: View {
                             .overlay(BubbleTail(open: true).stroke(Color.coral.opacity(0.55), lineWidth: 1.5))
                             .frame(width: 18, height: 9)
                             // Облачко отъезжает вбок, а хвостик тянется обратно к Огоньку.
-                            .offset(x: -0.75 * e.lean.value(tm), y: -1.5)
+                            .offset(x: -0.35 * e.lean.value(tm), y: -1.5)
                     }
                     .accessibilityIdentifier("heroBubble")
                 }
@@ -427,7 +433,6 @@ struct PlayfulOgonek: View {
             // Высоко над макушкой (около 2 см от пальца) и вбок от него: большой палец на большом экране
             // закрывает не только точку касания, но и всё, что прямо над ней.
             .offset(x: e.lean.value(tm))
-            .alignmentGuide(.top) { d in d[.bottom] + 48 }
             .allowsHitTesting(false)
         }
     }
@@ -446,7 +451,7 @@ struct PlayfulOgonek: View {
             e.palette = palettes.randomElement()!
             // Сторону выбираем в начале серии и держим всю серию, чтобы надписи не прыгали туда-сюда.
             // Касание правее середины - палец правой руки, надписи уходят влево; и наоборот.
-            if let x { e.lean.spring(x > 70 ? -56 : 56, damping: 0.75, stiffness: 160, now: tm) }
+            if let x { e.lean.spring(x > 70 ? -70 : 70, damping: 0.75, stiffness: 160, now: tm) }
         }
         e.lastTap = tm
         taps += 1

@@ -267,8 +267,13 @@ final class DeleteFlowTests: XCTestCase {
         launch("home", reset: false)
         let hero = app.descendants(matching: .any)["heroOgonek"].firstMatch
         XCTAssertTrue(hero.waitForExistence(timeout: 30), "Нет Огонька")
-        for _ in 0..<12 { hero.tap() }
-        XCTAssertTrue(app.descendants(matching: .any)["heroCount"].firstMatch.waitForExistence(timeout: 5), "Нет счётчика")
+        // Касаемся правой половины, как большим пальцем правой руки.
+        for _ in 0..<12 { hero.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5)).tap() }
+        let count = app.descendants(matching: .any)["heroCount"].firstMatch
+        XCTAssertTrue(count.waitForExistence(timeout: 5), "Нет счётчика")
+        // Счётчик должен быть выше Огонька и левее пальца, а не под ним.
+        XCTAssertLessThan(count.frame.maxY, hero.frame.minY - 10, "Счётчик лежит на Огоньке: \(count.frame) / \(hero.frame)")
+        XCTAssertLessThan(count.frame.midX, hero.frame.midX - 30, "Счётчик не ушёл от пальца вбок: \(count.frame) / \(hero.frame)")
         shot("огонёк-игра")
         app.buttons["whatIsIt"].tap()
         XCTAssertTrue(app.buttons["Понятно"].waitForExistence(timeout: 10), "Нет объяснения мира")
