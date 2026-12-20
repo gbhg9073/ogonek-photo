@@ -463,3 +463,64 @@
 462	geri dönmek için iki kez dokun
 463	yerler: {0}/{1}
 464	other={0} gün
+465	{0}. Bu bir deneme: para çekilmeyecek. Mağaza sürümünde burada RuStore veya Google Play ödeme penceresi açılır.
+466	Ogonek+ {0} · {1}
+467	Parasız
+468	Reklamsız, ikramlar, kıvılcım için video
+469	Satın alımları geri yükle
+470	Tüm özellikler herkese açık, sınır yok. Ogonek size yardım ettiyse onu dilediğiniz gibi destekleyebilirsiniz.
+471	Yeni özelliklerin yapılmasına yardım edersiniz
+472	Ogonek'e ikram ettiniz: {0}
+473	Diğer yollar
+474	Video yükleniyor…
+475	Burada {0} sayfasına bir bağlantı olacak. Google Play ve App Store sürümlerinde harici ödeme bağlantısı olmayacak: kuralları yalnızca mağaza içi satın almaya izin veriyor.
+476	Aylıktan %50'den fazla ucuz
+477	Kamp ateşi
+478	Ogonek'i kim yapıyor
+479	Satın al (deneme)
+480	En iyi yardım: Ogonek'in başka birini de kurtarması
+481	İstediğiniz zaman iptal edin
+482	Yıllık
+483	Aylık
+484	Ömür boyu
+485	Ogonek için kıyafetler — yakında
+486	Şimdi değil
+487	Hiç reklam yok
+488	Ham! Ogonek daha parlak yanıyor. İkram için teşekkürler!
+489	Ogonek'i tek bir kişi yapıyor — yatırımcı yok, veri toplama yok. Para yeni özelliklere, çevirilere ve Ogonek'in herkes için ücretsiz kalmasına gidiyor.
+490	Ogonek ücretsiz — ve öyle kalacak
+491	Ogonek bir kıvılcım alacak ✦
+492	Ogonek bir kıvılcım alacak ✦ · sizden şimdiye kadar {0}
+493	Ogonek galeriyi düzenlemeye ve yer açmaya yardım eder — ücretsiz, fotoğraflar telefondan çıkmaz.
+494	Ogonek+ · {0}
+495	Ogonek+ — reklamsız
+496	Tek satın alma, abonelik yok
+497	Ödeme gerçekleşmedi. Para çekilmedi — lütfen daha sonra tekrar deneyin.
+498	İptal
+499	Ogonek+ {0} al · {1}
+500	Kucak dolusu
+501	Destekle
+502	Ogonek'i destekle
+503	Bir kez ya da düzenli destekle
+504	Abonelikle ya da bir kez destek
+505	Aboneliği mağazadan istediğiniz zaman iptal edebilirsiniz. «Ömür boyu» yenilemesiz tek bir satın almadır.
+506	Rica ederim!
+507	Odun
+508	Video izle
+509	RuStore'daki satın alımlar kontrol ediliyor…
+510	Sadece bir teşekkür: hiçbir şeyin kilidini açmaz ama Ogonek çok sevinir.
+511	Kartla tek seferlik transfer
+512	Arkadaşlara anlat
+513	Reklamlar Ogonek'in ücretsiz kalmasına yardım eder · kaldır
+514	Reklam yok. Ogonek'i ısıttığınız için teşekkürler!
+515	Kıvılcım için video, arkadaşlara anlat
+516	Video yüklenmedi. İnternet bağlantınızı kontrol edin.
+517	Deneme satın alımlarını sıfırla
+518	Teşekkürler! Ogonek bir kıvılcım yakaladı ✦
+519	Teşekkürler! Reklamlar kapalı, Ogonek sizin için parlıyor.
+520	Deneme sürümü: satın alımlar para çekmez, reklamlar Yandex deneme reklamlarıdır.
+521	Deneme satın alımı
+522	Ogonek'e ikram et
+523	«{0}» ikramı, {1}
+524	Koca bir yer çözüldü! Ogonek bunu ücretsiz yapıyor. Size yardım ediyorsa onu destekleyebilirsiniz.
+525	en avantajlı

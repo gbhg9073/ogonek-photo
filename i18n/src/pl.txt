@@ -463,3 +463,64 @@
 462	dwa stuknięcia — z powrotem
 463	miejsca: {0} z {1}
 464	one={0} dzień|few={0} dni|many={0} dni|other={0} dnia
+465	{0}. To test: żadne pieniądze nie zostaną pobrane. W wersji ze sklepu w tym miejscu otworzy się okno płatności RuStore lub Google Play.
+466	Ogonek+ {0} · {1}
+467	Bez pieniędzy
+468	Bez reklam, smakołyki, film za iskierkę
+469	Przywróć zakupy
+470	Wszystkie funkcje są otwarte dla wszystkich, bez ograniczeń. Jeśli Ogonek ci pomógł, możesz go wesprzeć — jak ci wygodnie.
+471	Pomagasz tworzyć nowe funkcje
+472	Poczęstowano Ogonka: {0}
+473	Inne sposoby
+474	Ładuję film…
+475	Tu będzie link do strony {0}. W wersjach z Google Play i App Store nie będzie zewnętrznych linków do płatności: ich zasady pozwalają tylko na zakupy w sklepie.
+476	Ponad 50% taniej niż miesięcznie
+477	Ognisko
+478	Kto tworzy Ogonka
+479	Kup (test)
+480	Najlepsza pomoc — gdy Ogonek uratuje kogoś jeszcze
+481	Możesz anulować w każdej chwili
+482	Rocznie
+483	Miesięcznie
+484	Na zawsze
+485	Stroje dla Ogonka — wkrótce
+486	Nie teraz
+487	Żadnych reklam
+488	Mniam! Ogonek świeci jaśniej. Dzięki za smakołyk!
+489	Ogonka tworzy jedna osoba — bez inwestorów i bez zbierania danych. Pieniądze idą na nowe funkcje, tłumaczenia i na to, by Ogonek pozostał darmowy dla wszystkich.
+490	Ogonek jest darmowy — i taki zostanie
+491	Ogonek dostanie iskierkę ✦
+492	Ogonek dostanie iskierkę ✦ · od ciebie już {0}
+493	Ogonek pomaga uporządkować galerię i zwolnić miejsce — za darmo, a zdjęcia nie opuszczają telefonu.
+494	Ogonek+ · {0}
+495	Ogonek+ — bez reklam
+496	Jeden zakup, bez subskrypcji
+497	Płatność się nie udała. Nic nie pobrano — spróbuj ponownie później.
+498	Anuluj
+499	Weź Ogonek+ {0} · {1}
+500	Naręcze
+501	Wesprzyj
+502	Wesprzyj Ogonka
+503	Wesprzyj jednorazowo lub regularnie
+504	Wsparcie w subskrypcji lub jednorazowo
+505	Subskrypcję możesz anulować w sklepie w każdej chwili. „Na zawsze” to jeden zakup bez odnowień.
+506	Proszę bardzo!
+507	Polano
+508	Obejrzyj film
+509	Sprawdzam zakupy w RuStore…
+510	Po prostu dziękuję: niczego nie odblokowuje, ale Ogonek bardzo się cieszy.
+511	Jednorazowy przelew kartą
+512	Powiedz znajomym
+513	Reklamy pomagają, by Ogonek był darmowy · usuń
+514	Bez reklam. Dziękujemy, że ogrzewasz Ogonka!
+515	Film za iskierkę, powiedz znajomym
+516	Film się nie załadował. Sprawdź internet.
+517	Zresetuj testowe zakupy
+518	Dziękujemy! Ogonek złapał iskierkę ✦
+519	Dziękujemy! Reklamy wyłączone, a Ogonek świeci dla ciebie.
+520	Wersja testowa: zakupy nie pobierają pieniędzy, reklamy są testowe od Yandeksa.
+521	Testowy zakup
+522	Poczęstuj Ogonka
+523	Smakołyk „{0}” za {1}
+524	Całe miejsce odtajało! Ogonek robi to za darmo. Jeśli ci pomaga, możesz go wesprzeć.
+525	opłaca się

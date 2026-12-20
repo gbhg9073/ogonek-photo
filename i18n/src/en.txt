@@ -463,3 +463,64 @@
 462	double-tap to go back
 463	places: {0} of {1}
 464	one={0} day|other={0} days
+465	{0}. This is a test: no money will be charged. In the store version, the RuStore or Google Play payment window opens here.
+466	Ogonek+ {0} · {1}
+467	Without money
+468	No ads, treats, a video for a spark
+469	Restore purchases
+470	Every feature is open to everyone, no limits. If Ogonek helped you, you can support it — whichever way suits you.
+471	You help build new features
+472	You treated Ogonek: {0}
+473	Other ways
+474	Loading the video…
+475	A link to the {0} page will be here. The Google Play and App Store versions have no external payment links: their rules allow only in-store purchases.
+476	Over 50% cheaper than monthly
+477	Bonfire
+478	Who makes Ogonek
+479	Buy (test)
+480	The best help — if Ogonek rescues someone else too
+481	Cancel anytime
+482	Yearly
+483	Monthly
+484	Forever
+485	Outfits for Ogonek — soon
+486	Not now
+487	No ads at all
+488	Yum! Ogonek is glowing brighter. Thanks for the treat!
+489	Ogonek is made by one person — no investors and no data collection. The money goes to new features, translations and keeping Ogonek free for everyone.
+490	Ogonek is free — and will stay that way
+491	Ogonek gets a spark ✦
+492	Ogonek gets a spark ✦ · {0} from you so far
+493	Ogonek helps you sort your gallery and free up space — for free, and your photos never leave the phone.
+494	Ogonek+ · {0}
+495	Ogonek+ — no ads
+496	One purchase, no subscription
+497	Payment failed. No money was charged — please try again later.
+498	Cancel
+499	Get Ogonek+ {0} · {1}
+500	Armful
+501	Support
+502	Support Ogonek
+503	Support once or regularly
+504	Support by subscription or once
+505	You can cancel the subscription in the store at any time. “Forever” is a single purchase with no renewals.
+506	You're welcome!
+507	Log
+508	Watch a video
+509	Checking purchases in RuStore…
+510	Just a thank-you: it unlocks nothing, but Ogonek is very happy.
+511	One-time card transfer
+512	Tell friends
+513	Ads help keep Ogonek free · remove
+514	No ads. Thank you for keeping Ogonek warm!
+515	A video for a spark, tell friends
+516	The video didn't load. Check your internet connection.
+517	Reset test purchases
+518	Thank you! Ogonek caught a spark ✦
+519	Thank you! Ads are off, and Ogonek shines for you.
+520	Test version: purchases don't charge money, ads are Yandex test ads.
+521	Test purchase
+522	Treat Ogonek
+523	Treat “{0}” for {1}
+524	A whole place has thawed! Ogonek does this for free. If it helps you, you can support it.
+525	best value

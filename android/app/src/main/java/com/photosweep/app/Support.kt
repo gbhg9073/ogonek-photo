@@ -163,9 +163,13 @@ fun SupportScreen(model: AppModel) {
             }
         }
     }
-    val links = listOfNotNull(
-        BuildConfig.BOOSTY_URL.takeIf { it.isNotEmpty() || Support.TEST }?.let { Triple("Boosty", t("Поддержка по подписке или разово"), it) },
-        BuildConfig.CLOUDTIPS_URL.takeIf { it.isNotEmpty() || Support.TEST }?.let { Triple("CloudTips", t("Разовый перевод с карты"), it) },
+    // Внешние донаты: до двух ссылок из store.properties (название сервиса и адрес); в тестовом варианте — образцы.
+    val links = if (Support.TEST) listOf(
+        Triple("Boosty", t("Поддержка по подписке или разово"), ""),
+        Triple("CloudTips", t("Разовый перевод с карты"), ""),
+    ) else listOfNotNull(
+        BuildConfig.DONATE1_URL.takeIf { it.isNotEmpty() }?.let { Triple(BuildConfig.DONATE1_NAME, t("Поддержать разово или регулярно"), it) },
+        BuildConfig.DONATE2_URL.takeIf { it.isNotEmpty() }?.let { Triple(BuildConfig.DONATE2_NAME, t("Поддержать разово или регулярно"), it) },
     )
 
     Page(model, t("Поддержать Огонька"), trashBar = false) {
@@ -284,7 +288,7 @@ fun SupportScreen(model: AppModel) {
             if (links.isNotEmpty()) SupportGroup(t("Другие способы")) {
                 links.forEachIndexed { i, (name, note, url) ->
                     if (i > 0) HorizontalDivider(Modifier.padding(start = 16.dp), color = P.line)
-                    SupportRow(null, name, note, name.lowercase()) {
+                    SupportRow(null, name, note, "donate$i") {
                         if (Support.TEST) link = name
                         else runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
                     }
@@ -304,7 +308,7 @@ fun SupportScreen(model: AppModel) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Overline(t("Кто делает Огонька"), Modifier.padding(start = 6.dp))
                 Text(
-                    t("Маленькая семейная команда, без инвесторов и без сбора данных. Деньги идут на новые функции, переводы и на то, чтобы Огонёк оставался бесплатным для всех."),
+                    t("Огонька делает один человек — без инвесторов и без сбора данных. Деньги идут на новые функции, переводы и на то, чтобы Огонёк оставался бесплатным для всех."),
                     fontSize = 14.sp, color = P.secondary, modifier = Modifier.padding(horizontal = 6.dp),
                 )
             }
@@ -409,7 +413,8 @@ fun SupportEntry(model: AppModel) {
             Column(Modifier.weight(1f)) {
                 Text(t("Поддержать Огонька"), fontSize = 17.sp, fontWeight = FontWeight.Medium)
                 Text(
-                    Support.plan?.let { t("Огонёк+ · {0}", it.title.lowercase(I18n.locale)) } ?: t("Без рекламы, угощения, ролик за искорку"),
+                    Support.plan?.let { t("Огонёк+ · {0}", it.title.lowercase(I18n.locale)) }
+                        ?: if (Billing.ready) t("Без рекламы, угощения, ролик за искорку") else t("Ролик за искорку, рассказать друзьям"),
                     fontSize = 13.sp, color = P.secondary,
                 )
             }
@@ -441,8 +446,10 @@ fun DeletedExtras(model: AppModel, placeThawed: Boolean, onClose: () -> Unit) {
     }
     if (Support.ads) {
         Column(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Ads.Banner(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)))
-            TextButton(onClick = { onClose(); model.open(Route.Support) }, modifier = Modifier.testTag("removeAds")) {
+            // Подпись «убрать» — только когда баннер действительно показан (без интернета его нет).
+            var shown by remember { mutableStateOf(false) }
+            Ads.Banner(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))) { shown = true }
+            if (shown) TextButton(onClick = { onClose(); model.open(Route.Support) }, modifier = Modifier.testTag("removeAds")) {
                 Text(t("Реклама помогает Огоньку оставаться бесплатным · убрать"), color = P.secondary, fontSize = 12.sp, textAlign = TextAlign.Center)
             }
         }

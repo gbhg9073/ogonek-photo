@@ -463,3 +463,64 @@
 462	ketuk dua kali untuk kembali
 463	tempat: {0} dari {1}
 464	other={0} hari
+465	{0}. Ini uji coba: tidak ada uang yang ditarik. Di versi toko, jendela pembayaran RuStore atau Google Play akan terbuka di sini.
+466	Ogonek+ {0} · {1}
+467	Tanpa uang
+468	Tanpa iklan, camilan, video untuk percikan
+469	Pulihkan pembelian
+470	Semua fitur terbuka untuk semua orang, tanpa batas. Jika Ogonek membantumu, kamu bisa mendukungnya dengan cara yang kamu suka.
+471	Kamu membantu membuat fitur baru
+472	Kamu mentraktir Ogonek: {0}
+473	Cara lain
+474	Memuat video…
+475	Di sini akan ada tautan ke halaman {0}. Versi Google Play dan App Store tidak punya tautan pembayaran eksternal: aturannya hanya mengizinkan pembelian di toko.
+476	Lebih dari 50% lebih murah dari bulanan
+477	Api unggun
+478	Siapa yang membuat Ogonek
+479	Beli (uji)
+480	Bantuan terbaik — jika Ogonek menolong orang lain juga
+481	Batalkan kapan saja
+482	Tahunan
+483	Bulanan
+484	Selamanya
+485	Baju untuk Ogonek — segera
+486	Nanti saja
+487	Tanpa iklan sama sekali
+488	Nyam! Ogonek menyala lebih terang. Terima kasih atas camilannya!
+489	Ogonek dibuat oleh satu orang — tanpa investor dan tanpa pengumpulan data. Uangnya untuk fitur baru, terjemahan, dan agar Ogonek tetap gratis untuk semua.
+490	Ogonek gratis — dan akan tetap begitu
+491	Ogonek akan mendapat percikan ✦
+492	Ogonek akan mendapat percikan ✦ · darimu sudah {0}
+493	Ogonek membantu merapikan galeri dan mengosongkan ruang — gratis, dan foto tidak keluar dari ponsel.
+494	Ogonek+ · {0}
+495	Ogonek+ — tanpa iklan
+496	Sekali beli, tanpa langganan
+497	Pembayaran gagal. Tidak ada uang yang ditarik — coba lagi nanti.
+498	Batal
+499	Ambil Ogonek+ {0} · {1}
+500	Seikat kayu
+501	Dukung
+502	Dukung Ogonek
+503	Dukung sekali atau rutin
+504	Dukungan berlangganan atau sekali
+505	Kamu bisa membatalkan langganan di toko kapan saja. «Selamanya» adalah sekali beli tanpa perpanjangan.
+506	Sama-sama!
+507	Kayu bakar
+508	Tonton video
+509	Memeriksa pembelian di RuStore…
+510	Hanya ucapan terima kasih: tidak membuka apa pun, tapi Ogonek sangat senang.
+511	Transfer sekali dengan kartu
+512	Ceritakan ke teman
+513	Iklan membantu Ogonek tetap gratis · hapus
+514	Tanpa iklan. Terima kasih sudah menghangatkan Ogonek!
+515	Video untuk percikan, ceritakan ke teman
+516	Video tidak termuat. Periksa koneksi internet.
+517	Atur ulang pembelian uji
+518	Terima kasih! Ogonek menangkap percikan ✦
+519	Terima kasih! Iklan dimatikan, dan Ogonek bersinar untukmu.
+520	Versi uji: pembelian tidak menarik uang, iklan adalah iklan uji dari Yandex.
+521	Pembelian uji
+522	Traktir Ogonek
+523	Camilan «{0}» seharga {1}
+524	Satu tempat utuh mencair! Ogonek melakukannya gratis. Jika ia membantumu, kamu bisa mendukungnya.
+525	paling hemat

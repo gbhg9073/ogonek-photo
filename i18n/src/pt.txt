@@ -463,3 +463,64 @@
 462	toque duas vezes para voltar
 463	lugares: {0} de {1}
 464	one={0} dia|other={0} dias
+465	{0}. Isto é um teste: nenhum dinheiro será cobrado. Na versão da loja, aqui abre a janela de pagamento da RuStore ou do Google Play.
+466	Ogonek+ {0} · {1}
+467	Sem dinheiro
+468	Sem anúncios, guloseimas, um vídeo por uma faísca
+469	Restaurar compras
+470	Todas as funções estão abertas a todos, sem limites. Se o Ogonek te ajudou, você pode apoiá-lo como preferir.
+471	Você ajuda a criar novas funções
+472	Você deu guloseimas ao Ogonek: {0}
+473	Outras formas
+474	Carregando o vídeo…
+475	Aqui haverá um link para a página do {0}. As versões do Google Play e da App Store não terão links de pagamento externos: as regras delas só permitem compras na loja.
+476	Mais de 50% mais barato que o mensal
+477	Fogueira
+478	Quem faz o Ogonek
+479	Comprar (teste)
+480	A melhor ajuda: o Ogonek salvar mais alguém
+481	Cancele quando quiser
+482	Anual
+483	Mensal
+484	Para sempre
+485	Roupinhas para o Ogonek — em breve
+486	Agora não
+487	Nenhum anúncio
+488	Nham! O Ogonek brilha mais forte. Obrigado pela guloseima!
+489	O Ogonek é feito por uma só pessoa — sem investidores e sem coleta de dados. O dinheiro vai para novas funções, traduções e para manter o Ogonek grátis para todos.
+490	O Ogonek é grátis — e vai continuar assim
+491	O Ogonek ganha uma faísca ✦
+492	O Ogonek ganha uma faísca ✦ · já são {0} suas
+493	O Ogonek ajuda a organizar a galeria e liberar espaço — de graça, e as fotos não saem do celular.
+494	Ogonek+ · {0}
+495	Ogonek+ — sem anúncios
+496	Uma compra, sem assinatura
+497	O pagamento não foi concluído. Nada foi cobrado — tente novamente mais tarde.
+498	Cancelar
+499	Obter Ogonek+ {0} · {1}
+500	Braçada
+501	Apoiar
+502	Apoiar o Ogonek
+503	Apoiar uma vez ou regularmente
+504	Apoio por assinatura ou uma vez
+505	Você pode cancelar a assinatura na loja a qualquer momento. “Para sempre” é uma compra única, sem renovações.
+506	De nada!
+507	Lenha
+508	Assistir a um vídeo
+509	Verificando compras na RuStore…
+510	Só um obrigado: não desbloqueia nada, mas o Ogonek fica muito feliz.
+511	Transferência única pelo cartão
+512	Contar aos amigos
+513	Os anúncios ajudam o Ogonek a continuar grátis · remover
+514	Sem anúncios. Obrigado por aquecer o Ogonek!
+515	Um vídeo por uma faísca, contar aos amigos
+516	O vídeo não carregou. Verifique sua internet.
+517	Redefinir compras de teste
+518	Obrigado! O Ogonek pegou uma faísca ✦
+519	Obrigado! Os anúncios foram desligados e o Ogonek brilha para você.
+520	Versão de teste: as compras não cobram dinheiro e os anúncios são de teste do Yandex.
+521	Compra de teste
+522	Dar uma guloseima ao Ogonek
+523	Guloseima “{0}” por {1}
+524	Um lugar inteiro descongelou! O Ogonek faz isso de graça. Se ele te ajuda, você pode apoiá-lo.
+525	melhor preço

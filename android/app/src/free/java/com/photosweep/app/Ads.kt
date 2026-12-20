@@ -10,7 +10,7 @@ object Ads {
     fun init(context: Context) {}
 
     @Composable
-    fun Banner(modifier: Modifier = Modifier) {}
+    fun Banner(modifier: Modifier = Modifier, onLoaded: () -> Unit = {}) {}
 
     fun rewarded(activity: Activity, onReward: () -> Unit, onFail: () -> Unit) = onFail()
 }

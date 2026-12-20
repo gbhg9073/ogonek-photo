@@ -30,8 +30,8 @@ android {
         applicationId = "com.photosweep.app"
         minSdk = 30
         targetSdk = 35
-        versionCode = 8
-        versionName = "1.6.1"
+        versionCode = 9
+        versionName = "1.7.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Только arm64: так устроены все современные телефоны, в т. ч. Xiaomi 14T. Эмулятор x86_64 выполняет его через трансляцию.
         ndk { abiFilters += listOf("arm64-v8a") }
@@ -83,8 +83,10 @@ android {
         buildConfigField("String", "RUSTORE_APP_ID", quoted(if (rustore) storeValue("rustoreAppId") else ""))
         buildConfigField("String", "AD_BANNER", quoted(if (rustore) storeValue("adBanner", "demo-banner-yandex") else "demo-banner-yandex"))
         buildConfigField("String", "AD_REWARDED", quoted(if (rustore) storeValue("adRewarded", "demo-rewarded-yandex") else "demo-rewarded-yandex"))
-        buildConfigField("String", "BOOSTY_URL", quoted(if (rustore) storeValue("boostyUrl") else ""))
-        buildConfigField("String", "CLOUDTIPS_URL", quoted(if (rustore) storeValue("cloudtipsUrl") else ""))
+        for (n in 1..2) {
+            buildConfigField("String", "DONATE${n}_NAME", quoted(if (rustore) storeValue("donate${n}Name") else ""))
+            buildConfigField("String", "DONATE${n}_URL", quoted(if (rustore) storeValue("donate${n}Url") else ""))
+        }
     }
     // Общий код вариантов: понарошечная оплата (free, biz) и реклама Яндекса (biz, rustore).
     sourceSets {

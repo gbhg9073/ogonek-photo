@@ -43,7 +43,7 @@ object Ads {
 
     /** Баннер по ширине экрана. Не загрузился (нет интернета) — места не занимает. */
     @Composable
-    fun Banner(modifier: Modifier = Modifier) {
+    fun Banner(modifier: Modifier = Modifier, onLoaded: () -> Unit = {}) {
         var failed by remember { mutableStateOf(false) }
         if (failed) return
         BoxWithConstraints(modifier.fillMaxWidth()) {
@@ -54,7 +54,7 @@ object Ads {
                     BannerAdView(ctx).apply {
                         setAdSize(BannerAdSize.inline(ctx, width, 120))
                         setBannerAdEventListener(object : BannerAdEventListener {
-                            override fun onAdLoaded() {}
+                            override fun onAdLoaded() { onLoaded() }
                             override fun onAdFailedToLoad(error: AdRequestError) { failed = true }
                             override fun onAdClicked() {}
                             override fun onImpression(impressionData: ImpressionData?) {}

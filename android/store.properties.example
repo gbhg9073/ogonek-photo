@@ -16,6 +16,9 @@ payScheme=ogonekpay
 adBanner=
 adRewarded=
 
-# Внешние донаты (только в сборке для RuStore). Пусто — строка не показывается.
-boostyUrl=
-cloudtipsUrl=
+# Внешние донаты (только в сборке для RuStore): до двух ссылок, название сервиса и адрес.
+# Пустой адрес — строка не показывается. Пример: donate1Name=Ko-fi, donate1Url=https://ko-fi.com/…
+donate1Name=
+donate1Url=
+donate2Name=
+donate2Url=

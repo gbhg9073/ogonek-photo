@@ -162,6 +162,8 @@ class MainActivity : ComponentActivity() {
             val demo = intent.getIntExtra("seasonDemo", -1)
             if (demo >= 0) model.demoSeason(demo, intent.getIntExtra("stars", 0))
             if (Launch.buddy) { model.buddy.testHold = 60_000; model.buddy.changeEnabled(true) }
+            // --ez quiet true: выключить компаньона (снимки для витрины без его фраз)
+            if (intent.getBooleanExtra("quiet", false)) model.buddy.changeEnabled(false)
         }
         model.keepAwake = { on ->
             if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
