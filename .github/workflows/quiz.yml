@@ -1,0 +1,52 @@
+name: Проверка квиза на iPhone
+on:
+  push:
+    branches: [quiz-iphone-test]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: viewer-old, tests: "testViewerOld testQuickLook", phone: "Pro Max"}
+          - {name: viewer-new, tests: "testViewerNew testViewerInlineNew", phone: "Pro Max"}
+          - {name: safari, tests: "testSafariOld testSafariNew", phone: "small"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/get_xcodegen.sh
+      - run: xcodegen generate
+      - name: Сборка
+        run: |
+          set -eo pipefail
+          xcrun simctl list devices available
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']; a=[x for k in sorted(d) if 'iOS' in k for x in d[k] if 'iPhone' in x['name']]
+          b=[x for x in a if 'Pro Max' in x['name']] if '${{ matrix.phone }}'=='Pro Max' else [x for x in a if 'Max' not in x['name'] and 'Air' not in x['name'] and 'Plus' not in x['name']]
+          print(b[-1]['name'],file=sys.stderr); print(b[-1]['udid'])")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcodebuild build-for-testing -project QuizHost.xcodeproj -scheme QuizHost -destination "id=$UDID" -derivedDataPath build > build.log 2>&1 || { grep -E "error:" build.log; tail -20 build.log; exit 1; }
+          xcrun simctl bootstatus "$UDID" -b | tail -1
+      - name: Проверка
+        run: |
+          python3 server.py & 
+          sleep 2; ok=0
+          for t in ${{ matrix.tests }}; do
+            xcodebuild test-without-building -project QuizHost.xcodeproj -scheme QuizHost -destination "id=$UDID" -derivedDataPath build \
+              -parallel-testing-enabled NO -only-testing:QuizUITests/QuizTests/$t -resultBundlePath $t.xcresult > $t.log 2>&1 || ok=1
+            grep -E "ПРОВЕРКА|Test Case.*(passed|failed)" $t.log || tail -30 $t.log
+            xcrun xcresulttool export attachments --path $t.xcresult --output-path shots/$t || true
+          done
+          exit $ok
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            shots
+            *.log
