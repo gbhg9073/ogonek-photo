@@ -105,6 +105,12 @@ final class QuizTests: XCTestCase {
     func testViewerOld() { viewer("web", "old") }
     func testViewerNew() { viewer("web", "new") }
     func testViewerInlineNew() { viewer("inline", "new") }
+    func media() {
+        app.webViews.buttons["Старт"].firstMatch.waitForExistence(timeout: 60) ? app.webViews.buttons["Старт"].firstMatch.tap() : say(false, "нет кнопки Старт")
+        Thread.sleep(forTimeInterval: 12); info("СПОСОБЫ \(probe())"); shot("способы")
+    }
+    func testMediaViewer() { tag = "способы-просмотрщик"; app = XCUIApplication(); app.launchArguments = ["-mode", "web", "-file", "media"]; app.launch(); media() }
+    func testMediaSafari() { tag = "способы-Safari"; app = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"); app.launch(); XCUIDevice.shared.system.open(URL(string: "http://localhost:8123/media.html")!); media() }
     func testQuickLook() {
         tag = "просмотр-Файлы"
         app = XCUIApplication(); app.launchArguments = ["-mode", "ql", "-file", "new"]; app.launch()

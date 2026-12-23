@@ -33,6 +33,14 @@ jobs:
         run: |
           nohup python3 server.py > server.log 2>&1 &
           sleep 2; curl -sf -o /dev/null http://localhost:8123/new.html
+      - name: testMediaViewer
+        if: success() || failure()
+        timeout-minutes: 10
+        run: bash run_test.sh testMediaViewer
+      - name: testMediaSafari
+        if: success() || failure()
+        timeout-minutes: 10
+        run: bash run_test.sh testMediaSafari
       - name: testQuickLook
         if: success() || failure()
         timeout-minutes: 20
