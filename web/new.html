@@ -145,6 +145,8 @@ const $main = document.getElementById("main"), $score = document.getElementById(
 let player = null;  // текущий аудио/видео элемент
 
 const ROUNDS = QUIZ.map(r => ({...r, timer: r.isBreak ? 0 : (r.timer ?? 60), items: typeof r.items === "string" ? (window.MEDIA?.[r.items.slice(1)] || []) : r.items}));
+// кадры загружаются заранее, чтобы появлялись сразу
+const PRE=ROUNDS.flatMap(r=>r.items).filter(x=>x.img).map(x=>{ const m=new Image(); m.src=x.img; m.decode?.().catch(()=>{}); return m; });
 const GAME = ROUNDS.filter(r=>!r.isBreak);
 function rno(r){ return ROUNDS.slice(0,r+1).filter(x=>!x.isBreak).length; }
 let timerId=null;
@@ -334,7 +336,7 @@ function render(){
   }
   else if(it.type==="image"){
     const blur={blur3:28,blur2:10,sharp:0,answer:0}[st];
-    h=`<div class="badge">Из какого фильма этот кадр?</div><div class="pic"><img class="media" src="${it.img}" style="filter:blur(${blur}px)"></div>`;
+    h=`<div class="badge">Из какого фильма этот кадр?</div><div class="pic"><img class="media" decoding="sync" src="${it.img}" style="filter:blur(${blur}px)"></div>`;
     if(showAns) h+=`<div class="answer">${esc(it.answer)}</div>`;
   }
   else if(it.type==="voice"){
@@ -370,7 +372,9 @@ function render(){
   $main.innerHTML=h;
   qtShow();
   $main.scrollTop=0; if(showAns) $main.querySelector(".answer,.opts .win,.tf .win")?.scrollIntoView({block:"nearest"});
-  $main.querySelector("video")?.play()?.catch(()=>{});   // iPhone: сам autoplay со звуком не срабатывает, нужен запуск прямо из нажатия
+  const vd=$main.querySelector("video");
+  if(vd) vd.onended=()=>{ try{ if(vd.webkitDisplayingFullscreen) vd.webkitExitFullscreen(); }catch(e){} };   // iPhone мог развернуть сцену на весь экран — после конца вернуться к игре
+  vd?.play()?.catch(()=>{});   // iPhone: сам autoplay со звуком не срабатывает, нужен запуск прямо из нажатия
   // автозапуск звука на звуковых шагах
   if(st==="listen") playA(it.audio);
   if(st==="intro")  playA(it.intro);
