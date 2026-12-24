@@ -50,6 +50,7 @@
   .bar{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
   button{font:inherit;font-size:26px;padding:14px 28px;border-radius:12px;border:1px solid var(--line);
     background:var(--card);color:var(--ice);cursor:pointer}
+  button,.mode{touch-action:manipulation}
   button:hover{background:rgba(255,255,255,.16)}
   button.main{background:var(--gold);color:#1d1d1d;border-color:var(--gold);font-weight:700}
   button.main:hover{filter:brightness(1.08)}
@@ -247,7 +248,7 @@ function renderSetup(){
         <button id="delT" ${S.teams.length<=2?"disabled":""}>− команда</button>
       </div>
     </div>
-    <button class="main" id="go" style="font-size:30px;padding:16px 50px" ${S.mode?"":"disabled"}>Начать игру ▶</button>
+    <button class="main" id="go" style="font-size:30px;padding:16px 50px" ${S.mode?"":"disabled"}>Начать игру ▶︎</button>
     ${saved?`<button id="resume">↺ Продолжить прошлую игру</button><div class="resume">Остановились: ${esc(whereText(saved))}</div>`:""}
   </div>`;
   if(saved) document.getElementById("resume").onclick=()=>{ Object.assign(S,saved,{started:true}); start(); };
@@ -304,13 +305,13 @@ function render(){
     $main.innerHTML=`<div class="badge">☕ Перерыв · ${esc(R.time||"")}</div><h1>${esc(R.title)}</h1><div class="lead">${esc(R.intro)}</div>
       <div class="final" style="margin-top:18px">${scoreRows()}</div>
       <div id="timer" style="font-size:64px;color:var(--gold);font-weight:800;margin-top:10px"></div>
-      <div class="bar"><button onclick="prev()">◀ Назад</button><button onclick="startTimer(600)">⏱ Таймер 10 минут</button><button class="main" onclick="next()">Продолжить игру ▶</button></div>`;
+      <div class="bar"><button onclick="prev()">◀︎ Назад</button><button onclick="startTimer(600)">⏱ Таймер 10 минут</button><button class="main" onclick="next()">Продолжить игру ▶︎</button></div>`;
     return;
   }
   $where.textContent=`Раунд ${rno(S.r)} из ${GAME.length}` + (S.i>=0?` · вопрос ${S.i+1} из ${R.items.length}`:"");
   if(S.i<0){ // заставка раунда
     $main.innerHTML=`<div class="badge">Раунд ${rno(S.r)} из ${GAME.length} · ${R.items.length} вопр. · ${esc(R.time||"")}</div><h1>${esc(R.title)}</h1><div class="lead">${esc(R.intro)}</div>
-      <div class="bar"><button class="main" onclick="next()">Первый вопрос ▶</button></div>`;
+      <div class="bar"><button class="main" onclick="next()">Первый вопрос ▶︎</button></div>`;
     return;
   }
   const it=R.items[S.i], steps=stepsOf(it), st=steps[S.step], showAns = st==="answer";
@@ -339,7 +340,7 @@ function render(){
   else if(it.type==="voice"){
     if(!showAns){
       h=`<div class="badge">${esc(it.ask||"Из какого фильма или мультфильма эта фраза?")}</div><div class="pulse" id="pl">${it.ask?"📻":"🎬"}</div>
-         <div class="bar"><button onclick="playA('${it.audio}')">▶ Слушать</button><button onclick="playA('${it.audio}')">↻ Ещё раз</button></div>`;
+         <div class="bar"><button onclick="playA('${it.audio}')">▶︎ Слушать</button><button onclick="playA('${it.audio}')">↻ Ещё раз</button></div>`;
     } else {
       h=`<video class="media" src="${it.video}" controls autoplay playsinline></video><div class="answer">${esc(it.answer)}</div>`
         + (it.quote?`<div class="note">${esc(it.quote)}</div>`:"");
@@ -348,22 +349,22 @@ function render(){
   else if(it.type==="melody"){
     if(st==="intro"){
       h=`<div class="badge">Только музыка, без слов · 2 очка</div><div class="pulse" id="pl">🎵</div>
-         <div class="bar"><button onclick="playA('${it.intro}')">▶ Слушать</button><button onclick="playA('${it.intro}')">↻ Ещё раз</button></div>`;
+         <div class="bar"><button onclick="playA('${it.intro}')">▶︎ Слушать</button><button onclick="playA('${it.intro}')">↻ Ещё раз</button></div>`;
     } else if(st==="full"){
       h=`<div class="badge">Подсказка: с голосом · 1 очко</div><div class="pulse" id="pl">🎤</div>
-         <div class="bar"><button onclick="playA('${it.full}')">▶ Слушать</button><button onclick="playA('${it.full}')">↻ Ещё раз</button></div>`;
+         <div class="bar"><button onclick="playA('${it.full}')">▶︎ Слушать</button><button onclick="playA('${it.full}')">↻ Ещё раз</button></div>`;
     } else {
       h=`<div class="pulse" id="pl">🎶</div><div class="answer">${esc(it.answer)}</div>`+(it.note?`<div class="note">${esc(it.note)}</div>`:"")
-        +`<div class="bar"><button onclick="playA('${it.full}')">▶ Спеть вместе</button></div>`;
+        +`<div class="bar"><button onclick="playA('${it.full}')">▶︎ Спеть вместе</button></div>`;
     }
   }
   if(R.badge) h=`<div class="badge">${esc(R.badge)}</div>`+h;
   retroMark(it.retro);
-  const nextLabel = showAns ? (S.i+1<R.items.length?"Следующий вопрос ▶":"Итоги раунда ▶")
+  const nextLabel = showAns ? (S.i+1<R.items.length?"Следующий вопрос ▶︎":"Итоги раунда ▶︎")
      : (st==="blur3"||st==="blur2") ? "Сделать чётче 🔍"
      : st==="intro" ? "Подсказка: с голосом 🎤"
      : "Показать ответ ✨";
-  h+=`<div class="bar"><button onclick="prev()">◀ Назад</button><button class="main" onclick="next()">${nextLabel}</button>
+  h+=`<div class="bar"><button onclick="prev()">◀︎ Назад</button><button class="main" onclick="next()">${nextLabel}</button>
       ${!showAns?`<button onclick="S.step=stepsOf(ROUNDS[S.r].items[S.i]).length-1;render()">Сразу ответ</button>`:""}
       ${R.timer&&!showAns?`<button id="qtBtn" onclick="qtToggle()"></button>`:""}</div>`;
   $main.innerHTML=h;
@@ -391,7 +392,7 @@ function renderRoundEnd(){
   $where.textContent=`Раунд ${rno(S.r)} из ${GAME.length} · итоги`;
   $main.innerHTML=`<div class="badge">Раунд ${rno(S.r)} окончен</div><h2>${esc(R.title)}</h2>
     <div class="final">${scoreRows()}</div>
-    <div class="bar"><button onclick="prev()">◀ Назад</button><button class="main" onclick="next()">${S.r+1<ROUNDS.length?"Следующий раунд ▶":"Финал 🎆"}</button></div>`;
+    <div class="bar"><button onclick="prev()">◀︎ Назад</button><button class="main" onclick="next()">${S.r+1<ROUNDS.length?"Следующий раунд ▶︎":"Финал 🎆"}</button></div>`;
 }
 function scoreRows(){
   if(S.mode==="family"){ const goal=Math.ceil(maxPoints*0.65);
@@ -410,7 +411,7 @@ function renderFinal(){
     msg = `<h1>${w.length>1?"Ничья! 🤝":"Победила «"+esc(w[0])+"»! 🏆"}</h1>`;
   }
   $main.innerHTML=`${msg}<div class="final">${scoreRows()}</div><div class="lead" style="margin-top:20px">С Новым годом! 🥂</div>
-    <div class="bar"><button onclick="prev()">◀ Назад</button><button onclick="restart()">Сыграть заново</button></div>`;
+    <div class="bar"><button onclick="prev()">◀︎ Назад</button><button onclick="restart()">Сыграть заново</button></div>`;
   fireworks();
 }
 

@@ -26,6 +26,7 @@ final class QuizTests: XCTestCase {
         return f()
     }
     func shot(_ n: String) {
+        Thread.sleep(forTimeInterval: 3)   // медленный Mac: дать экрану дорисоваться
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/shots/\(tag)_\(n).png"))
     }
     // Касание экрана в точке, где сейчас нарисована кнопка (без медленного поиска по дереву доступности)
