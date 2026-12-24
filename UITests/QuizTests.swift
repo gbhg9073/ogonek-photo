@@ -112,7 +112,7 @@ final class QuizTests: XCTestCase {
     func viewer(_ mode: String, _ file: String) {
         tag = "просмотрщик-\(mode)-\(file)"
         app = XCUIApplication(); app.launchArguments = ["-mode", mode, "-file", file]; app.launch()
-        play { app.terminate(); try? FileManager.default.removeItem(atPath: probePath); app.launch() }
+        play { FileManager.default.createFile(atPath: "/tmp/quiz_exit", contents: Data()); Thread.sleep(forTimeInterval: 8); try? FileManager.default.removeItem(atPath: probePath); app.launch() }
     }
     func testViewerOld() { viewer("web", "old") }
     func testViewerNew() { viewer("web", "new") }
@@ -131,12 +131,18 @@ final class QuizTests: XCTestCase {
         Thread.sleep(forTimeInterval: 30); shot("экран_1"); Thread.sleep(forTimeInterval: 40); shot("экран_2")
         info("в стандартном просмотре видна кнопка «Начать игру»: \(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Начать игру'")).firstMatch.exists)")
     }
+    // Safari открывает и закрывает сам Mac (simctl): вызовы из теста на медленной машине не укладываются в срок
+    func host(_ cmd: String) {
+        try? cmd.write(toFile: "/tmp/quiz_cmd", atomically: true, encoding: .utf8)
+        say(until(240) { !FileManager.default.fileExists(atPath: "/tmp/quiz_cmd") }, "Safari: \(cmd)")
+        _ = until(120) { !probe().isEmpty }
+    }
     func safari(_ file: String) {
         tag = "Safari-\(file)"
         app = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
         let u = URL(string: "http://localhost:8123/\(file).html")!
-        app.launch(); XCUIDevice.shared.system.open(u); _ = app.wait(for: .runningForeground, timeout: 20); closeSafariTip()
-        play { app.terminate(); try? FileManager.default.removeItem(atPath: probePath); app.launch(); XCUIDevice.shared.system.open(u); closeSafariTip() }
+        _ = u; host("open \(file)"); closeSafariTip()
+        play { host("restart \(file)"); closeSafariTip() }
     }
     func testSafariOld() { safari("old") }
     func testSafariNew() { safari("new") }

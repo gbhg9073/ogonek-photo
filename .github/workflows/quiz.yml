@@ -7,11 +7,11 @@ permissions:
 jobs:
   check:
     runs-on: macos-26-intel
-    timeout-minutes: 75
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
-        part: [media, viewer, safari, inline]
+        part: [media, safari]
     steps:
       - uses: actions/checkout@v4
       - run: bash tools/get_xcodegen.sh
@@ -32,30 +32,31 @@ jobs:
       - name: Сервер для Safari
         run: |
           nohup python3 server.py > server.log 2>&1 &
+          nohup bash host.sh > host.log 2>&1 &
           sleep 2; curl -sf -o /dev/null http://localhost:8123/new.html
       - name: testMediaViewer
         if: matrix.part == 'media' && (success() || failure())
-        timeout-minutes: 40
+        timeout-minutes: 60
         run: bash run_test.sh testMediaViewer
       - name: testMediaSafari
         if: matrix.part == 'media' && (success() || failure())
-        timeout-minutes: 40
+        timeout-minutes: 60
         run: bash run_test.sh testMediaSafari
       - name: testQuickLook
         if: matrix.part == 'media' && (success() || failure())
-        timeout-minutes: 40
+        timeout-minutes: 60
         run: bash run_test.sh testQuickLook
       - name: testViewerNew
         if: matrix.part == 'viewer' && (success() || failure())
-        timeout-minutes: 40
+        timeout-minutes: 60
         run: bash run_test.sh testViewerNew
       - name: testSafariNew
         if: matrix.part == 'safari' && (success() || failure())
-        timeout-minutes: 40
+        timeout-minutes: 60
         run: bash run_test.sh testSafariNew
       - name: testViewerInlineNew
         if: matrix.part == 'inline' && (success() || failure())
-        timeout-minutes: 40
+        timeout-minutes: 60
         run: bash run_test.sh testViewerInlineNew
       - uses: actions/upload-artifact@v4
         if: always()

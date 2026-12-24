@@ -42,6 +42,7 @@ class Host: UIViewController, QLPreviewControllerDataSource {
         web = v
         let js = try! String(contentsOf: Bundle.main.url(forResource: "probe", withExtension: "js")!, encoding: .utf8)
         Timer.scheduledTimer(withTimeInterval: 0.4, repeats: true) { _ in
+            if FileManager.default.fileExists(atPath: "/tmp/quiz_exit") { try? FileManager.default.removeItem(atPath: "/tmp/quiz_exit"); exit(0) }
             v.evaluateJavaScript(name == "media" ? "JSON.stringify(o)" : js) { r, _ in
                 if let s = r as? String { try? s.write(toFile: "/tmp/quiz_probe.json", atomically: true, encoding: .utf8) }
             }
