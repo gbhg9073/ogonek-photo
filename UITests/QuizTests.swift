@@ -4,12 +4,13 @@ final class QuizTests: XCTestCase {
     var app = XCUIApplication()
     var tag = ""
     var bad = 0
+    let t0 = Date()
     let probePath = "/tmp/quiz_probe.json"
 
     override func setUp() { continueAfterFailure = true; try? FileManager.default.removeItem(atPath: probePath) }
 
     func say(_ ok: Bool, _ what: String, _ more: String = "") {
-        print("ПРОВЕРКА [\(tag)] \(ok ? "OK  " : "СБОЙ") \(what) \(more)")
+        print("ПРОВЕРКА \(Int(Date().timeIntervalSince(t0))) [\(tag)] \(ok ? "OK  " : "СБОЙ") \(what) \(more)")
         if !ok { bad += 1; XCTFail("\(tag): \(what) \(more)") }
     }
     func info(_ s: String) { print("ПРОВЕРКА [\(tag)] ---- \(s)") }
@@ -25,8 +26,7 @@ final class QuizTests: XCTestCase {
         return f()
     }
     func shot(_ n: String) {
-        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        a.name = tag + "_" + n; a.lifetime = .keepAlways; add(a)
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/shots/\(tag)_\(n).png"))
     }
     func tap(_ text: String, _ index: Int = 0) {
         let p = NSPredicate(format: "label CONTAINS %@", text)

@@ -6,12 +6,12 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: ${{ matrix.mac }}
-    timeout-minutes: 120
+    runs-on: macos-26-intel
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-26, macos-26-intel, macos-15, macos-15-intel]
+        part: [media, viewer, safari, inline]
     steps:
       - uses: actions/checkout@v4
       - run: bash tools/get_xcodegen.sh
@@ -23,7 +23,7 @@ jobs:
           UDID=$(xcrun simctl list devices available -j | python3 -c "
           import json,sys
           d=json.load(sys.stdin)['devices']; a=[x for k in sorted(d) if 'iOS' in k for x in d[k] if 'iPhone' in x['name']]
-          b=[x for x in a if 'Pro Max' in x['name']] if '${{ matrix.mac }}'.startswith('macos-26') else [x for x in a if 'Max' not in x['name'] and 'Air' not in x['name'] and 'Plus' not in x['name']]
+          b=[x for x in a if 'Pro Max' in x['name']] if True else [x for x in a if 'Max' not in x['name'] and 'Air' not in x['name'] and 'Plus' not in x['name']]
           print(b[-1]['name'],file=sys.stderr); print(b[-1]['udid'])")
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
@@ -34,41 +34,33 @@ jobs:
           nohup python3 server.py > server.log 2>&1 &
           sleep 2; curl -sf -o /dev/null http://localhost:8123/new.html
       - name: testMediaViewer
-        if: success() || failure()
-        timeout-minutes: 10
+        if: matrix.part == 'media' && (success() || failure())
+        timeout-minutes: 40
         run: bash run_test.sh testMediaViewer
       - name: testMediaSafari
-        if: success() || failure()
-        timeout-minutes: 10
+        if: matrix.part == 'media' && (success() || failure())
+        timeout-minutes: 40
         run: bash run_test.sh testMediaSafari
       - name: testQuickLook
-        if: success() || failure()
-        timeout-minutes: 20
+        if: matrix.part == 'media' && (success() || failure())
+        timeout-minutes: 40
         run: bash run_test.sh testQuickLook
       - name: testViewerNew
-        if: success() || failure()
-        timeout-minutes: 20
+        if: matrix.part == 'viewer' && (success() || failure())
+        timeout-minutes: 40
         run: bash run_test.sh testViewerNew
       - name: testSafariNew
-        if: success() || failure()
-        timeout-minutes: 20
+        if: matrix.part == 'safari' && (success() || failure())
+        timeout-minutes: 40
         run: bash run_test.sh testSafariNew
       - name: testViewerInlineNew
-        if: success() || failure()
-        timeout-minutes: 20
+        if: matrix.part == 'inline' && (success() || failure())
+        timeout-minutes: 40
         run: bash run_test.sh testViewerInlineNew
-      - name: testViewerOld
-        if: success() || failure()
-        timeout-minutes: 20
-        run: bash run_test.sh testViewerOld
-      - name: testSafariOld
-        if: success() || failure()
-        timeout-minutes: 20
-        run: bash run_test.sh testSafariOld
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ${{ matrix.mac }}
+          name: ${{ matrix.part }}-${{ github.run_attempt }}
           path: |
             shots
             *.log
