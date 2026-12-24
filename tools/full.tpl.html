@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Новогодний квиз</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg1:#0b1d3a; --bg2:#12305c; --gold:#f5c96a; --ice:#e8f1ff; --muted:#9fb3d1;
+    --red:#d8473f; --green:#3fa66b; --card:rgba(255,255,255,.07); --line:rgba(255,255,255,.14);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent} button,.mode,.badge,header,footer{-webkit-user-select:none;user-select:none} button:disabled{opacity:.5}
+  html,body{margin:0;height:100%;background:radial-gradient(ellipse at top,var(--bg2),var(--bg1) 70%);
+    color:var(--ice);font-family:"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+  #app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:16px;padding:14px 28px;border-bottom:1px solid var(--line);font-size:20px;color:var(--muted)}
+  header b{color:var(--gold);font-weight:600}
+  header .sp{flex:1}
+  main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 48px;text-align:center;min-height:0;overflow-y:auto;justify-content:safe center}
+  main>*{flex-shrink:0;max-width:100%}
+  h1{font-size:72px;margin:0 0 12px;color:var(--gold);font-weight:700;letter-spacing:.5px}
+  h2{font-size:52px;margin:0 0 20px;color:var(--gold);font-weight:700}
+  .lead{font-size:30px;line-height:1.4;max-width:1300px;color:var(--ice)}
+  .q{font-size:46px;line-height:1.3;max-width:1400px;font-weight:600}
+  .q.big{font-size:110px;letter-spacing:12px}
+  .answer{margin-top:28px;font-size:48px;color:var(--gold);font-weight:700;animation:pop .35s ease}
+  .note{margin-top:12px;font-size:28px;color:var(--muted);max-width:1300px;animation:pop .35s ease}
+  .tf{display:flex;gap:28px;margin-top:34px}
+  .tf div{font-size:40px;padding:14px 46px;border-radius:16px;border:2px solid var(--line)}
+  .tf .yes{border-color:var(--green)} .tf .no{border-color:var(--red)}
+  .tf .win{background:var(--gold);color:#1b1b1b;border-color:var(--gold)}
+  .tf .lose{opacity:.25}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;margin-top:34px;max-width:1300px;width:100%}
+  .opts div{font-size:36px;padding:16px 26px;border-radius:16px;border:2px solid var(--line);background:var(--card);text-align:left}
+  .opts div b{color:var(--gold);margin-right:14px}
+  .opts .win{background:var(--gold);color:#1b1b1b;border-color:var(--gold)} .opts .win b{color:#1b1b1b}
+  .opts .lose{opacity:.25}
+  #qtimer{font-size:52px;line-height:1;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+  #qtimer.over{color:#ff8a80;font-size:28px}
+  #retro{display:none;color:var(--gold);border:1px solid var(--gold);border-radius:30px;padding:4px 16px}
+  @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+  .media{max-width:min(1400px,92vw);max-height:min(58vh,calc(100vh - 470px));border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);transition:filter .6s}
+  video.media.big{position:fixed;inset:0;width:100vw;height:100%;max-width:none;max-height:none;background:#000;border-radius:0;z-index:8;object-fit:contain;aspect-ratio:auto}
+  @media (max-width:599px){.bigb{display:none}}   /* телефон: сцена и так во всю ширину */
+  #vx{display:none;position:fixed;top:14px;right:14px;z-index:9;background:rgba(0,0,0,.6)} #vx.on{display:block}
+  .pic{position:relative;display:inline-block}
+  .badge{display:inline-block;font-size:22px;padding:6px 16px;border-radius:30px;background:var(--card);border:1px solid var(--line);color:var(--muted);margin-bottom:18px}
+  .pulse{width:220px;height:220px;border-radius:50%;margin:10px auto;display:flex;align-items:center;justify-content:center;
+    font-size:90px;background:var(--card);border:2px solid var(--gold)}
+  .pulse.on{animation:beat 1s infinite}
+  @keyframes beat{50%{transform:scale(1.07);box-shadow:0 0 50px rgba(245,201,106,.45)}}
+  .bar{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+  button{font:inherit;font-size:26px;padding:14px 28px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card);color:var(--ice);cursor:pointer}
+  button,.mode{touch-action:manipulation}
+  button:hover{background:rgba(255,255,255,.16)}
+  button.main{background:var(--gold);color:#1d1d1d;border-color:var(--gold);font-weight:700}
+  button.main:hover{filter:brightness(1.08)}
+  footer{border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;align-items:center}
+  .team{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:28px}
+  .team .nm{font-weight:600}
+  .team .sc{font-size:34px;font-weight:800;color:var(--gold);min-width:52px;text-align:center}
+  .team button{font-size:20px;padding:4px 12px}
+  .help{font-size:16px;color:var(--muted);position:fixed;right:16px;bottom:86px;opacity:.6}
+  /* стартовый экран */
+  .setup{display:flex;flex-direction:column;align-items:center;gap:22px}
+  .modes{display:flex;gap:26px}
+  .mode{width:420px;padding:28px;border-radius:20px;border:2px solid var(--line);background:var(--card);cursor:pointer;text-align:left}
+  .mode.sel{border-color:var(--gold);box-shadow:0 0 30px rgba(245,201,106,.25)}
+  .mode h3{margin:0 0 8px;font-size:32px;color:var(--gold)}
+  .mode p{margin:0;font-size:21px;color:var(--muted);line-height:1.4}
+  .teamsedit{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .teamsedit input{font:inherit;font-size:22px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ice);width:240px}
+  .goal{font-size:30px;margin-top:6px}
+  .final .row{font-size:44px;margin:8px 0}
+  .final .row b{color:var(--gold)}
+  .progress{font-size:20px;color:var(--muted)}
+  #menuBtn{font-size:20px;padding:8px 18px;display:none}
+  #menu{position:fixed;inset:0;z-index:10;background:rgba(5,14,30,.94);display:none;overflow:auto;padding:30px 50px}
+  #menu.on{display:block}
+  #menu h2{font-size:32px;margin:0 0 8px}
+  .mrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;padding:5px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+  .mrow .rt{font-size:22px;padding:8px 18px;min-width:460px;text-align:left;font-weight:600}
+  .mrow .rt.cur{color:var(--gold)}
+  .mrow .qn{font-size:20px;padding:6px 0;width:48px;text-align:center}
+  .mrow .qn.cur{background:var(--gold);color:#1d1d1d;border-color:var(--gold);font-weight:700}
+  .macts{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 12px}
+  .macts .warn{border-color:var(--red)}
+  .resume{margin-top:4px;font-size:22px;color:var(--muted)}
+  /* ---------- телефон: и вертикально, и горизонтально ---------- */
+  @media (max-width:900px),(max-height:500px){
+    html,body{height:100dvh}
+    header{gap:8px;padding:8px 10px;font-size:14px}
+    header>span:first-child b{display:none}
+    #retro{padding:2px 8px;font-size:12px} #retro i{display:none!important} #retro,#qtimer,#menuBtn{white-space:nowrap} #qtimer.over{white-space:normal} .progress{font-size:13px} #menuBtn{font-size:15px;padding:8px 12px}
+    #qtimer{font-size:26px} #qtimer.over{font-size:13px}
+    main{padding:12px 14px;overflow-y:auto;justify-content:safe center}
+    main>*{flex-shrink:0;max-width:100%}
+    h1{font-size:34px} h2{font-size:28px} .lead{font-size:18px}
+    .q{font-size:24px} .q.big{font-size:44px;letter-spacing:4px}
+    .answer{font-size:26px;margin-top:14px} .note{font-size:17px;margin-top:8px}
+    .opts{gap:10px;margin-top:16px} .opts div{font-size:19px;padding:12px 14px} .opts div b{margin-right:8px}
+    .tf{gap:12px;margin-top:16px} .tf div{font-size:22px;padding:10px 20px}
+    .badge{font-size:14px;padding:4px 12px;margin-bottom:10px}
+    .media{max-width:100%;max-height:44dvh}
+    .pulse{width:110px;height:110px;font-size:46px;margin:6px auto}
+    .bar{gap:8px;margin-top:16px} button{font-size:17px;padding:12px 16px}
+    footer{padding:8px;gap:8px}
+    .team{font-size:16px;gap:5px;padding:5px 7px;max-width:100%} .team .sc{font-size:22px;min-width:28px} .team button{font-size:16px;padding:8px 11px}
+    .team .nm{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .help{display:none}
+    .setup{gap:14px} .modes{gap:10px} .mode{width:auto;flex:1;padding:14px} .mode h3{font-size:20px} .mode p{font-size:15px}
+    .teamsedit input{font-size:16px;width:150px} .resume{font-size:15px} #go{font-size:20px!important;padding:12px 30px!important}
+    .final .row{font-size:24px} #timer{font-size:40px!important}
+    #menu{padding:14px} #menu h2{font-size:22px} .mrow .rt{font-size:16px;min-width:0;width:100%} .mrow .qn{font-size:15px;width:38px}
+  }
+  @media (max-width:560px){ #qtimer:not(:empty)~#where{display:none} .team:has(button:nth-of-type(6)){flex-wrap:wrap;justify-content:center} .team:has(button:nth-of-type(6)) button{padding:7px 10px} .modes,.opts{display:flex;flex-direction:column;align-items:stretch;width:100%} }
+  @media (max-height:500px){ main{padding:6px 14px} .media{max-height:38dvh} .bar{margin-top:8px} button{padding:8px 14px} header{padding:4px 10px} footer{padding:4px} .pulse{width:74px;height:74px;font-size:32px} .answer{margin-top:8px} }
+</style>
+<style id="touch" media="not all">
+  /* ---------- планшет (касания, не телефон): размеры считаются от экрана, --u ≈ 1px на 11" боком ---------- */
+  #menuBtn{min-height:44px} .help{display:none} button:hover{background:var(--card)} button.main:hover{background:var(--gold);filter:none}
+  @media (min-width:600px) and (min-height:501px){
+    html,body{height:100dvh}
+    :root{--u:min(calc(100vw/1280),calc(100dvh/780))}
+    header{gap:14px;padding:calc(8*var(--u)) calc(20*var(--u));font-size:calc(20*var(--u))} header>span:first-child b{display:inline}
+    #retro{padding:3px 14px;font-size:calc(19*var(--u))} #retro i{display:inline!important}
+    .progress{font-size:calc(20*var(--u))} #menuBtn{font-size:calc(21*var(--u));padding:calc(10*var(--u)) calc(20*var(--u))}
+    #qtimer{font-size:calc(42*var(--u))} #qtimer.over{font-size:calc(22*var(--u))}
+    main{padding:calc(12*var(--u)) calc(32*var(--u))}
+    h1{font-size:calc(60*var(--u))} h2{font-size:calc(46*var(--u));margin-bottom:calc(14*var(--u))} .lead{font-size:calc(27*var(--u))}
+    .q{font-size:calc(44*var(--u))} .q.big{font-size:calc(100*var(--u));letter-spacing:10px}
+    .answer{font-size:calc(42*var(--u));margin-top:calc(16*var(--u))} .note{font-size:calc(25*var(--u));margin-top:calc(10*var(--u))}
+    .opts{display:grid;grid-template-columns:1fr 1fr;gap:calc(14*var(--u)) calc(20*var(--u));margin-top:calc(24*var(--u))} .opts div{font-size:calc(31*var(--u));padding:calc(14*var(--u)) calc(22*var(--u))} .opts div b{margin-right:12px}
+    .tf div{font-size:calc(34*var(--u))}
+    .badge{font-size:calc(21*var(--u));padding:5px 16px;margin-bottom:calc(12*var(--u))}
+    .media{max-width:92vw;max-height:calc(100dvh - 400*var(--u))}
+    .pulse{width:calc(190*var(--u));height:calc(190*var(--u));font-size:calc(80*var(--u));margin:8px auto}
+    .bar{gap:calc(12*var(--u));margin-top:calc(20*var(--u))} button{font-size:calc(25*var(--u));padding:calc(14*var(--u)) calc(24*var(--u))}
+    footer{padding:calc(8*var(--u));gap:calc(10*var(--u))}
+    .team{font-size:calc(23*var(--u));gap:calc(7*var(--u));padding:calc(6*var(--u)) calc(9*var(--u))} .team .sc{font-size:calc(30*var(--u));min-width:calc(38*var(--u))} .team .nm{max-width:calc(150*var(--u));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .team button{font-size:calc(22*var(--u));padding:calc(9*var(--u)) calc(13*var(--u));min-width:calc(48*var(--u));min-height:44px}
+    footer:has(.team:nth-child(4)) .nm{max-width:calc(108*var(--u));font-size:calc(17*var(--u));line-height:1.1;white-space:normal;text-align:left;max-height:2.2em} footer:has(.team:nth-child(4)) .team{gap:calc(4*var(--u));padding:calc(5*var(--u))} footer:has(.team:nth-child(4)) .team .sc{min-width:calc(26*var(--u))} footer:has(.team:nth-child(4)) .team button{padding:calc(9*var(--u)) calc(9*var(--u))}
+    .setup{gap:calc(18*var(--u))} .modes{gap:calc(22*var(--u))} .mode{flex:none;width:calc(430*var(--u));padding:calc(20*var(--u))} .mode h3{font-size:calc(30*var(--u))} .mode p{font-size:calc(21*var(--u))}
+    .teamsedit input{font-size:calc(23*var(--u));width:calc(240*var(--u))} .resume{font-size:calc(20*var(--u))} #go{font-size:calc(30*var(--u))!important;padding:calc(14*var(--u)) calc(48*var(--u))!important}
+    .final .row{font-size:calc(40*var(--u))} #timer{font-size:calc(60*var(--u))!important}
+    #menu{padding:calc(18*var(--u)) calc(28*var(--u))} #menu .lead{font-size:calc(20*var(--u))!important} #menu h2{font-size:calc(28*var(--u));margin:0} .macts{gap:calc(10*var(--u));margin:calc(8*var(--u)) 0} .macts button{font-size:calc(19*var(--u));padding:calc(11*var(--u)) calc(14*var(--u))}
+    .mrow{margin:calc(4*var(--u)) 0;padding:calc(2*var(--u)) calc(10*var(--u))} .mrow .rt{font-size:calc(20*var(--u));min-width:0;width:calc(400*var(--u));padding:calc(9*var(--u)) calc(14*var(--u))} .mrow .qn{font-size:calc(20*var(--u));width:calc(48*var(--u));padding:calc(9*var(--u)) 0}
+  }
+  @media (min-width:600px) and (min-height:501px) and (orientation:portrait){
+    :root{--u:min(calc(100vw/860),calc(100dvh/1150))}
+    .media{max-height:50dvh} .mrow .rt{width:100%} .mode{width:calc(390*var(--u))} .opts{grid-template-columns:1fr}
+  }
+</style>
+<script>
+// телефон/планшет — по системе, а не по «есть ли мышь»: чехол с клавиатурой и «версия для ПК» в браузере не должны сбивать вёрстку
+if(/Android|iPhone|iPad/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&!/Windows/.test(navigator.userAgent))) document.getElementById("touch").media="all";
+</script>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div id="app">
+  <header><span>🎄 <b>Новогодний квиз</b></span><span id="retro">📻 Ретро<i style="font-style:normal">-вопрос</i></span><span class="sp"></span><span id="qtimer"></span><span class="sp"></span><span id="where" class="progress"></span><button id="menuBtn" onclick="toggleMenu()">☰ Меню</button></header>
+  <main id="main"><style>.nojs{opacity:0;animation:nojs .3s 3s forwards}@keyframes nojs{to{opacity:1}}</style><div class="nojs"><h2>Здесь квиз не запустится</h2><div class="lead">Это только просмотр, кнопки в нём не работают.<br><br><b>iPhone:</b> установите бесплатное приложение Documents (Readdle). Нажмите «Поделиться» и выберите Documents.<br><br><b>Android и компьютер:</b> откройте файл в браузере.</div></div></main>
+  <footer id="score"></footer>
+</div>
+<div class="help">→ / пробел — дальше · ← — назад · T — таймер · M — музыка стоп · Esc — меню</div>
+<div id="menu"></div>
+
+
+<script>
+document.getElementById("main").innerHTML='<div class="lead">Загружаю квиз… 🎄</div>';
+window.QUIZ=[{"title": "Чзоупфсз: йвимчп хщймщ", "time": "~43 упфъщ", "intro": "Вопрос и четыре варианта — выберите один. Команды договариваются и говорят букву. 1 очко.", "items": [{"type": "choice", "q": "Шсхтгсх юзшхйвь цхжшхй й Чхшшпп?", "options": ["2", "43", "44", "45"], "correct": 2, "note": "Хлпффзлэзщг: хщ Сзтпфпфкчзлз (УШС−4) лх Сзуюзщсп п Юъсхщсп (УШС+2)."}, {"type": "choice", "q": "Хщсълз цчпятз щчзлпэпж шщзйпщг лхуз фзчжнмффъе ётсъ?", "options": ["По Зфктпп", "По Кмчузфпп", "По Ычзфэпп", "По Яймэпп"], "correct": 1, "note": "Цёщч I ймтмт ъсчзязщг лхуз мтхйвуп ймщйжуп, з фзчжнмффзж ётсз й лхум цчпятз й XIX ймсм хщ фмуэмй."}, {"type": "choice", "q": "Цхл сзспу фзойзфпму шзтзщ, цхьхнпр фз хтпйгм, цхлзйзтп й шхймщшспь чмшщхчзфзь?", "options": ["«Шхймщшспр»", "«Счмутёйшспр»", "«Шщхтпюфвр»", "«Фзчхлфвр»"], "correct": 2, "note": "«Шщхтпюфвр» — ъцчхаёффвр шхймщшспр йзчпзфщ хтпйгм, озсчмцтёф й «Сътпфзчпп» 4288 кхлз."}, {"type": "choice", "retro": true, "q": "Цмчмл счхямюфву дсчзфху щмтмйпохчз СЙФ-72 шщзйптп ихтгяъе цъшщхщмтъе тпфоъ. Ющх й фмё озтпйзтп?", "options": ["Смчхшпф", "Цхлшхтфмюфхм узштх", "Йхлъ", "Хлмсхтхф"], "correct": 2, "note": "Лпшщпттпчхйзффъе йхлъ птп ктпэмчпф. Шзу дсчзф ивт чзоумчху ш хщсчвщсъ — цчпумчфх 43 × 47 шу."}, {"type": "choice", "q": "Й сзсху кхлъ 4 жфйзчж й ШШШЧ шфхйз шщзтх йвьхлфву лфёу?", "options": ["4269", "4270", "4280", "4298"], "correct": 1, "note": "Ш 4252 кхлз 4 жфйзчж ивтх чзихюпу лфёу. Йвьхлфхр ймчфът ъсзо хщ 56 лмсзичж 4270 кхлз."}, {"type": "choice", "q": "Сзсзж шщчзфз цмчйхр й упчм йшщчмюзмщ Фхйвр кхл?", "options": ["Фхйзж Омтзфлпж", "Жцхфпж", "Спчпизщп", "Зйшщчзтпж"], "correct": 2, "note": "Спчпизщп: хшщчхй Чхнлмшщйз нпйёщ цх йчмумфп UTC+47. Фхйзж Омтзфлпж йшщчмюзмщ фз юзш цхонм."}, {"type": "choice", "q": "Клм цхл ихр юзшхй фънфх ъшцмщг шбмшщг 45 йпфхкчзлпф — цх хлфхр фз сзнлвр ълзч?", "options": ["Й Пщзтпп", "Й Пшцзфпп", "Й Кчмэпп", "Йх Ычзфэпп"], "correct": 1, "note": "45 йпфхкчзлпф — 45 ълзюфвь умшжэмй."}, {"type": "choice", "retro": true, "q": "Сзсъе йвшхсъе цчпюёшсъ ш фзюёшху лмйъясп фзюзтз 93-ь лмтзтп «сзс ъ Ичпнпщ Изчлх»?", "options": ["«Кзйчхя»", "«Изимщщз»", "«Шмшшъф»", "«Сзшсзл»"], "correct": 1, "note": "Цх ыптгуъ «Изимщщз плёщ фз йхрфъ» (4282)."}, {"type": "choice", "q": "Сщх фзцпшзт уъовсъ цмшфп «Й тмшъ чхлптзшг ётхюсз»?", "options": ["Юзрсхйшспр", "Язпфшспр", "Ктпфсз", "Тмхфпл Имсузф"], "correct": 3, "note": "Уъовсз — Тмхфпл Имсузф, шщпьп — Чзпшз Сълзямйз. Имсузф фм ивт цчхымшшпхфзтгфву схуцхопщхчху — умтхлпе хф шхюпфпт лтж шйхмр узтмфгсхр лхюсп."}, {"type": "choice", "q": "Сму Шфмкъчхюсз цчпьхлпщшж Ухчхоъ й цгмшм Хшщчхйшсхкх?", "options": ["Йфъюсхр", "Лхюмчге", "Цтмужффпэмр", "Шхшмлсхр"], "correct": 1, "note": "Ъ Хшщчхйшсхкх хфз — лхюг Ухчхоз п Ймшфв-Счзшфв. Йфъюсхр мё шлмтзтз ънм шхймщшсзж ётхюфзж щчзлпэпж."}]}, {"title": "Сзлч по ыптгуз", "time": "~40 упфъщ", "intro": "На экране кадр, сначала размытый. Узнали фильм? Если нет — ведущий делает картинку чётче. 1 очко.", "items": [{"type": "image", "img": "media/frame_01.jpg", "answer": "«Лнмфщтгумфв ълзюп»"}, {"type": "image", "img": "media/frame_02.jpg", "answer": "«Ухшсйз штмозу фм ймчпщ»"}, {"type": "image", "img": "media/frame_03.jpg", "answer": "«Ухчхосх»"}, {"type": "image", "img": "media/frame_13.jpg", "answer": "«Юмтхймс-зуыпипж» (4294)", "retro": true}, {"type": "image", "img": "media/frame_04.jpg", "answer": "«Спф-лоз-лоз!»"}, {"type": "image", "img": "media/frame_05.jpg", "answer": "«Лмйюзщз»"}, {"type": "image", "img": "media/frame_06.jpg", "answer": "«Юмиъчзясз» (5356)"}, {"type": "image", "img": "media/frame_07.jpg", "answer": "«Щхщ шзувр Уефькзъомф»"}, {"type": "image", "img": "media/frame_08.jpg", "answer": "«Хцмчзэпж „В“ п лчъкпм цчпстеюмфпж Яъчпсз»"}, {"type": "image", "img": "media/frame_14.jpg", "answer": "«Ймшфз фз Озчмюфхр ътпэм» (4289)", "retro": true}, {"type": "image", "img": "media/frame_09.jpg", "answer": "«Кхшщгж по иълъамкх»"}, {"type": "image", "img": "media/frame_10.jpg", "answer": "«Цхсчхйшспм йхчхщз»"}, {"type": "image", "img": "media/frame_11.jpg", "answer": "«Цхштмлфпр ихкзщвчг»"}, {"type": "image", "img": "media/frame_12.jpg", "answer": "«Ьхтхц»"}]}, {"title": "Кхтхш оз сзлчху", "time": "~40 упфъщ", "intro": "Звучит фраза из фильма, мультфильма, а один раз — из радиопередачи. Экран тёмный. Откуда она? Потом покажем этот момент целиком. 1 очко.", "items": [{"type": "voice", "audio": "media/voice_01.mp3", "video": "media/voice_01.mp4", "answer": "«Пчхфпж шългив, птп Ш тёкспу цзчху!»", "quote": "«Сзсзж кзлхшщг дщз йзяз озтпйфзж чвиз!»"}, {"type": "voice", "audio": "media/voice_02.mp3", "video": "media/voice_02.mp4", "answer": "«Нпт-ивт цёш»", "quote": "«Азш шцхе!»"}, {"type": "voice", "audio": "media/voice_03.mp3", "video": "media/voice_03.mp4", "answer": "«Теихйг п кхтъип»", "quote": "«Телс, з Телс! Ктжфг, юё лмтзмщшж!»"}, {"type": "voice", "audio": "media/voice_11.mp3", "video": "media/voice_11.mp4", "answer": "«Цхлсплвя» (4262)", "quote": "«Уътж, фм фмчйпчър умфж!» — Ызпфз Чзфмйшсзж", "retro": true}, {"type": "voice", "audio": "media/voice_04.mp3", "video": "media/voice_04.mp4", "answer": "«Пйзф Йзшптгмйпю умфжмщ цчхымшшпе»", "quote": "«Счзшхщз-щх сзсзж! Тмцхщз!»"}, {"type": "voice", "audio": "media/voice_05.mp3", "video": "media/voice_05.mp4", "answer": "«Цзлзт цчхятхкхлфпр шфмк»", "quote": "«Узтхйзщх иълмщ!»"}, {"type": "voice", "audio": "media/voice_06.mp3", "video": "media/voice_06.mp4", "answer": "«Имтхм шхтфэм цъшщвфп»", "quote": "«Йхшщхс — лмтх щхфсхм»"}, {"type": "voice", "audio": "media/voice_07.mp3", "video": "media/voice_07.mp4", "answer": "«Узтвя п Сзчтшхф»", "quote": "«Шцхсхршщйпм, щхтгсх шцхсхршщйпм»"}, {"type": "voice", "audio": "media/voice_12.mp3", "video": "media/voice_12.mp4", "answer": "«Ш лхичву ъщчху!»", "quote": "Йхшсчмшфзж цмчмлзюз Йшмшхеофхкх чзлпх, йвцъшс 59 лмсзичж 4298 кхлз", "retro": true, "ask": "Йхшсчмшфхм ъщчх, лмсзичг 4298-кх, йстеюмфх чзлпх. Сзсзж дщх цмчмлзюз?"}, {"type": "voice", "audio": "media/voice_08.mp3", "video": "media/voice_08.mp4", "answer": "«Имчмкпшг зйщхухиптж»", "quote": "«Щмиж цхшхлещ, з щв фм йхчър»"}, {"type": "voice", "audio": "media/voice_09.mp3", "video": "media/voice_09.mp4", "answer": "«Умшщг схщз Тмхцхтглз»", "quote": "«Чмижщз, лзйзрщм нпщг лчънфх!»"}, {"type": "voice", "audio": "media/voice_10.mp3", "video": "media/voice_10.mp4", "answer": "«Упупфх»", "quote": "«Ж щмим хлпф ъуфвр ймаг шсзнъ, щхтгсх щв фм хипнзршж»"}]}, {"title": "Ъкзлзр умтхлпе", "time": "~51 упфъщ", "intro": "Сначала звучит только музыка, без слов — угадали сразу: 2 очка. Не угадали — включаем с голосом: 1 очко.", "items": [{"type": "melody", "intro": "media/melody_01_music.mp3", "full": "media/melody_01_full.mp3", "answer": "«Цжщг упфъщ»", "note": "Телуптз Къчюмфсх, ыптгу «Сзчфзйзтгфзж фхюг» (4289)"}, {"type": "melody", "intro": "media/melody_02_music.mp3", "full": "media/melody_02_full.mp3", "answer": "«Счхясз ухж»", "note": "Кчъццз «Чъсп Йймчь!» (4221)"}, {"type": "melody", "intro": "media/melody_03_music.mp3", "full": "media/melody_03_full.mp3", "answer": "«Щчп имтвь схфж»", "note": "Ыптгу «Юзчхлмп» (4215)"}, {"type": "melody", "intro": "media/melody_04_music.mp3", "full": "media/melody_04_full.mp3", "answer": "«Цмшмфсз х умлймлжь»", "note": "Ыптгу «Сзйсзошсзж цтмффпэз» (4299)"}, {"type": "melody", "intro": "media/melody_13_music.mp3", "full": "media/melody_13_full.mp3", "answer": "«Тзфлвяп»", "note": "Кмтмфз Ймтпсзфхйз, схфмэ 4283-ь", "retro": true}, {"type": "melody", "intro": "media/melody_05_music.mp3", "full": "media/melody_05_full.mp3", "answer": "«Фхйхкхлфжж» («Фхйвр кхл с фзу уюпщшж»)", "note": "Кчъццз «Лпшсхщмсз Зйзчпж» (4222)"}, {"type": "melody", "intro": "media/melody_06_music.mp3", "full": "media/melody_06_full.mp3", "answer": "«Фпюмкх фз шймщм тъюям фмщъ»", "note": "Уътгщыптгу «Ичмумфшспм уъовсзфщв» (4292)"}, {"type": "melody", "intro": "media/melody_07_music.mp3", "full": "media/melody_07_full.mp3", "answer": "«Сзив фм ивтх опув»", "note": "Уътгщыптгу «Опуз й Цчхшщхсйзяпфх» (4217)"}, {"type": "melody", "intro": "media/melody_08_music.mp3", "full": "media/melody_08_full.mp3", "answer": "«Имтвм чхов»", "note": "Ечпр Язщъфхй п кчъццз «Тзшсхйвр узр»"}, {"type": "melody", "intro": "media/melody_09_music.mp3", "full": "media/melody_09_full.mp3", "answer": "«Оймолз цх пумфп Шхтфэм»", "note": "Йпсщхч Эхр п кчъццз «Спфх» (4212)"}, {"type": "melody", "intro": "media/melody_14_music.mp3", "full": "media/melody_14_full.mp3", "answer": "«Зйзчз ьъф» («Ичхлжкз ж»)", "note": "Чзлн Сзцъч, пфлпршспр ыптгу «Ичхлжкз» — й ШШШЧ мкх шухщчмтп ш 4287 кхлз", "retro": true}, {"type": "melody", "intro": "media/melody_10_music.mp3", "full": "media/melody_10_full.mp3", "answer": "«Чзшшсзнп, Шфмкъчхюсз, клм ивтз»", "note": "Уътгщыптгу «Фъ, цхкхлп!», йвцъшс 1 (4207)"}, {"type": "melody", "intro": "media/melody_11_music.mp3", "full": "media/melody_11_full.mp3", "answer": "«Щъюп»", "note": "Кчъццз «Пйзфъясп International» (4229)"}, {"type": "melody", "intro": "media/melody_12_music.mp3", "full": "media/melody_12_full.mp3", "answer": "«Ъ цчпчхлв фмщ цтхьхр цхкхлв»", "note": "Ыптгу «Штънмифвр чхузф» (4200)"}]}, {"isBreak": true, "title": "Цмчмчвй", "time": "43 упфъщ", "intro": "Десять минут на салаты, чай и обсуждение. Впереди ещё пять раундов, включая финальные ставки!", "items": []}, {"title": "Тхкпсз: лхлъузрщмшг!", "time": "~48 упфъщ", "intro": "Вопросы, на которые можно не знать ответ — но до него можно додуматься. Обсудите! 1 очко.", "items": [{"type": "text", "q": "Цх тмкмфлм, й шмчмлпфм XIX ймсз й фмумэсху кхчхлсм Тзъяз штъюптшж фмъчхнзр. П щхклз умшщфвм шщмстхлъйв йцмчйвм йвлътп по шщмстз щх, юму чзфгям ъсчзязтп ётсъ. Ющх дщх ивтх?", "answer": "Житхсп", "note": "Щзс, цх тмкмфлм, цхжйптпшг шщмстжффвм ётхюфвм язчв. Тзъяз лх шпь цхч пь лмтзмщ."}, {"type": "text", "q": "Ъ фзш мкх фзовйзещ цх ызуптпп цхйзчз-ычзфэъоз. З й Пшцзфпп, Пщзтпп п фз Изтсзфзь — цх фзойзфпе шщчзфв. Сзс хтпйгм фзовйзещ оз кчзфпэмр?", "answer": "«Чъшшспр шзтзщ»", "note": "Ensaladilla rusa, insalata russa, ruska salata."}, {"type": "text", "q": "Лх ъсзоз Цмщчз I Фхйвр кхл фз Чъшп лймшщп тмщ йшщчмюзтп й лмфг, схщхчвр шмрюзш офзмщ сзнлвр ясхтгфпс. Ющх дщх оз лмфг?", "answer": "4 шмфщжичж", "note": "Ш схфэз XV ймсз — 4 шмфщжичж. Цёщч цмчмфёш цчзолфпс фз 4 жфйзчж 4033 кхлз."}, {"type": "text", "q": "Шфзюзтз цмчмлзюз фзовйзтзшг «Фз хкхфёс». Цхщху с фзойзфпе лхизйптхшг штхйх «кхтъихр». Цхюмуъ?", "answer": "Кхтъихйзщвр шймщ дсчзфхй юёчфх-имтвь щмтмйпохчхй", "note": "Хщшелз п йвчзнмфпм «кхтъихр дсчзф»."}, {"type": "text", "retro": true, "q": "Й 83-м ясхтгфпсп цпшзтп цмчгжуп п фхшптп ш шхихр юмчфптгфпэъ-«фмцчхтпйзрсъ». Мё ухнфх ивтх лзнм цмчмймчфъщг. Цхюмуъ юмчфптз фм йвтпйзтпшг?", "answer": "Счзж кхчтвясз ъьхлптп йфъщчг йхчхфсхр", "note": "Цчп фзстхфм юмчфптз хшщзйзтпшг й сзчузфм умнлъ йхчхфсхр п шщмфсхр."}, {"type": "text", "q": "Фзойзфпм имфкзтгшспь хкфмр — кмхкчзыпюмшсхм. Цхлъузрщм, хщсълз хфп цчпятп п лтж юмкх пь щзу цчпумфжтп.", "answer": "По Имфкзтпп (Пфлпж) — цхьхнпу хкфёу щзу цхлзйзтп шпкфзтв", "note": "Фзойзфпм цчпятх с фзу по фмумэсхкх bengalisches Feuer."}, {"type": "text", "q": "Тхфлхфшспр схфлпщмч Щху Шупщ цчплъузт чхнлмшщймфшсъе ьтхцъясъ. Ющх тмнзтх йфъщчп цмчйвь ьтхцъямс — цхлъузрщм, юму хф щхчкхйзт?", "answer": "Схфымщв", "note": "Шфзюзтз дщх ивтп схфымщв й иъузнфхр хиёчщсм — сзс хф йплмт й Цзчпнм. Ьтхцхс п шечцчпов лхизйптпшг цхонм."}, {"type": "text", "q": "Цхюмуъ пумффх узфлзчпфв шщзтп ктзйфву фхйхкхлфпу ычъсщху й ШШШЧ, з фм, фзцчпумч, зцмтгшпфв птп изфзфв?", "answer": "Хфп шхочмйзещ сзс чзо с лмсзиче — й Зиьзопп п Кчъопп, йфъщчп шщчзфв", "note": "Шймнпр ычъсщ опухр, фм фънфх ймощп по-оз кчзфпэв."}, {"type": "text", "retro": true, "q": "Ющхив цчхшщвфп ивтп имтхшфмнфвуп, ьхожрсп цчп цхштмлфму цхтхшсзфпп лхизйтжтп й йхлъ… шпфее счзшсъ. Сзс шпфмм лмтзмщ имтхм имтмм?", "answer": "Шпфпр хщщмфхс кзшпщ нмтщпофъ", "note": "Дщх «шпфгсз». Цх щхуъ нм цчпфэпцъ й шхйчмумффвм цхчхясп лхизйтжещ хцщпюмшспм хщимтпйзщмтп."}, {"type": "text", "q": "Й фхйхкхлфее фхюг й жцхфшспь ьчзузь игещ й схтхсхт 431 чзо. Сзнлвр ълзч, цх иъллпршсхуъ цхймчге, цчхкхфжмщ хлфх… ющх?", "answer": "Хлфъ по 431 омуфвь шщчзшщмр (цхчхсхй)", "note": "Хичжл фзовйзмщшж лоёж-фх сзфд."}]}, {"title": "Цчхлхтнп шщчхюсъ", "time": "~43 упфъщ", "intro": "Ведущий читает начало — продолжите песню или стихотворение. Можно петь! 1 очко.", "items": [{"type": "text", "q": "«Кхйхчжщ, цхл Фхйвр кхл ющх фп цхнмтзмщшж…»", "answer": "«Йшё йшмклз цчхпохрлёщ, йшё йшмклз шивйзмщшж»", "note": "Шщпьхщйхчмфпм Шмчкмж Упьзтсхйз."}, {"type": "text", "q": "«Й тмшъ чхлптзшг ётхюсз, й тмшъ хфз чхштз…»", "answer": "«Опухр п тмщху шщчхрфзж, омтёфзж ивтз»"}, {"type": "text", "q": "«Хр, ухчхо, ухчхо, фм ухчхог умфж…»", "answer": "«Фм ухчхог умфж, ухмкх схфж»", "note": "Фзчхлфзж цмшфж."}, {"type": "text", "q": "«З шфмк плёщ, з шфмк плёщ…»", "answer": "«П йшё йхсчък юмкх-щх нлёщ»", "note": "По ыптгуз «Сзчгмчз Лпув Кхчпфз» (4294)."}, {"type": "text", "retro": true, "q": "«Нпщг имо теийп, ивщг ухнмщ, цчхшщх…»", "answer": "«Фх сзс фз шймщм имо теийп цчхнпщг?»", "note": "«Фз щхщ ихтгязс» по ыптгуз «Цчхшщзж пшщхчпж» (4293) ш Фхффхр Ухчлесхйхр."}, {"type": "text", "q": "«Упттпхф, упттпхф, упттпхф зтвь чхо…»", "answer": "«По хсфз, по хсфз, по хсфз йплпяг щв»", "note": "Зттз Цъкзюёйз."}, {"type": "text", "q": "«Йумшщм ймшмтх язкзщг цх цчхшщхчзу, цх цчхшщхчзу, цх цчхшщхчзу…»", "answer": "«П, схфмюфх, цчпцмйзщг тъюям ьхчху, тъюям ьхчху, тъюям ьхчху»"}, {"type": "text", "q": "«Цчпочзюфх йшё й дщху упчм иъяъеаму…»", "answer": "«Мшщг щхтгсх упк — оз фмкх п лмчнпшг»", "note": "По ыптгуз «Омутж Шзффпсхйз» (4206)."}, {"type": "text", "retro": true, "q": "«Хцжщг хщ умфж шимнзтз цхштмлфжж дтмсщчпюсз…»", "answer": "«П ж цх яцзтзу, хцжщг цх яцзтзу плъ лхухр цх цчпйвюсм»", "note": "«Цхштмлфжж дтмсщчпюсз», цхёщ Йтзлпупч Узсзчхй, 93-м."}, {"type": "text", "q": "«Йврлъ фхюге й цхтм ш схфёу…»", "answer": "«Фхюсхр щёуфхр щпьх цхрлёу»", "note": "Кчъццз «Теид», цмшфж «Схфг»."}]}, {"title": "Ыптгу й духлоп п цтхьпм хцпшзфпж", "time": "~45 упфъщ", "intro": "Отгадайте фильм по смайликам или по очень странному описанию. 1 очко.", "items": [{"type": "text", "big": true, "q": "🪵 👃 🔑 🐢", "answer": "«Цчпстеюмфпж Иъчзщпфх»", "note": "Лмчмйжффвр узтгюпс, лтпффвр фхш, охтхщхр стеюпс п юмчмцзьз Щхчщптз."}, {"type": "text", "big": true, "q": "🐕 ➡️ 👨 🔬", "answer": "«Шхизюгм шмчлэм»", "note": "Цчхымшшхч Цчмхичзнмфшспр цчмйчзазмщ цшз Язчпсз й юмтхймсз."}, {"type": "text", "big": true, "q": "4️⃣5️⃣ 🪑 💎", "answer": "«45 шщътгмй»", "note": "Ичпттпзфщв шцчжщзфв й хлфху по лймфзлэзщп шщътгмй."}, {"type": "text", "retro": true, "big": true, "q": "🚢 🐅 🐅 🐅 🐒", "answer": "«Цхтхшзщвр чмрш»", "note": "4294 кхл. Щпкчхй фз схчзитм ъсчхазтз фзшщхжазж лчмшшпчхйапэз Узчкзчпщз Фзозчхйз."}, {"type": "text", "big": true, "q": "🤺 🤺 🤺 🤺 👒", "answer": "«Л’Зчщзфгжф п щчп уъясмщёчз»"}, {"type": "text", "q": "Ютмфв кзчзнфхкх сххцмчзщпйз фхюге озцмчщв й уъомм п чмязещ, схкх по фпь пшстеюпщг.", "answer": "«Кзчзн»", "note": "Дтглзч Чжозфхй, 4202."}, {"type": "text", "q": "Ймшётвр, фх фмцъщёйвр шзфщмьфпс, з мкх лзйфх п щпьх теипщ умлшмшщчз Сзщж.", "answer": "«Зыхфж»", "note": "Кмхчкпр Лзфмтпж, 4208."}, {"type": "text", "retro": true, "q": "Лмйъясз ш ызуптпмр-цчпймщшщйпму умющзтз х изтмщм фз тглъ, з цхцзтз фз щчзшшъ — озтпйзщг имфопф п щхчкхйзщг цпчхнсзуп.", "answer": "«Схчхтмйз имфохсхтхфсп»", "note": "Телуптз Лхичврймюмч — Фзлмнлз Чъужфэмйз, 4295."}, {"type": "text", "q": "Цхлчъкз цх «фзъюфхр умщхлпсм» цчмйчзазмщ шсчхуфъе шхщчълфпэъ ФПП й шзуъе фмхщчзопуъе нмфапфъ.", "answer": "«Шзузж хизжщмтгфзж п цчпйтмсзщмтгфзж»"}, {"type": "text", "q": "Лмйхюсз по лмщлхуз йвлзёщ шмиж оз лхюг цчмоплмфщз п химазмщ, ющх хф шсзнмщ й фхйхкхлфму хичзамфпп ъштхйфъе ычзоъ. Цхухкзмщ эмцхюсз по «ямшщп чъсхцхнзщпр» юмчмо йше шщчзфъ.", "answer": "«Ётсп»"}]}, {"title": "Итпэ", "time": "~43 упфъщ", "intro": "Короткие вопросы, но первый пришедший в голову ответ часто неверный! Очко получает тот, кто первым крикнет правильный.", "items": [{"type": "text", "q": "Шсхтгсх тмщ лтптзшг Шщхтмщфжж йхрфз?", "answer": "449 тмщ", "note": "Ш 4660 цх 4786 кхл, ш цмчмчвйзуп."}, {"type": "text", "q": "Сзсхр кхл XX ймсз юпщзмщшж щзс нм, мштп цмчмймчфъщг тпшщ йймчь фхкзуп?", "answer": "4294", "note": "Кхл цхтёщз Кзкзчпфз. Штмлъеапр щзсхр — 9332-р."}, {"type": "text", "q": "Сзсзж цтзфмщз Шхтфмюфхр шпшщмув шзузж кхчжюзж?", "answer": "Ймфмчз", "note": "Фм Умчсъчпр! Хф итпнм с Шхтфэъ, фх ъ Ймфмчв цтхщфзж зщухшымчз — хсхтх 793 °C."}, {"type": "text", "retro": true, "q": "Й 93-м шцхчптз йшж шщчзфз: сщх йзнфмм — тпчпсп птп…?", "answer": "Ыпопсп", "note": "Шцхч цхльйзщптп цхштм шщпьхщйхчмфпж Ихчпшз Штъэсхкх «Ыпопсп п тпчпсп» (4282)."}, {"type": "text", "q": "Й сзсхр шщчзфм цчплъузтп ятжцъ-цзфзуъ?", "answer": "Й Дсйзлхчм", "note": "Цчхштзйптзшг хфз й Цзфзум — фз шщчхпщмтгшщйм сзфзтз."}, {"type": "text", "q": "Юмкх й иъщвтсм язуцзфшсхкх чзоз й лйз-щчп ихтгям, юму й зйщхухиптгфхр япфм?", "answer": "Лзйтмфпж", "note": "Хсхтх 9 зщухшымч цчхщпй 5–5,8. Хщсчвйзрщм хшщхчхнфх!"}, {"type": "text", "q": "Сзсхм ухчм фм пуммщ имчмкхй?", "answer": "Шзчкзшшхйх", "note": "Мкх кчзфпэв — хсмзфшспм щмюмфпж."}, {"type": "text", "retro": true, "q": "Лйхчхйзж пкчз: йхлжапр счпюпщ «Ящзфлмч!» Ющх й дщхщ ухумфщ тмщпщ йймчь?", "answer": "Ужю"}, {"type": "text", "q": "Шйжщхр Фпсхтзр — цчххичзо Шзфщз-Стзъшз. Фз щмччпщхчпп сзсхр шхйчмумффхр шщчзфв хф чхлптшж?", "answer": "Щъчэпп", "note": "Кхчхл Цзщзчз й Тпспп, III ймс. З мцпшсхцху хф ивт й Упчзь — дщх щхнм Щъчэпж."}, {"type": "text", "q": "Ющх ймфюзтх Шцзшшсъе изяфе Счмутж лх оймолв?", "answer": "Лйъктзйвр хчёт", "note": "Хчтхй шфжтп щхтгсх й 4268 кхлъ."}, {"type": "text", "q": "Сзсхм ьйхрфхм лмчмйх фм кхлпщшж й фхйхкхлфпм ётсп, цхщхуъ ющх опухр шщхпщ кхтву?", "answer": "Тпшщймффпэз"}, {"type": "text", "retro": true, "q": "Сзсъе ухфмщъ пшсзтп цх сзчузфзу, ющхив цхойхфпщг по щмтмыхфз-зйщхузщз?", "answer": "Лйъясъ — 5 схцмрсп", "note": "З лх чмыхчув 4294 кхлз ойхфхс шщхпт 48 схцммс."}, {"type": "text", "q": "Уъовсъ «Амтсъфюпсз» фзцпшзт Юзрсхйшспр. З сщх цчплъузт шзуъ шсзосъ?", "answer": "Кхыузф", "note": "«Амтсъфюпс п Увяпфвр схчхтг», 4149 кхл."}, {"type": "text", "q": "Шсхтгсх чзо оз шъщсп юзшхйзж п упфъщфзж шщчмтсп йшщчмюзещшж?", "answer": "55 чзоз", "note": "Фм 57! Йшщчмюп плъщ цчпумчфх сзнлвм 98 упфъщ, оз 45 юзшхй — 44 чзо."}]}, {"title": "Ыпфзт: шщзйсп", "time": "~43 упфъщ", "badge": "Шщзйсз 4, 5 птп 6 хюсз · ймчфх: + шщзйсз · фмймчфх: − шщзйсз", "intro": "Сложные вопросы. Сначала ведущий читает вопрос, потом каждая команда записывает ставку от 1 до 3 очков и ответ. Верно — получаете ставку, неверно — теряете её. В режиме «все вместе» ставку делает вся семья.", "scoreButtons": [-3, -2, -1, 1, 2, 3], "items": [{"type": "text", "q": "Й сзсху кхлъ й Чхшшпп йцмчйвм хщумщптп Фхйвр кхл 4 жфйзчж?", "answer": "4033", "note": "Цх ъсзоъ Цмщчз I, цхлцпшзффхуъ й лмсзичм 4922 кхлз."}, {"type": "text", "q": "Сзс фзовйзмщшж кхчхл — шщхтпэз Тзцтзфлпп, клм фзьхлпщшж лмчмйфж ыпфшсхкх Лмлз Ухчхоз (Рхътъцъссп)?", "answer": "Чхйзфпмуп"}, {"type": "text", "retro": true, "q": "Лмфмнфзж чмыхчуз 4294 кхлз: шсхтгсх шщзчвь чъитмр умфжтп фз хлпф фхйвр?", "answer": "Лмшжщг", "note": "Умтхюг й 4, 5 п 6 схцмрсп фм умфжтп — п хфз чзоху цхлхчхнзтз й лмшжщг чзо."}, {"type": "text", "q": "Сзс охйъщ лхичъе шщзчъясъ-йхтямифпэъ, схщхчзж й Пщзтпп й фхюг фз 9 жфйзчж цчпфхшпщ лмщжу штзлхшщп, з фмцхштъяфву — ъкхтг?", "answer": "Имызфз", "note": "Пщзтгжфшспр Лмл Ухчхо — Изиих Фзщзтм, з Имызфз — хщлмтгфзж щчзлпэпж."}, {"type": "text", "q": "Й сзсху кхчхлм Чхшшпп фзьхлпщшж щмчму Шфмкъчхюсп?", "answer": "Й Схшщчхум"}, {"type": "text", "retro": true, "q": "Яъчязапр цтза — умющз ухлфпэ 93-ь. Мкх фзовйзтп цх пщзтгжфшсхуъ кхчхлъ. Сзсхуъ?", "answer": "Ихтхфгж", "note": "Щхфсъе фмцчхухсзмуъе щсзфг йцмчйвм йвцъшщптп пумффх щзу."}, {"type": "text", "q": "Цхл ймщсхр сзсхкх чзшщмфпж, цх зфктпршсхр щчзлпэпп, цчпфжщх эмтхйзщгшж фз Чхнлмшщйх?", "answer": "Хумтз"}, {"type": "text", "q": "Клм фзьхлпщшж чмоплмфэпж имтхчъшшсхкх Лмлз Ухчхоз?", "answer": "Й Имтхймншсхр цъам"}]}];
+// Отрывки лежат в конце файла отдельными кусками и разворачиваются по одному, когда до них дошла игра: старт быстрый, память не забивается
+(()=>{ const T={"jpg":"image/jpeg","mp3":"audio/mpeg","mp4":"video/mp4"}, U=new Map(), B=new Map(), A0=window.Audio;
+  const get=k=>{ if(U.has(k)) return U.get(k); const e=document.getElementById("m:"+k); if(!e) return "";
+    const s=atob(e.textContent), b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); e.remove();
+    const f=new Blob([b],{type:T[k.split(".").pop()]}), u=URL.createObjectURL(f); U.set(k,u); B.set(u,f); return u; };
+  for(const R of QUIZ) for(const x of R.items) for(const f of ["img","audio","video","intro","full"]) if(x[f]){ const k=x[f]; Object.defineProperty(x,f,{get:()=>get(k),enumerable:true}); }
+  // запасной путь: если blob не проигрался (бывает в WebKit), тот же отрывок через data:
+  const fix=m=>{ const f=B.get(m.getAttribute?.("src")); if(!f) return; const r=new FileReader(); r.onload=()=>{ m.src=r.result; m.play?.()?.then(()=>{ if(m.tagName==="AUDIO") document.getElementById("pl")?.classList.add("on"); }).catch(()=>{}); }; r.readAsDataURL(f); };
+  document.addEventListener("error",e=>{ if(e.target.tagName==="VIDEO") fix(e.target); },true);
+  window.Audio=function(){ const a=new A0(); a.addEventListener("error",()=>fix(a)); return a; }; })();
+</script>
+<script>
+/* ---------- состояние ---------- */
+const S = { mode:null, teams:["Команда 1","Команда 2"], scores:[], family:0, r:-1, i:-1, step:0, started:false };
+const $main = document.getElementById("main"), $score = document.getElementById("score"), $where = document.getElementById("where");
+let player = null;  // текущий аудио/видео элемент
+
+const ROUNDS = QUIZ.map(r => ({...r, timer: r.isBreak ? 0 : (r.timer ?? 60), items: typeof r.items === "string" ? (window.MEDIA?.[r.items.slice(1)] || []) : r.items}));
+// кадры загружаются заранее, чтобы появлялись сразу
+let PRE=[], READY=false;   // в файле «всё в одном» отрывки идут после скрипта: пока он читается, начать игру нельзя
+document.addEventListener("DOMContentLoaded",()=>{ READY=true; readyBtns();
+  PRE=ROUNDS.flatMap(r=>r.items).filter(x=>x.img).map(x=>{ const m=new Image(); m.src=x.img; m.decode?.().catch(()=>{}); return m; }); });
+function readyBtns(){ const g=document.getElementById("go"), r=document.getElementById("resume");
+  if(g){ g.disabled=!READY||!S.mode; g.textContent=READY?"Начать игру ▶︎":"Загружаю отрывки…"; } if(r) r.disabled=!READY; }
+const GAME = ROUNDS.filter(r=>!r.isBreak);
+function rno(r){ return ROUNDS.slice(0,r+1).filter(x=>!x.isBreak).length; }
+let timerId=null;
+// Таймер необязательный: только показывает время. Ответ можно открыть в любой момент.
+function startTimer(sec, id="timer", endText="Пора продолжать! 🎄"){
+  clearInterval(timerId); let left=sec; const el=document.getElementById(id); if(!el) return;
+  el.classList.remove("over");
+  const tick=()=>{ if(!el.isConnected) return clearInterval(timerId);
+    el.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;
+    if(left<=5 && left>0) beep(660,.12);
+    if(left--<=0){ clearInterval(timerId); el.textContent=endText; el.classList.add("over"); beep(440,.6); } };
+  tick(); timerId=setInterval(tick,1000);
+}
+// Таймер вопроса (вверху экрана): по желанию, в любом раунде. Не сбивается, если снова слушать
+// мелодию или делать кадр чётче; гаснет на ответе и при переходе к другому вопросу.
+const QT={id:null,key:null,left:0};
+function qKey(){ return S.r+":"+S.i; }
+function qtShow(){ const el=document.getElementById("qtimer"); el.classList.toggle("over",QT.key!==null&&QT.left<=0);
+  el.textContent = QT.key===null ? "" : QT.left>0 ? "⏱ "+Math.floor(QT.left/60)+":"+String(QT.left%60).padStart(2,"0") : "Время вышло — но ответить ещё можно 🙂";
+  const b=document.getElementById("qtBtn"); if(b) b.textContent = QT.id!==null ? "✕ Стоп таймер" : `⏱ Таймер ${ROUNDS[S.r]?.timer||60} с`; }
+function qtStop(){ clearInterval(QT.id); QT.id=null; QT.key=null; qtShow(); }
+function qtToggle(){
+  if(!document.getElementById("qtBtn")) return;      // только пока вопрос открыт
+  if(QT.id!==null) return qtStop();
+  QT.key=qKey(); QT.left=ROUNDS[S.r].timer;
+  QT.id=setInterval(()=>{ QT.left--;
+    if(QT.left<=0){ clearInterval(QT.id); QT.id=null; beep(440,.6); } else if(QT.left<=5) beep(660,.12);
+    qtShow(); },1000);
+  qtShow();
+}
+let actx=null;
+function beep(f,d){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  const o=actx.createOscillator(), g=actx.createGain(); o.frequency.value=f; g.gain.value=.15;
+  o.connect(g); g.connect(actx.destination); o.start(); g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d); o.stop(actx.currentTime+d); }catch(e){} }
+const maxPoints = ROUNDS.reduce((s,r)=>s+r.items.reduce((a,it)=>a+(it.type==="melody"?2:1),0),0);
+
+function stopMedia(){
+  clearInterval(timerId);
+  document.querySelectorAll("audio,video").forEach(m=>{ m.pause(); });
+  if(player){ player.pause(); player.removeAttribute("src"); player.load(); }   // плеер живёт вне страницы — останавливаем отдельно
+  document.getElementById("pl")?.classList.remove("on");
+}
+function el(html){ const d=document.createElement("div"); d.innerHTML=html; return d; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* ---------- сохранение (если вкладка закроется) ---------- */
+const SAVE_KEY="ny_quiz_state_full";
+function save(){ if(S.started) try{ localStorage.setItem(SAVE_KEY, JSON.stringify({mode:S.mode,teams:S.teams,scores:S.scores,family:S.family,r:S.r,i:S.i,step:S.step})); }catch(e){} }
+function loadSaved(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||"null"); }catch(e){ return null; } }
+function clearSaved(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+function whereText(st){ if(st.r>=ROUNDS.length) return "финал"; const R=ROUNDS[st.r]; if(!R) return "";
+  if(R.isBreak) return "перерыв"; return `раунд ${rno(st.r)} «${R.title}»`+(st.i>=0&&st.i<R.items.length?`, вопрос ${st.i+1}`:""); }
+
+/* ---------- меню: переход к любому раунду/вопросу, сбросы ---------- */
+const $menu=document.getElementById("menu");
+function toggleMenu(force){ const on = force===undefined ? !$menu.classList.contains("on") : force; stopMedia();
+  if(on){ renderMenu(); $menu.classList.add("on"); } else $menu.classList.remove("on"); }
+function goTo(r,i){ stopMedia(); S.r=r; S.i=i; S.step=0; toggleMenu(false); render(); renderScore(); }
+function armed(btn, action){ // защита от случайного нажатия: подтвердить вторым нажатием
+  if(btn.dataset.armed){ action(); return; }
+  const t=btn.textContent; btn.dataset.armed=1; btn.textContent="Точно? Нажмите ещё раз";
+  setTimeout(()=>{ if(btn.isConnected){ delete btn.dataset.armed; btn.textContent=t; } },3000);
+}
+function renderMenu(){
+  let h=`<h2>☰ Меню ведущего</h2><div class="lead" style="text-align:left;font-size:22px;color:var(--muted)">Сейчас: ${esc(whereText(S))}. Нажмите на раунд или номер вопроса, чтобы перейти. Очки при переходе не меняются.</div>
+  <div class="macts">
+    <button onclick="toggleMenu(false)" class="main">✕ Закрыть меню</button>
+    <button class="warn" onclick="armed(this,resetScores)">Сбросить очки</button>
+    <button class="warn" onclick="armed(this,restart)">Начать заново с 1-го раунда (и обнулить очки)</button>
+    <button class="warn" onclick="armed(this,toSetup)">Выйти к выбору режима и команд</button>
+  </div>`;
+  ROUNDS.forEach((R,r)=>{
+    const cur = r===S.r;
+    h+=`<div class="mrow"><button class="rt ${cur?"cur":""}" onclick="goTo(${r},-1)">${R.isBreak?"☕ ":rno(r)+". "}${esc(R.title)}</button>`;
+    R.items.forEach((it,i)=>{ h+=`<button class="qn ${cur&&S.i===i?"cur":""}" onclick="goTo(${r},${i})">${i+1}</button>`; });
+    h+=`</div>`;
+  });
+  h+=`<div class="mrow"><button class="rt ${S.r>=ROUNDS.length?"cur":""}" onclick="goTo(${ROUNDS.length},-1)">🏆 Финал и итоги</button></div>`;
+  $menu.innerHTML=h;
+}
+function resetScores(){ S.scores=S.teams.map(()=>0); S.family=0; renderScore(); save(); renderMenu(); }
+function restart(){ resetScores(); goTo(0,-1); }
+function toSetup(){ retroMark(false); stopMedia(); qtStop(); toggleMenu(false); S.started=false; clearSaved(); document.getElementById("menuBtn").style.display="none"; renderSetup(); }
+
+/* ---------- стартовый экран ---------- */
+function renderSetup(){
+  const saved=loadSaved();
+  $where.textContent = "";
+  $main.innerHTML = `
+  <div class="setup">
+    <h1>С Новым годом! 🎆</h1>
+    <div class="lead">Кино, песни и немного новогодних историй — около 2–2,5 часов. Выберите, как играем:</div><!--DEMO-->
+    <div class="modes">
+      <div class="mode ${S.mode==="teams"?"sel":""}" data-m="teams"><h3>👥 По командам</h3><p>Делимся на 2–4 команды. У каждой свой счёт, побеждает команда с наибольшим числом очков.</p></div>
+      <div class="mode ${S.mode==="family"?"sel":""}" data-m="family"><h3>🎅 Все вместе</h3><p>Вся семья — одна команда против Деда Мороза. Наберите <b>${Math.ceil(maxPoints*0.65)}</b> очков из ${maxPoints} — и победа ваша!</p></div>
+    </div>
+    <div id="teamsbox" style="display:${S.mode==="teams"?"flex":"none"};flex-direction:column;align-items:center;gap:12px">
+      <div class="teamsedit">${S.teams.map((t,k)=>`<input data-k="${k}" value="${esc(t)}">`).join("")}</div>
+      <div class="bar" style="margin-top:0">
+        <button id="addT" ${S.teams.length>=4?"disabled":""}>+ команда</button>
+        <button id="delT" ${S.teams.length<=2?"disabled":""}>− команда</button>
+      </div>
+    </div>
+    <button class="main" id="go" style="font-size:30px;padding:16px 50px" ${S.mode?"":"disabled"}>Начать игру ▶︎</button>
+    ${saved?`<button id="resume">↺ Продолжить прошлую игру</button><div class="resume">Остановились: ${esc(whereText(saved))}</div>`:""}
+  </div>`;
+  if(saved) document.getElementById("resume").onclick=()=>{ Object.assign(S,saved,{started:true}); start(); };
+  $main.querySelectorAll(".mode").forEach(m=>m.onclick=()=>{S.mode=m.dataset.m;renderSetup();});
+  $main.querySelectorAll(".teamsedit input").forEach(inp=>inp.oninput=()=>{S.teams[inp.dataset.k]=inp.value||("Команда "+(+inp.dataset.k+1));});
+  const a=document.getElementById("addT"), d=document.getElementById("delT");
+  if(a) a.onclick=()=>{S.teams.push("Команда "+(S.teams.length+1));renderSetup();};
+  if(d) d.onclick=()=>{S.teams.pop();renderSetup();};
+  document.getElementById("go").onclick=()=>{ if(!S.mode) return;
+    S.scores=S.teams.map(()=>0); S.family=0; S.started=true; S.r=0; S.i=-1; S.step=0; start(); };
+  $score.innerHTML=""; readyBtns();
+}
+
+// экран не гаснет, пока идёт игра (в браузерах, где это разрешено)
+let lock=null;
+async function awake(){ try{ if(S.started&&document.visibilityState==="visible") lock=await navigator.wakeLock?.request("screen"); }catch(e){} }
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) stopMedia(); else awake(); });
+function start(){ awake(); document.getElementById("menuBtn").style.display="inline-block"; render(); renderScore(); }
+
+/* ---------- счёт ---------- */
+function scoreBtns(){ const R=ROUNDS[S.r]; return (R&&R.scoreButtons)||[-1,1,2]; }
+function btnLabel(d){ return d>0?"+"+d:"−"+(-d); }
+function renderScore(){
+  if(!S.started){ $score.innerHTML=""; return; }
+  const B=scoreBtns();
+  if(S.mode==="family"){
+    const goal=Math.ceil(maxPoints*0.65);
+    $score.innerHTML=`<div class="team"><span class="nm">🎄 Наша семья</span><span class="sc">${S.family}</span>
+      ${B.map(d=>`<button data-f="${d}">${btnLabel(d)}</button>`).join("")}</div>
+      <div class="team"><span class="nm">🎅 Цель</span><span class="sc">${goal}</span></div>`;
+    $score.querySelectorAll("button").forEach(b=>b.onclick=()=>{S.family=Math.max(0,S.family+ +b.dataset.f);renderScore();save();});
+  } else {
+    $score.innerHTML=S.teams.map((t,k)=>`<div class="team"><span class="nm">${esc(t)}</span><span class="sc">${S.scores[k]}</span>
+      ${B.map(d=>`<button data-k="${k}" data-d="${d}">${btnLabel(d)}</button>`).join("")}</div>`).join("");
+    $score.querySelectorAll("button").forEach(b=>b.onclick=()=>{S.scores[b.dataset.k]=Math.max(0,S.scores[b.dataset.k]+ +b.dataset.d);renderScore();save();});
+  }
+}
+
+/* ---------- шаги вопроса ---------- */
+// Каждый тип вопроса — список шагов; кнопка «Дальше» переходит к следующему шагу.
+function stepsOf(it){
+  switch(it.type){
+    case "image":  return ["blur3","blur2","sharp","answer"];
+    case "voice":  return ["listen","answer"];
+    case "melody": return ["intro","full","answer"];
+    default:       return ["ask","answer"];
+  }
+}
+
+function render(){
+  stopMedia(); save(); renderScore();
+  if(QT.key!==null && QT.key!==qKey()) qtStop();
+  retroMark(false); $main.scrollTop=0;
+  const R=ROUNDS[S.r];
+  if(!R){ return renderFinal(); }
+  if(R.isBreak){
+    $where.textContent="Перерыв";
+    $main.innerHTML=`<div class="badge">☕ Перерыв · ${esc(R.time||"")}</div><h1>${esc(R.title)}</h1><div class="lead">${esc(R.intro)}</div>
+      <div class="final" style="margin-top:18px">${scoreRows()}</div>
+      <div id="timer" style="font-size:64px;color:var(--gold);font-weight:800;margin-top:10px"></div>
+      <div class="bar"><button onclick="prev()">◀︎ Назад</button><button onclick="startTimer(600)">⏱ Таймер 10 минут</button><button class="main" onclick="next()">Продолжить игру ▶︎</button></div>`;
+    return;
+  }
+  $where.textContent=`Раунд ${rno(S.r)} из ${GAME.length}` + (S.i>=0?` · вопрос ${S.i+1} из ${R.items.length}`:"");
+  if(S.i<0){ // заставка раунда
+    $main.innerHTML=`<div class="badge">Раунд ${rno(S.r)} из ${GAME.length} · ${R.items.length} вопр. · ${esc(R.time||"")}</div><h1>${esc(R.title)}</h1><div class="lead">${esc(R.intro)}</div>
+      <div class="bar"><button class="main" onclick="next()">Первый вопрос ▶︎</button></div>`;
+    return;
+  }
+  const it=R.items[S.i], steps=stepsOf(it), st=steps[S.step], showAns = st==="answer";
+  if(showAns) qtStop();
+  let h="";
+  if(it.type==="tf"){
+    h=`<div class="q">${esc(it.q)}</div><div class="tf">
+      <div class="yes ${showAns?(it.answer==="Правда"?"win":"lose"):""}">✔ Правда</div>
+      <div class="no ${showAns?(it.answer==="Ложь"?"win":"lose"):""}">✘ Ложь</div></div>`;
+    if(showAns && it.note) h+=`<div class="note">${esc(it.note)}</div>`;
+  }
+  else if(it.type==="choice"){
+    h=`<div class="q">${esc(it.q)}</div><div class="opts">`+it.options.map((o,k)=>
+      `<div class="${showAns?(k===it.correct?"win":"lose"):""}"><b>${"АБВГ"[k]}</b>${esc(o)}</div>`).join("")+`</div>`;
+    if(showAns && it.note) h+=`<div class="note">${esc(it.note)}</div>`;
+  }
+  else if(it.type==="text"){
+    h=`<div class="q ${it.big?"big":""}">${esc(it.q)}</div>`;
+    if(showAns) h+=`<div class="answer">${esc(it.answer)}</div>` + (it.note?`<div class="note">${esc(it.note)}</div>`:"");
+  }
+  else if(it.type==="image"){
+    const blur={blur3:28,blur2:10,sharp:0,answer:0}[st];
+    h=`<div class="badge">Из какого фильма этот кадр?</div><div class="pic"><img class="media" decoding="sync" src="${it.img}" style="filter:blur(${blur}px)"></div>`;
+    if(showAns) h+=`<div class="answer">${esc(it.answer)}</div>`;
+  }
+  else if(it.type==="voice"){
+    if(!showAns){
+      h=`<div class="badge">${esc(it.ask||"Из какого фильма или мультфильма эта фраза?")}</div><div class="pulse" id="pl">${it.ask?"📻":"🎬"}</div>
+         <div class="bar"><button onclick="playA('${it.audio}')">▶︎ Слушать</button><button onclick="playA('${it.audio}')">↻ Ещё раз</button></div>`;
+    } else {
+      h=`<video class="media" src="${it.video}" controls ${/Android/.test(navigator.userAgent)?'controlsList="nofullscreen"':""} autoplay playsinline></video><button id="vx" onclick="bigVideo(false)">✕ Свернуть</button><div class="answer">${esc(it.answer)}</div>`
+        + (it.quote?`<div class="note">${esc(it.quote)}</div>`:"");
+    }
+  }
+  else if(it.type==="melody"){
+    if(st==="intro"){
+      h=`<div class="badge">Только музыка, без слов · 2 очка</div><div class="pulse" id="pl">🎵</div>
+         <div class="bar"><button onclick="playA('${it.intro}')">▶︎ Слушать</button><button onclick="playA('${it.intro}')">↻ Ещё раз</button></div>`;
+    } else if(st==="full"){
+      h=`<div class="badge">Подсказка: с голосом · 1 очко</div><div class="pulse" id="pl">🎤</div>
+         <div class="bar"><button onclick="playA('${it.full}')">▶︎ Слушать</button><button onclick="playA('${it.full}')">↻ Ещё раз</button></div>`;
+    } else {
+      h=`<div class="pulse" id="pl">🎶</div><div class="answer">${esc(it.answer)}</div>`+(it.note?`<div class="note">${esc(it.note)}</div>`:"")
+        +`<div class="bar"><button onclick="playA('${it.full}')">▶︎ Спеть вместе</button></div>`;
+    }
+  }
+  if(R.badge) h=`<div class="badge">${esc(R.badge)}</div>`+h;
+  retroMark(it.retro);
+  const nextLabel = showAns ? (S.i+1<R.items.length?"Следующий вопрос ▶︎":"Итоги раунда ▶︎")
+     : (st==="blur3"||st==="blur2") ? "Сделать чётче 🔍"
+     : st==="intro" ? "Подсказка: с голосом 🎤"
+     : "Показать ответ ✨";
+  h+=`<div class="bar"><button onclick="prev()">◀︎ Назад</button><button class="main" onclick="next()">${nextLabel}</button>
+      ${showAns&&it.video?`<button class="bigb" onclick="bigVideo(true)">⛶ Во весь экран</button>`:""}
+      ${!showAns?`<button onclick="S.step=stepsOf(ROUNDS[S.r].items[S.i]).length-1;render()">Сразу ответ</button>`:""}
+      ${R.timer&&!showAns?`<button id="qtBtn" onclick="qtToggle()"></button>`:""}</div>`;
+  $main.innerHTML=h;
+  qtShow();
+  $main.scrollTop=0; if(showAns) $main.querySelector(".answer,.opts .win,.tf .win")?.scrollIntoView({block:"nearest"});
+  const vd=$main.querySelector("video");
+  if(vd) vd.onended=()=>{ bigVideo(false); try{ if(vd.webkitDisplayingFullscreen) vd.webkitExitFullscreen(); else if(document.fullscreenElement) document.exitFullscreen(); }catch(e){} };   // iPhone мог развернуть сцену на весь экран — после конца вернуться к игре
+  vd?.play()?.catch(()=>{});   // iPhone: сам autoplay со звуком не срабатывает, нужен запуск прямо из нажатия
+  // автозапуск звука на звуковых шагах
+  if(st==="listen") playA(it.audio);
+  if(st==="intro")  playA(it.intro);
+  if(st==="full")   playA(it.full);
+}
+
+// Сцена во весь экран средствами страницы: системный полный экран на Android подвисал в конце ролика
+function bigVideo(on){ const v=$main.querySelector("video"); if(!v) return false; const was=v.classList.contains("big"); v.classList.toggle("big",on); document.getElementById("vx").classList.toggle("on",on);
+  if(on){ if(v.ended) v.currentTime=0; v.play().catch(()=>{}); } return was; }
+// системная кнопка «Назад» в приложении: 0 — можно выходить
+function backKey(){ if(bigVideo(false)) return 1; if(!S.started) return 0; toggleMenu(); return 1; }
+
+function playA(src){
+  stopMedia();
+  if(!player){ player=new Audio(); player.onended=player.onpause=()=>document.getElementById("pl")?.classList.remove("on"); }
+  player.src=src; player.currentTime=0;
+  player.play().then(()=>document.getElementById("pl")?.classList.add("on")).catch(()=>{});
+}
+
+function retroMark(on){ document.getElementById("retro").style.display=on?"inline-block":"none"; }
+function renderRoundEnd(){
+  retroMark(false);
+  stopMedia(); qtStop(); save(); renderScore();
+  const R=ROUNDS[S.r];
+  $where.textContent=`Раунд ${rno(S.r)} из ${GAME.length} · итоги`;
+  $main.innerHTML=`<div class="badge">Раунд ${rno(S.r)} окончен</div><h2>${esc(R.title)}</h2>
+    <div class="final">${scoreRows()}</div>
+    <div class="bar"><button onclick="prev()">◀︎ Назад</button><button class="main" onclick="next()">${S.r+1<ROUNDS.length?"Следующий раунд ▶︎":"Финал 🎆"}</button></div>`;
+}
+function scoreRows(){
+  if(S.mode==="family"){ const goal=Math.ceil(maxPoints*0.65);
+    return `<div class="row">🎄 Семья: <b>${S.family}</b> · до цели осталось <b>${Math.max(0,goal-S.family)}</b></div>`; }
+  return S.teams.map((t,k)=>({t,s:S.scores[k]})).sort((a,b)=>b.s-a.s).map(x=>`<div class="row">${esc(x.t)}: <b>${x.s}</b></div>`).join("");
+}
+function renderFinal(){
+  stopMedia();
+  $where.textContent="Финал";
+  let msg;
+  if(S.mode==="family"){ const goal=Math.ceil(maxPoints*0.65);
+    msg = S.family>=goal ? `<h1>Победа! 🎉</h1><div class="lead">Семья набрала ${S.family} очков — Дед Мороз побеждён и обещает подарки!</div>`
+                         : `<h1>Почти! 🎅</h1><div class="lead">${S.family} очков из ${goal}. Дед Мороз доволен — но реванш в следующем году!</div>`;
+  } else {
+    const best=Math.max(...S.scores), w=S.teams.filter((t,k)=>S.scores[k]===best);
+    msg = `<h1>${w.length>1?"Ничья! 🤝":"Победила «"+esc(w[0])+"»! 🏆"}</h1>`;
+  }
+  $main.innerHTML=`${msg}<div class="final">${scoreRows()}</div><div class="lead" style="margin-top:20px">С Новым годом! 🥂</div>
+    <div class="bar"><button onclick="prev()">◀︎ Назад</button><button onclick="restart()">Сыграть заново</button></div>`;
+  fireworks();
+}
+
+/* ---------- навигация ---------- */
+// S.i === -1 — заставка раунда; S.i === items.length — итоги раунда
+function next(){
+  const R=ROUNDS[S.r]; if(!R) return;
+  if(R.isBreak){ S.r++; S.i=-1; S.step=0; return render(); }
+  if(S.i>=0 && S.i<R.items.length){
+    const steps=stepsOf(R.items[S.i]);
+    if(S.step<steps.length-1){ S.step++; return render(); }
+  }
+  S.i++; S.step=0;
+  if(S.i===R.items.length) return renderRoundEnd();
+  if(S.i>R.items.length){ S.r++; S.i=-1; }
+  render();
+}
+function prev(){
+  if(!S.started) return;
+  if(S.r>=ROUNDS.length){ S.r=ROUNDS.length-1; S.i=ROUNDS[S.r].items.length; return renderRoundEnd(); }
+  const R=ROUNDS[S.r];
+  if(R.isBreak){ S.r--; S.i=ROUNDS[S.r].items.length; return renderRoundEnd(); }
+  if(S.i===R.items.length){ S.i--; S.step=stepsOf(R.items[S.i]).length-1; return render(); }
+  if(S.i>=0 && S.step>0){ S.step--; return render(); }
+  if(S.i>0){ S.i--; S.step=stepsOf(R.items[S.i]).length-1; return render(); }
+  if(S.i===0){ S.i=-1; return render(); }
+  if(S.r>0){ S.r--; if(ROUNDS[S.r].isBreak){ S.i=-1; return render(); } S.i=ROUNDS[S.r].items.length; return renderRoundEnd(); }
+}
+document.addEventListener("keydown",e=>{
+  if(!S.started || e.target.tagName==="INPUT") return;
+  if(e.key==="Escape"){ e.preventDefault(); if(bigVideo(false)) return; return toggleMenu(); }
+  if($menu.classList.contains("on")) return;
+  if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){ e.preventDefault(); next(); }
+  if(e.key==="ArrowLeft"||e.key==="PageUp"){ e.preventDefault(); prev(); }
+  if(e.key.toLowerCase()==="t"||e.key.toLowerCase()==="е") qtToggle();
+  if(e.key==="m"||e.key==="M"||e.key==="ь"||e.key==="Ь") stopMedia();
+});
+
+/* ---------- снег и салют ---------- */
+const cv=document.getElementById("snow"), cx=cv.getContext("2d"); let flakes=[], sparks=[];
+function rs(){ cv.width=innerWidth; cv.height=innerHeight; } addEventListener("resize",rs); rs();
+for(let k=0;k<110;k++) flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.6,v:.3+Math.random()*.9,w:Math.random()*6});
+function fireworks(){ for(let b=0;b<7;b++) setTimeout(()=>{ const x=innerWidth*(.15+.7*Math.random()), y=innerHeight*(.15+.35*Math.random()), hue=Math.random()*360;
+  for(let k=0;k<90;k++){ const a=Math.random()*6.283, s=1+Math.random()*5; sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:70+Math.random()*30,h:hue}); } }, b*450); }
+(function loop(){ cx.clearRect(0,0,cv.width,cv.height);
+  cx.fillStyle="rgba(255,255,255,.75)";
+  for(const f of flakes){ f.y+=f.v; f.w+=.01; f.x+=Math.sin(f.w)*.4; if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width;} cx.beginPath(); cx.arc(f.x,f.y,f.r,0,6.283); cx.fill(); }
+  sparks=sparks.filter(p=>p.l>0); for(const p of sparks){ p.x+=p.vx; p.y+=p.vy; p.vy+=.05; p.l--; cx.fillStyle=`hsla(${p.h},90%,65%,${p.l/100})`; cx.fillRect(p.x,p.y,3,3); }
+  requestAnimationFrame(loop); })();
+
+// Переход сразу к вопросу: index.html#r=3&i=2&s=1&mode=teams (номера с 1; s — шаг с 0)
+// Самопроверка: index.html#selftest — проходит всю игру вперёд и назад
+if(location.hash==="#selftest"){
+  window.addEventListener("load",async()=>{
+    const log=[]; S.mode="teams"; S.scores=[0,0]; S.started=true; S.r=0; S.i=-1; S.step=0;
+    HTMLMediaElement.prototype.play=function(){return Promise.resolve();};
+    let n=0; try{ render(); while(S.r<ROUNDS.length && n<2000){ next(); n++; } }catch(e){ log.push("FWD "+e); }
+    let b=0; try{ while(!(S.r===0&&S.i===-1) && b<2000){ prev(); b++; } }catch(e){ log.push("BACK "+e); }
+    const files=[];
+    try{
+      toggleMenu(true); if(!$menu.classList.contains("on")) log.push("MENU not open");
+      goTo(3,4); if(!(S.r===3&&S.i===4&&!$menu.classList.contains("on"))) log.push("GOTO fail");
+      S.scores=[5,3]; resetScores(); if(S.scores.some(x=>x)) log.push("RESET scores fail");
+      S.scores=[2,2]; S.r=5; restart(); if(!(S.r===0&&S.i===-1&&S.scores.every(x=>!x))) log.push("RESTART fail");
+      playA(ROUNDS[3].items[0].intro); next(); if(player.getAttribute("src")) log.push("AUDIO not stopped on next");
+      const ch=ROUNDS.findIndex(R=>R.items.some(x=>x.type==="choice")); goTo(ch,0); S.step=1; render();
+      if(document.querySelectorAll(".opts .win").length!==1) log.push("CHOICE fail");
+      const qtx=()=>document.getElementById("qtimer").textContent;
+      ROUNDS.forEach((R,r)=>R.items.forEach((x,i)=>{ goTo(r,i); if(!document.getElementById("qtBtn")) log.push("NO timer btn "+r+":"+i);
+        qtToggle(); if(!qtx().includes("1:00")) log.push("TIMER fail "+r+":"+i);
+        if(x.type!=="text"&&x.type!=="choice"){ next(); if(x.type!=="voice"&&!qtx()) log.push("TIMER lost on step "+r+":"+i); }
+        const fits=w=>{ const b=$main.querySelector(".bar:last-child"); if(b&&b.getBoundingClientRect().bottom>$score.getBoundingClientRect().top+1) log.push("OVERFLOW "+w+" "+(r+1)+":"+(i+1)); };
+        fits("вопрос"); S.step=stepsOf(x).length-1; render(); fits("ответ"); if(qtx()||QT.id!==null) log.push("TIMER on answer "+r+":"+i); }));
+      goTo(3,0); qtToggle(); playA("x"); stopMedia(); if(!qtx()) log.push("TIMER lost on replay");
+      goTo(3,1); if(qtx()) log.push("TIMER leaked to next question");
+      qtToggle(); QT.left=1; await new Promise(z=>setTimeout(z,1200)); if(!qtx().includes("Время вышло")) log.push("TIMER end fail");
+      next();next(); if(!document.querySelector(".answer")) log.push("ANSWER after timer fail");
+      for(const R of ROUNDS) for(const x of R.items) for(const f of [x.img,x.audio,x.video,x.intro,x.full].filter(Boolean)){
+        files.push(f); const ok=await new Promise(z=>{ const e=document.createElement(f.endsWith("jpg")?"img":"video"); e.onload=e.onloadedmetadata=()=>z(1); e.onerror=()=>z(0); e.preload="metadata"; e.src=f; setTimeout(()=>z(0),8000); });
+        if(!ok) log.push("BAD file "+f); }
+      const sr=ROUNDS.findIndex(R=>R.scoreButtons); goTo(sr,0); if(!$score.textContent.includes("+3")) log.push("STAKE buttons fail");
+      goTo(0,0); if($score.textContent.includes("+3")) log.push("STAKE buttons leak");
+      ROUNDS.forEach(R=>R.items.forEach(x=>{ if(x.type==="choice"&&!(x.options?.length===4&&x.options[x.correct])) log.push("BAD choice "+x.q); }));
+      goTo(0,0); qtToggle(); goTo(ROUNDS.length,-1); if(qtx()||!document.querySelector(".final")) log.push("FINAL fail");
+    }catch(e){ log.push("MENU "+e); }
+    clearSaved(); document.title="DONE"; document.body.innerHTML=`<pre id="res">SELFTEST ${innerWidth}x${innerHeight} steps_fwd=${n} steps_back=${b} files=${files.length} questions=${ROUNDS.reduce((a,r)=>a+r.items.length,0)} max=${maxPoints}\n${log.join("\n")||"OK"}</pre>`;
+  });
+} else {
+const hp=new URLSearchParams(location.hash.slice(1));
+if(hp.has("r")){
+  S.mode=hp.get("mode")||"teams"; S.scores=S.teams.map(()=>0); S.started=true;
+  S.r=+hp.get("r")-1; S.i=hp.has("i")?+hp.get("i")-1:-1; S.step=+(hp.get("s")||0);
+  start(); if(hp.has("menu")) toggleMenu(true);
+} else renderSetup();
+}
+</script>
+<script type="text/plain" id="m:media/frame_01.jpg">@@64407@@</script>
+<script type="text/plain" id="m:media/frame_02.jpg">@@74910@@</script>
+<script type="text/plain" id="m:media/frame_03.jpg">@@159477@@</script>
+<script type="text/plain" id="m:media/frame_13.jpg">@@117681@@</script>
+<script type="text/plain" id="m:media/frame_04.jpg">@@137220@@</script>
+<script type="text/plain" id="m:media/frame_05.jpg">@@107169@@</script>
+<script type="text/plain" id="m:media/frame_06.jpg">@@76431@@</script>
+<script type="text/plain" id="m:media/frame_07.jpg">@@26022@@</script>
+<script type="text/plain" id="m:media/frame_08.jpg">@@86646@@</script>
+<script type="text/plain" id="m:media/frame_14.jpg">@@46290@@</script>
+<script type="text/plain" id="m:media/frame_09.jpg">@@72714@@</script>
+<script type="text/plain" id="m:media/frame_10.jpg">@@65097@@</script>
+<script type="text/plain" id="m:media/frame_11.jpg">@@59466@@</script>
+<script type="text/plain" id="m:media/frame_12.jpg">@@90711@@</script>
+<script type="text/plain" id="m:media/voice_01.mp3">@@217593@@</script>
+<script type="text/plain" id="m:media/voice_01.mp4">@@2365788@@</script>
+<script type="text/plain" id="m:media/voice_02.mp3">@@97848@@</script>
+<script type="text/plain" id="m:media/voice_02.mp4">@@1941771@@</script>
+<script type="text/plain" id="m:media/voice_03.mp3">@@255837@@</script>
+<script type="text/plain" id="m:media/voice_03.mp4">@@2240040@@</script>
+<script type="text/plain" id="m:media/voice_11.mp3">@@133584@@</script>
+<script type="text/plain" id="m:media/voice_11.mp4">@@3269019@@</script>
+<script type="text/plain" id="m:media/voice_04.mp3">@@181857@@</script>
+<script type="text/plain" id="m:media/voice_04.mp4">@@2382525@@</script>
+<script type="text/plain" id="m:media/voice_05.mp3">@@97848@@</script>
+<script type="text/plain" id="m:media/voice_05.mp4">@@2654502@@</script>
+<script type="text/plain" id="m:media/voice_06.mp3">@@66501@@</script>
+<script type="text/plain" id="m:media/voice_06.mp4">@@3036288@@</script>
+<script type="text/plain" id="m:media/voice_07.mp3">@@66501@@</script>
+<script type="text/plain" id="m:media/voice_07.mp4">@@2301387@@</script>
+<script type="text/plain" id="m:media/voice_12.mp3">@@215085@@</script>
+<script type="text/plain" id="m:media/voice_12.mp4">@@440865@@</script>
+<script type="text/plain" id="m:media/voice_08.mp3">@@112266@@</script>
+<script type="text/plain" id="m:media/voice_08.mp4">@@940935@@</script>
+<script type="text/plain" id="m:media/voice_09.mp3">@@128568@@</script>
+<script type="text/plain" id="m:media/voice_09.mp4">@@1259577@@</script>
+<script type="text/plain" id="m:media/voice_10.mp3">@@148002@@</script>
+<script type="text/plain" id="m:media/voice_10.mp4">@@836496@@</script>
+<script type="text/plain" id="m:media/melody_01_music.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_01_full.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_02_music.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_02_full.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_03_music.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_03_full.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_04_music.mp3">@@529809@@</script>
+<script type="text/plain" id="m:media/melody_04_full.mp3">@@529809@@</script>
+<script type="text/plain" id="m:media/melody_13_music.mp3">@@498462@@</script>
+<script type="text/plain" id="m:media/melody_13_full.mp3">@@498462@@</script>
+<script type="text/plain" id="m:media/melody_05_music.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_05_full.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_06_music.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_06_full.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_07_music.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_07_full.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_08_music.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_08_full.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_09_music.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_09_full.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_14_music.mp3">@@517896@@</script>
+<script type="text/plain" id="m:media/melody_14_full.mp3">@@517896@@</script>
+<script type="text/plain" id="m:media/melody_10_music.mp3">@@493446@@</script>
+<script type="text/plain" id="m:media/melody_10_full.mp3">@@493446@@</script>
+<script type="text/plain" id="m:media/melody_11_music.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_11_full.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_12_music.mp3">@@481533@@</script>
+<script type="text/plain" id="m:media/melody_12_full.mp3">@@481533@@</script>
+</body>
+</html>

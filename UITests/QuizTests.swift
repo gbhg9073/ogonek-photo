@@ -116,6 +116,16 @@ final class QuizTests: XCTestCase {
     }
     func testViewerOld() { viewer("web", "old") }
     func testViewerNew() { viewer("web", "new") }
+    func testFull() {
+        tag = "полный"; try? FileManager.default.removeItem(atPath: "/tmp/quiz_died")
+        app = XCUIApplication(); app.launchArguments = ["-mode", "inline", "-file", "full"]; app.launch()
+        say(until(120) { num("steps") > 0 }, "полный файл открылся", "за \(num("load")) мс"); shot("01")
+        var last = -1.0, since = Date()
+        while num("done") != 1 && Date().timeIntervalSince(since) < 90 { if num("steps") != last { last = num("steps"); since = Date() }; Thread.sleep(forTimeInterval: 2); if Int(last) % 60 == 20 { shot("шаг_\(Int(last))") } }
+        say(num("done") == 1, "пройден до финала", "\(probe())"); shot("финал")
+        say((probe()["bad"] as? [Any])?.isEmpty == true, "без замечаний", "\(probe()["bad"] ?? "нет данных")")
+        say(!FileManager.default.fileExists(atPath: "/tmp/quiz_died"), "страница не выгружалась из памяти")
+    }
     func testViewerInlineNew() { viewer("inline", "new") }
     // Safari при первом запуске показывает свою подсказку: закрыть касанием пустого места
     func closeSafariTip() { Thread.sleep(forTimeInterval: 15); for _ in 0..<2 { point(6, 330).tap(); Thread.sleep(forTimeInterval: 2.5) } }
@@ -128,7 +138,7 @@ final class QuizTests: XCTestCase {
     func testQuickLook() {
         tag = "просмотр-Файлы"
         app = XCUIApplication(); app.launchArguments = ["-mode", "ql", "-file", "new"]; app.launch()
-        Thread.sleep(forTimeInterval: 30); shot("экран_1"); Thread.sleep(forTimeInterval: 40); shot("экран_2")
+        Thread.sleep(forTimeInterval: 60); shot("экран_1"); Thread.sleep(forTimeInterval: 120); shot("экран_2")
         info("в стандартном просмотре видна кнопка «Начать игру»: \(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Начать игру'")).firstMatch.exists)")
     }
     // Safari открывает и закрывает сам Mac (simctl): вызовы из теста на медленной машине не укладываются в срок

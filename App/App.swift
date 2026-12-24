@@ -15,7 +15,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 }
 
-class Host: UIViewController, QLPreviewControllerDataSource {
+class Host: UIViewController, WKNavigationDelegate, QLPreviewControllerDataSource {
     var web: WKWebView?
     var file = URL(fileURLWithPath: "/")
     var shown = false
@@ -32,15 +32,17 @@ class Host: UIViewController, QLPreviewControllerDataSource {
         if mode == "ql" { return }
         let c = WKWebViewConfiguration()
         if mode == "inline" { c.allowsInlineMediaPlayback = true }
+        if name == "full" { c.mediaTypesRequiringUserActionForPlayback = [] }   // здесь проверяются загрузка и память; запуск нажатием проверен отдельно
         let v = WKWebView(frame: .zero, configuration: c)
         v.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(v)
         let g = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([v.topAnchor.constraint(equalTo: g.topAnchor), v.bottomAnchor.constraint(equalTo: g.bottomAnchor),
                                      v.leadingAnchor.constraint(equalTo: g.leadingAnchor), v.trailingAnchor.constraint(equalTo: g.trailingAnchor)])
+        v.navigationDelegate = self
         v.loadFileURL(file, allowingReadAccessTo: docs)
         web = v
-        let js = try! String(contentsOf: Bundle.main.url(forResource: "probe", withExtension: "js")!, encoding: .utf8)
+        let js = try! String(contentsOf: Bundle.main.url(forResource: name == "full" ? "auto" : "probe", withExtension: "js")!, encoding: .utf8)
         Timer.scheduledTimer(withTimeInterval: 0.4, repeats: true) { _ in
             if FileManager.default.fileExists(atPath: "/tmp/quiz_exit") { try? FileManager.default.removeItem(atPath: "/tmp/quiz_exit"); exit(0) }
             v.evaluateJavaScript(name == "media" ? "JSON.stringify(o)" : js) { r, _ in
@@ -48,6 +50,7 @@ class Host: UIViewController, QLPreviewControllerDataSource {
             }
         }
     }
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { try? "died".write(toFile: "/tmp/quiz_died", atomically: true, encoding: .utf8) }
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         if web == nil && !shown { shown = true; let q = QLPreviewController(); q.dataSource = self; present(q, animated: false) }

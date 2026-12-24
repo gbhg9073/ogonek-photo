@@ -11,10 +11,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [media, safari]
+        part: [full, viewer, inline, safari, media]
     steps:
       - uses: actions/checkout@v4
       - run: bash tools/get_xcodegen.sh
+      - run: python3 tools/fill.py
       - run: xcodegen generate
       - name: Сборка
         run: |
@@ -34,14 +35,10 @@ jobs:
           nohup python3 server.py > server.log 2>&1 &
           nohup bash host.sh > host.log 2>&1 &
           sleep 2; curl -sf -o /dev/null http://localhost:8123/new.html
-      - name: testMediaViewer
-        if: matrix.part == 'media' && (success() || failure())
+      - name: testFull
+        if: matrix.part == 'full' && (success() || failure())
         timeout-minutes: 60
-        run: bash run_test.sh testMediaViewer
-      - name: testMediaSafari
-        if: matrix.part == 'media' && (success() || failure())
-        timeout-minutes: 60
-        run: bash run_test.sh testMediaSafari
+        run: bash run_test.sh testFull
       - name: testQuickLook
         if: matrix.part == 'media' && (success() || failure())
         timeout-minutes: 60
