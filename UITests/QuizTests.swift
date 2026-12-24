@@ -28,14 +28,25 @@ final class QuizTests: XCTestCase {
     func shot(_ n: String) {
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/shots/\(tag)_\(n).png"))
     }
+    // Касание экрана в точке, где сейчас нарисована кнопка (без медленного поиска по дереву доступности)
+    let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    let topInset = 62.0   // Pro Max: страница начинается под строкой состояния
+    func point(_ x: Double, _ y: Double) -> XCUICoordinate {
+        screen.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y))
+    }
+    func button(_ text: String, _ index: Int) -> [String: Any]? {
+        let l = (probe()["btn"] as? [[String: Any]] ?? []).filter { ($0["t"] as? String ?? "").contains(text) }
+        return l.count > index ? l[index] : nil
+    }
     func tap(_ text: String, _ index: Int = 0) {
-        let p = NSPredicate(format: "label CONTAINS %@", text)
-        var q = app.webViews.buttons.matching(p)
-        if !q.firstMatch.waitForExistence(timeout: 10) { q = app.webViews.staticTexts.matching(p) }
-        let e = q.element(boundBy: index)
-        guard e.waitForExistence(timeout: 10) else { say(false, "нет кнопки «\(text)»"); shot("нет_кнопки"); return }
-        for _ in 0..<3 where !e.isHittable { app.webViews.firstMatch.swipeUp() }
-        e.tap()
+        for _ in 0..<4 {
+            guard until(15, { button(text, index) != nil }) else { say(false, "нет кнопки «\(text)»"); shot("нет_кнопки"); return }
+            Thread.sleep(forTimeInterval: 0.9)
+            guard let b = button(text, index) else { continue }
+            if (b["under"] as? NSNumber)?.intValue == 1 { point(220, 560).press(forDuration: 0.05, thenDragTo: point(220, 360)); Thread.sleep(forTimeInterval: 1.5); continue }
+            point((b["x"] as! NSNumber).doubleValue, topInset + (b["y"] as! NSNumber).doubleValue).tap(); return
+        }
+        say(false, "не дотянуться до «\(text)»"); shot("не_дотянуться")
     }
     func at(_ r: Int, _ i: Int, _ step: Int, _ what: String) {
         let ok = until(12) { num("r") == Double(r) && num("i") == Double(i) && num("step") == Double(step) }
@@ -49,7 +60,7 @@ final class QuizTests: XCTestCase {
     }
 
     func play(reopen: () -> Void) {
-        say(until(60) { !probe().isEmpty && probe()["err"] == nil }, "страница открылась, скрипты работают", "\(probe())")
+        say(until(60) { !probe().isEmpty && probe()["err"] == nil }, "страница открылась, скрипты работают")
         Thread.sleep(forTimeInterval: 2)
         info("экран \(num("iw"))x\(num("ih"))"); shot("01_начало")
         tap("По командам"); Thread.sleep(forTimeInterval: 1); shot("02_команды")
@@ -106,7 +117,7 @@ final class QuizTests: XCTestCase {
     func testViewerNew() { viewer("web", "new") }
     func testViewerInlineNew() { viewer("inline", "new") }
     func media() {
-        app.webViews.buttons["Старт"].firstMatch.waitForExistence(timeout: 60) ? app.webViews.buttons["Старт"].firstMatch.tap() : say(false, "нет кнопки Старт")
+        Thread.sleep(forTimeInterval: 10); point(80, topInset + 35).tap()
         Thread.sleep(forTimeInterval: 12); info("СПОСОБЫ \(probe())"); shot("способы")
     }
     func testMediaViewer() { tag = "способы-просмотрщик"; app = XCUIApplication(); app.launchArguments = ["-mode", "web", "-file", "media"]; app.launch(); media() }
