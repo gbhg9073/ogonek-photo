@@ -117,24 +117,26 @@ final class QuizTests: XCTestCase {
     func testViewerOld() { viewer("web", "old") }
     func testViewerNew() { viewer("web", "new") }
     func testViewerInlineNew() { viewer("inline", "new") }
+    // Safari при первом запуске показывает свою подсказку: закрыть касанием пустого места
+    func closeSafariTip() { Thread.sleep(forTimeInterval: 15); for _ in 0..<2 { point(6, 330).tap(); Thread.sleep(forTimeInterval: 2.5) } }
     func media() {
         Thread.sleep(forTimeInterval: 10); point(80, topInset + 35).tap()
         Thread.sleep(forTimeInterval: 12); info("СПОСОБЫ \(probe())"); shot("способы")
     }
     func testMediaViewer() { tag = "способы-просмотрщик"; app = XCUIApplication(); app.launchArguments = ["-mode", "web", "-file", "media"]; app.launch(); media() }
-    func testMediaSafari() { tag = "способы-Safari"; app = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"); app.launch(); XCUIDevice.shared.system.open(URL(string: "http://localhost:8123/media.html")!); media() }
+    func testMediaSafari() { tag = "способы-Safari"; app = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"); app.launch(); XCUIDevice.shared.system.open(URL(string: "http://localhost:8123/media.html")!); closeSafariTip(); media() }
     func testQuickLook() {
         tag = "просмотр-Файлы"
         app = XCUIApplication(); app.launchArguments = ["-mode", "ql", "-file", "new"]; app.launch()
-        Thread.sleep(forTimeInterval: 20); shot("экран")
+        Thread.sleep(forTimeInterval: 30); shot("экран_1"); Thread.sleep(forTimeInterval: 40); shot("экран_2")
         info("в стандартном просмотре видна кнопка «Начать игру»: \(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Начать игру'")).firstMatch.exists)")
     }
     func safari(_ file: String) {
         tag = "Safari-\(file)"
         app = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
         let u = URL(string: "http://localhost:8123/\(file).html")!
-        app.launch(); XCUIDevice.shared.system.open(u); _ = app.wait(for: .runningForeground, timeout: 20)
-        play { app.terminate(); try? FileManager.default.removeItem(atPath: probePath); app.launch(); XCUIDevice.shared.system.open(u) }
+        app.launch(); XCUIDevice.shared.system.open(u); _ = app.wait(for: .runningForeground, timeout: 20); closeSafariTip()
+        play { app.terminate(); try? FileManager.default.removeItem(atPath: probePath); app.launch(); XCUIDevice.shared.system.open(u); closeSafariTip() }
     }
     func testSafariOld() { safari("old") }
     func testSafariNew() { safari("new") }
